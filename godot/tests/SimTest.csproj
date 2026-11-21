@@ -6,7 +6,7 @@
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../src/Sim/*.cs" />
+    <Compile Include="../src/Sim/**/*.cs" />
     <Compile Include="SimTest.cs" />
   </ItemGroup>
 </Project>

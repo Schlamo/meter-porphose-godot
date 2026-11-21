@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Text;
 using Godot;
@@ -6,46 +7,84 @@ using MeterPorphose.Sim;
 namespace MeterPorphose.View;
 
 /// <summary>Options and hiscores, stored like the original PeterM.ini ([Options], [Hiscore]) in user://.</summary>
-public static class Settings
+public sealed class Settings
 {
-    const string Path = "user://PeterM.ini";
+    const string FilePath = "user://PeterM.ini";
 
-    public static int Music = 1, ShowStatus, ShowTexts = 1, Effects = 100, Quality = 1, Blood, OldJumping = 1, IHateFuchsia;
-    static readonly Dictionary<string, int> Hiscores = new(System.StringComparer.OrdinalIgnoreCase);
+    public static Settings Current { get; } = Load();
 
-    public static void Load()
+    // Original options (same keys and defaults as PeterM.exe)
+    public bool Music { get; set; } = true;
+    public bool ShowStatus { get; set; }
+    public bool ShowTexts { get; set; } = true;
+    /// <summary>Percent of the standard particle effects, 0..250 in steps of 5.</summary>
+    public int Effects { get; set; } = 100;
+    /// <summary>0 = bad, 1 = standard, 2 = very good.</summary>
+    public int Quality { get; set; } = 1;
+    public bool Blood { get; set; }
+    public bool OldJumping { get; set; }
+    public bool IHateFuchsia { get; set; }
+
+    // Port additions
+    /// <summary>0..100.</summary>
+    public int MusicVolume { get; set; } = 80;
+    /// <summary>0..100.</summary>
+    public int SoundVolume { get; set; } = 100;
+
+    /// <summary>Raised after a volume changed, so the audio can follow immediately.</summary>
+    public event Action VolumeChanged;
+
+    readonly Dictionary<string, int> _hiscores = new(StringComparer.OrdinalIgnoreCase);
+
+    static Settings Load()
     {
-        if (!FileAccess.FileExists(Path)) return;
-        var ini = Ini.FromBytes(FileAccess.GetFileAsBytes(Path));
-        Music = ini.Int("Options", "Music", Music);
-        ShowStatus = ini.Int("Options", "ShowStatus", ShowStatus);
-        ShowTexts = ini.Int("Options", "ShowTexts", ShowTexts);
-        Effects = ini.Int("Options", "Effects", Effects);
-        Quality = ini.Int("Options", "Quality", Quality);
-        Blood = ini.Int("Options", "Blood", Blood);
-        OldJumping = ini.Int("Options", "OldJumping", OldJumping);
-        IHateFuchsia = ini.Int("Options", "IHateFuchsia", IHateFuchsia);
+        var s = new Settings();
+        if (!FileAccess.FileExists(FilePath)) return s;
+        var ini = Ini.FromBytes(FileAccess.GetFileAsBytes(FilePath));
+        bool Flag(string key, bool def) => ini.Int("Options", key, def ? 1 : 0) != 0;
+        s.Music = Flag("Music", s.Music);
+        s.ShowStatus = Flag("ShowStatus", s.ShowStatus);
+        s.ShowTexts = Flag("ShowTexts", s.ShowTexts);
+        s.Effects = ini.Int("Options", "Effects", s.Effects);
+        s.Quality = ini.Int("Options", "Quality", s.Quality);
+        s.Blood = Flag("Blood", s.Blood);
+        s.OldJumping = Flag("OldJumping", s.OldJumping);
+        s.IHateFuchsia = Flag("IHateFuchsia", s.IHateFuchsia);
+        // Port versions before 2 saved OldJumping=1 by mistake while the option had no effect: reset once.
+        if (ini.Int("Options", "Version", 1) < 2) s.OldJumping = false;
+        s.MusicVolume = Math.Clamp(ini.Int("Options", "MusicVolume", s.MusicVolume), 0, 100);
+        s.SoundVolume = Math.Clamp(ini.Int("Options", "SoundVolume", s.SoundVolume), 0, 100);
         foreach (var (k, v) in ini.Section("Hiscore"))
-            if (int.TryParse(v.Trim(), out int n)) Hiscores[k] = n;
+            if (int.TryParse(v.Trim(), out int n)) s._hiscores[k] = n;
+        return s;
     }
 
-    public static void Save()
+    public void Save()
     {
+        static int B(bool b) => b ? 1 : 0;
         var sb = new StringBuilder("[Options]\n");
-        sb.Append($"Music={Music}\nShowStatus={ShowStatus}\nShowTexts={ShowTexts}\nEffects={Effects}\nQuality={Quality}\n");
-        sb.Append($"Blood={Blood}\nOldJumping={OldJumping}\nIHateFuchsia={IHateFuchsia}\n\n[Hiscore]\n");
-        foreach (var (k, v) in Hiscores) sb.Append($"{k}={v}\n");
-        using var f = FileAccess.Open(Path, FileAccess.ModeFlags.Write);
+        sb.Append($"Music={B(Music)}\nShowStatus={B(ShowStatus)}\nShowTexts={B(ShowTexts)}\nEffects={Effects}\nQuality={Quality}\n");
+        sb.Append($"Blood={B(Blood)}\nOldJumping={B(OldJumping)}\nIHateFuchsia={B(IHateFuchsia)}\n");
+        sb.Append($"MusicVolume={MusicVolume}\nSoundVolume={SoundVolume}\n\n[Hiscore]\n");
+        foreach (var (k, v) in _hiscores) sb.Append($"{k}={v}\n");
+        using var f = FileAccess.Open(FilePath, FileAccess.ModeFlags.Write);
         f?.StoreString(sb.ToString());
     }
 
-    /// <summary>-1 = level not finished yet.</summary>
-    public static int Hiscore(string levelFile) => Hiscores.TryGetValue(levelFile, out int v) ? v : -1;
+    public void SetVolumes(int music, int sound)
+    {
+        MusicVolume = Math.Clamp(music, 0, 100);
+        SoundVolume = Math.Clamp(sound, 0, 100);
+        VolumeChanged?.Invoke();
+    }
 
-    public static bool SubmitScore(string levelFile, int score)
+    /// <summary>−1 = level not finished yet.</summary>
+    public int Hiscore(string levelFile) => _hiscores.TryGetValue(levelFile, out int v) ? v : -1;
+
+    public bool SubmitScore(string levelFile, int score)
     {
         if (score <= Hiscore(levelFile)) return false;
-        Hiscores[levelFile] = score;
+        _hiscores[levelFile] = score;
         Save();
         return true;
     }

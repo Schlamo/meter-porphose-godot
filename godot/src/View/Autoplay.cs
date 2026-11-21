@@ -20,17 +20,17 @@ public sealed class Autoplay
         {
             int i = 0;
             var k = new InputState();
-            while (i < part.Length && !char.IsDigit(part[i]))
+            for (; i < part.Length && !char.IsDigit(part[i]); i++)
             {
-                switch (part[i])
+                k = part[i] switch
                 {
-                    case 'L': k.Left = true; break;
-                    case 'R': k.Right = true; break;
-                    case 'U': k.Up = true; break;
-                    case 'D': k.Down = true; break;
-                    case 'A': k.Action = true; break;
-                }
-                i++;
+                    'L' => k with { Left = true },
+                    'R' => k with { Right = true },
+                    'U' => k with { Up = true },
+                    'D' => k with { Down = true },
+                    'A' => k with { Action = true },
+                    _ => k,
+                };
             }
             int n = i < part.Length && int.TryParse(part[i..], out var v) ? v : 1;
             a._steps.Enqueue((k, n));
