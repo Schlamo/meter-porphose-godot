@@ -1,0 +1,104 @@
+[
+ {
+  "Name": "Font",
+  "PatternHeight": 16,
+  "PatternWidth": 8,
+  "SkipHeight": 1,
+  "SkipWidth": 1,
+  "SystemMemory": false,
+  "Transparent": true,
+  "TransparentColor": "clBlack",
+  "list": "DXImageList",
+  "file": "DXImageList_0_Font.png",
+  "size": [
+   144,
+   238
+  ]
+ },
+ {
+  "Name": "Title",
+  "PatternHeight": 0,
+  "PatternWidth": 0,
+  "SystemMemory": true,
+  "Transparent": false,
+  "TransparentColor": 131842,
+  "list": "DXImageList",
+  "file": "DXImageList_1_Title.png",
+  "size": [
+   640,
+   480
+  ]
+ },
+ {
+  "Name": "TitleDark",
+  "PatternHeight": 0,
+  "PatternWidth": 0,
+  "SystemMemory": true,
+  "Transparent": false,
+  "TransparentColor": "clBlack",
+  "list": "DXImageList",
+  "file": "DXImageList_2_TitleDark.png",
+  "size": [
+   640,
+   480
+  ]
+ },
+ {
+  "Name": "Dialogs",
+  "PatternHeight": 120,
+  "PatternWidth": 240,
+  "SystemMemory": false,
+  "Transparent": true,
+  "TransparentColor": "clBlack",
+  "list": "DXImageList",
+  "file": "DXImageList_3_Dialogs.png",
+  "size": [
+   240,
+   360
+  ]
+ },
+ {
+  "Name": "Won",
+  "PatternHeight": 0,
+  "PatternWidth": 0,
+  "SystemMemory": true,
+  "Transparent": false,
+  "TransparentColor": "clBlack",
+  "list": "DXImageList",
+  "file": "DXImageList_4_Won.png",
+  "size": [
+   640,
+   120
+  ]
+ },
+ {
+  "Name": "Buttons",
+  "PatternHeight": 64,
+  "PatternWidth": 400,
+  "SkipHeight": 1,
+  "SkipWidth": 1,
+  "SystemMemory": false,
+  "Transparent": false,
+  "TransparentColor": 512,
+  "list": "DXImageList",
+  "file": "DXImageList_5_Buttons.png",
+  "size": [
+   801,
+   325
+  ]
+ },
+ {
+  "Name": "Woosh",
+  "Looped": false,
+  "MaxPlayingCount": 1,
+  "list": "DXWaveList",
+  "file": "DXWaveList_0_Woosh.wav"
+ },
+ {
+  "Name": "Wooshback",
+  "Looped": false,
+  "MaxPlayingCount": 1,
+  "list": "DXWaveList",
+  "file": "DXWaveList_1_Wooshback.wav"
+ }
+]

@@ -1,0 +1,254 @@
+[
+ {
+  "Name": "PlayerArg",
+  "Looped": false,
+  "MaxPlayingCount": 2,
+  "index": 0,
+  "file": "000_PlayerArg.wav"
+ },
+ {
+  "Name": "Jump",
+  "Looped": false,
+  "MaxPlayingCount": 2,
+  "index": 1,
+  "file": "001_Jump.wav"
+ },
+ {
+  "Name": "Arg",
+  "Looped": false,
+  "MaxPlayingCount": 2,
+  "index": 2,
+  "file": "002_Arg.wav"
+ },
+ {
+  "Name": "Arg2",
+  "Looped": false,
+  "MaxPlayingCount": 2,
+  "index": 3,
+  "file": "003_Arg2.wav"
+ },
+ {
+  "Name": "Death",
+  "Looped": false,
+  "MaxPlayingCount": 2,
+  "index": 4,
+  "file": "004_Death.wav"
+ },
+ {
+  "Name": "Help",
+  "Looped": false,
+  "MaxPlayingCount": 2,
+  "index": 5,
+  "file": "005_Help.wav"
+ },
+ {
+  "Name": "Help2",
+  "Looped": false,
+  "MaxPlayingCount": 2,
+  "index": 6,
+  "file": "006_Help2.wav"
+ },
+ {
+  "Name": "Jeepee",
+  "Looped": false,
+  "MaxPlayingCount": 2,
+  "index": 7,
+  "file": "007_Jeepee.wav"
+ },
+ {
+  "Name": "StarCollect",
+  "Looped": false,
+  "MaxPlayingCount": 2,
+  "index": 8,
+  "file": "008_StarCollect.wav"
+ },
+ {
+  "Name": "HealthCollect",
+  "Looped": false,
+  "MaxPlayingCount": 2,
+  "index": 9,
+  "file": "009_HealthCollect.wav"
+ },
+ {
+  "Name": "PointCollect",
+  "Looped": false,
+  "MaxPlayingCount": 2,
+  "index": 10,
+  "file": "010_PointCollect.wav"
+ },
+ {
+  "Name": "AmmoCollect",
+  "Looped": false,
+  "MaxPlayingCount": 2,
+  "index": 11,
+  "file": "011_AmmoCollect.wav"
+ },
+ {
+  "Name": "FreezeCollect",
+  "Looped": false,
+  "MaxPlayingCount": 2,
+  "index": 12,
+  "file": "012_FreezeCollect.wav"
+ },
+ {
+  "Name": "KeyCollect",
+  "Looped": false,
+  "MaxPlayingCount": 2,
+  "index": 13,
+  "file": "013_KeyCollect.wav"
+ },
+ {
+  "Name": "Morph",
+  "Looped": false,
+  "MaxPlayingCount": 2,
+  "index": 14,
+  "file": "014_Morph.wav"
+ },
+ {
+  "Name": "Eat",
+  "Looped": false,
+  "MaxPlayingCount": 2,
+  "index": 15,
+  "file": "015_Eat.wav"
+ },
+ {
+  "Name": "Slime",
+  "Looped": false,
+  "MaxPlayingCount": 2,
+  "index": 16,
+  "file": "016_Slime.wav"
+ },
+ {
+  "Name": "Slime2",
+  "Looped": false,
+  "MaxPlayingCount": 2,
+  "index": 17,
+  "file": "017_Slime2.wav"
+ },
+ {
+  "Name": "Slime3",
+  "Looped": false,
+  "MaxPlayingCount": 2,
+  "index": 18,
+  "file": "018_Slime3.wav"
+ },
+ {
+  "Name": "Door",
+  "Looped": false,
+  "MaxPlayingCount": 1,
+  "index": 19,
+  "file": "019_Door.wav"
+ },
+ {
+  "Name": "Door2",
+  "Looped": false,
+  "MaxPlayingCount": 1,
+  "index": 20,
+  "file": "020_Door2.wav"
+ },
+ {
+  "Name": "Stairs",
+  "Looped": false,
+  "MaxPlayingCount": 1,
+  "index": 21,
+  "file": "021_Stairs.wav"
+ },
+ {
+  "Name": "StairsRnd",
+  "Looped": false,
+  "MaxPlayingCount": 3,
+  "index": 22,
+  "file": "022_StairsRnd.wav"
+ },
+ {
+  "Name": "Break",
+  "Looped": false,
+  "MaxPlayingCount": 1,
+  "index": 23,
+  "file": "023_Break.wav"
+ },
+ {
+  "Name": "Break2",
+  "Looped": false,
+  "MaxPlayingCount": 1,
+  "index": 24,
+  "file": "024_Break2.wav"
+ },
+ {
+  "Name": "Water",
+  "Looped": false,
+  "MaxPlayingCount": 1,
+  "index": 25,
+  "file": "025_Water.wav"
+ },
+ {
+  "Name": "Water2",
+  "Looped": false,
+  "MaxPlayingCount": 1,
+  "index": 26,
+  "file": "026_Water2.wav"
+ },
+ {
+  "Name": "Lava",
+  "Looped": false,
+  "MaxPlayingCount": 1,
+  "index": 27,
+  "file": "027_Lava.wav"
+ },
+ {
+  "Name": "Shshsh",
+  "Looped": false,
+  "MaxPlayingCount": 2,
+  "index": 28,
+  "file": "028_Shshsh.wav"
+ },
+ {
+  "Name": "Explosion",
+  "Looped": false,
+  "MaxPlayingCount": 2,
+  "index": 29,
+  "file": "029_Explosion.wav"
+ },
+ {
+  "Name": "Turbo",
+  "Looped": false,
+  "MaxPlayingCount": 2,
+  "index": 30,
+  "file": "030_Turbo.wav"
+ },
+ {
+  "Name": "Lever",
+  "Looped": false,
+  "MaxPlayingCount": 1,
+  "index": 31,
+  "file": "031_Lever.wav"
+ },
+ {
+  "Name": "SwordWoosh",
+  "Looped": false,
+  "MaxPlayingCount": 2,
+  "index": 32,
+  "file": "032_SwordWoosh.wav"
+ },
+ {
+  "Name": "BlockerBreak",
+  "Looped": false,
+  "MaxPlayingCount": 1,
+  "index": 33,
+  "file": "033_BlockerBreak.wav"
+ },
+ {
+  "Name": "Bow",
+  "Looped": false,
+  "MaxPlayingCount": 3,
+  "index": 34,
+  "file": "034_Bow.wav"
+ },
+ {
+  "Name": "ArrowHit",
+  "Looped": false,
+  "MaxPlayingCount": 3,
+  "index": 35,
+  "file": "035_ArrowHit.wav"
+ }
+]
