@@ -194,6 +194,18 @@ public static class Neon
         Arrow(c, right - 6, cy, 5, right: true, color);
     }
 
+    static readonly StyleBoxFlat RoundBox = new();
+
+    /// <summary>Rounded rectangle, optionally with a border.</summary>
+    public static void Round(CanvasItem c, Rect2 r, Color bg, int radius = 6, Color? border = null, int borderWidth = 1)
+    {
+        RoundBox.BgColor = bg;
+        RoundBox.SetCornerRadiusAll(radius);
+        RoundBox.BorderColor = border ?? bg;
+        RoundBox.SetBorderWidthAll(border == null ? 0 : borderWidth);
+        RoundBox.Draw(c.GetCanvasItem(), r);
+    }
+
     public static void PanelBox(CanvasItem c, Rect2 r, bool dim = false)
     {
         c.DrawRect(r, Panel);

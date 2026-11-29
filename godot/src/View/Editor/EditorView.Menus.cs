@@ -1,0 +1,238 @@
+using System;
+using System.Collections.Generic;
+using Godot;
+using MeterPorphose.Sim;
+
+namespace MeterPorphose.View.Editor;
+
+/// <summary>Builds a PopupMenu whose items run actions (and frees it when it closes).</summary>
+sealed class MenuBuilder
+{
+    public PopupMenu Menu { get; } = new();
+    readonly Dictionary<long, Action> _actions = new();
+    int _next;
+    static bool _open;
+    static ulong _closedFrame = ulong.MaxValue;
+
+    /// <summary>
+    /// True while a menu is open or in the very frame it closed: the click that closes a menu by clicking
+    /// outside of it reaches the map in that same frame and must not also paint or place something.
+    /// The next click is handled normally.
+    /// </summary>
+    public static bool SwallowClick => _open || Engine.GetProcessFrames() == _closedFrame;
+
+    public MenuBuilder(Theme theme)
+    {
+        Menu.Theme = theme;
+        Menu.IdPressed += id => { if (_actions.TryGetValue(id, out var a)) a(); };
+    }
+
+    int Add(Action a)
+    {
+        _actions[_next] = a;
+        return _next++;
+    }
+
+    public void Header(string text) => Menu.AddSeparator(text);
+    public void Separator() => Menu.AddSeparator();
+
+    public void Item(string text, Action a, Key accel = Key.None, bool disabled = false)
+    {
+        int id = Add(a);
+        Menu.AddItem(text, id, accel);
+        Menu.SetItemDisabled(Menu.GetItemIndex(id), disabled);
+    }
+
+    public void Check(string text, bool on, Action<bool> set)
+    {
+        int id = Add(() => set(!on));
+        Menu.AddCheckItem(text, id);
+        Menu.SetItemChecked(Menu.GetItemIndex(id), on);
+    }
+
+    public void Radio(string text, bool on, Action a)
+    {
+        int id = Add(a);
+        Menu.AddRadioCheckItem(text, id);
+        Menu.SetItemChecked(Menu.GetItemIndex(id), on);
+    }
+
+    public MenuBuilder Sub(string text, Theme theme)
+    {
+        var sub = new MenuBuilder(theme);
+        Menu.AddSubmenuNodeItem(text, sub.Menu);
+        return sub;
+    }
+
+    /// <summary>Opens the menu at the mouse; it frees itself when closed.</summary>
+    public void PopupAtMouse(Node parent) => PopupAt(parent, (Vector2I)parent.GetViewport().GetMousePosition());
+
+    /// <summary>Opens the menu below a button.</summary>
+    public void PopupBelow(Control button)
+    {
+        var r = button.GetGlobalRect();
+        PopupAt(button, (Vector2I)(r.Position + new Vector2(0, r.Size.Y + 2)));
+    }
+
+    void PopupAt(Node parent, Vector2I pos)
+    {
+        parent.AddChild(Menu);
+        _open = true;
+        Menu.PopupHide += () =>
+        {
+            _open = false;
+            _closedFrame = Engine.GetProcessFrames();
+            Menu.CallDeferred(Node.MethodName.QueueFree);
+        };
+        Menu.Popup(new Rect2I(pos, Vector2I.Zero));
+    }
+}
+
+/// <summary>Context menus of the map (objects, the player start, empty tiles) and the palette.</summary>
+public partial class EditorView
+{
+    static Key Ctrl(Key k) => k | (Key)KeyModifierMask.MaskCtrl;
+
+    /// <summary>The "Menü" button: file actions, help and the way back to the main menu.</summary>
+    void MainMenu(Button button)
+    {
+        if (OpenDialogs > 0) return;
+        var m = new MenuBuilder(_theme);
+        m.Header("Level");
+        m.Item("Neu", () => FileAction(FileItem.New), Ctrl(Key.N));
+        m.Item("Laden …", () => FileAction(FileItem.Open), Ctrl(Key.O));
+        m.Item("Speichern", () => FileAction(FileItem.Save), Ctrl(Key.S));
+        m.Item("Speichern als …", () => FileAction(FileItem.SaveAs), Ctrl(Key.S) | (Key)KeyModifierMask.MaskShift);
+        m.Header("Datei");
+        m.Item(Paths.IsWeb ? "Import (hochladen) …" : "Import …", () => FileAction(FileItem.Import));
+        m.Item(Paths.IsWeb ? "Export (herunterladen)" : "Export …", () => FileAction(FileItem.Export));
+        m.Separator();
+        m.Item("Hilfe", ShowHelp, Key.F1);
+        m.Item("Zurück zum Hauptmenü", () => FileAction(FileItem.Back), Ctrl(Key.Q));
+        m.PopupBelow(button);
+    }
+
+    /// <summary>Right click on the map: the menu of the object under the mouse, or of the tile.</summary>
+    public void MapContextMenu(Vector2I world)
+    {
+        if (OpenDialogs > 0) return;
+        int hit = ObjectAt(world);
+        if (hit != NoSelection)
+        {
+            Select(hit);
+            if (hit == PlayerSelection) PlayerMenu();
+            else ObjectMenu(Doc.Objects[hit]);
+            return;
+        }
+        TileMenu(world);
+    }
+
+    void ObjectMenu(DocObject o)
+    {
+        var m = new MenuBuilder(_theme);
+        m.Header($"{ObjectCatalog.Get(o.Id).Name}  #{o.Id:X2}");
+        m.Item("Eigenschaften …", () => ShowTab(TabSelection));
+        m.Item("Auf den Boden setzen", ToGround);
+        m.Item("Im Teil zentrieren", SnapSelected);
+        m.Item("Duplizieren", Duplicate, Ctrl(Key.D));
+        m.Item("Kopieren", Copy, Ctrl(Key.C));
+        m.Item("Ausschneiden", Cut, Ctrl(Key.X));
+        m.Item("Löschen", DeleteSelected, Key.Delete);
+
+        if (IsEnemy(o.Id))
+        {
+            var (jumps, special) = EnemyFlags(o);
+            m.Header("Verhalten");
+            m.Check("Springt über Abgründe", jumps, on => SetEnemyFlags(o, on, special));
+            m.Check("Benutzt Türen und Spezialteile", special, on => SetEnemyFlags(o, jumps, on));
+        }
+        else if (IsCollectible(o.Id))
+        {
+            var (falls, name) = CollectibleData(o);
+            m.Header("Einsammelbar");
+            m.Check("Durch Schwerkraft beeinflusst", falls, on => SetCollectibleData(o, on, name));
+            if (IsNamed(o.Id))
+                m.Item(o.Id == ObjectId.Prisoner ? $"Name ändern … ({(name.Length > 0 ? name : "Carolin")})" : "Text ändern …", () => AskName(o));
+        }
+        else if (IsLever(o.Id))
+        {
+            var lever = LeverData.Parse(o.Extra);
+            m.Header(lever.Script != null ? "Hebel (Skript)" : $"Hebel ({lever.Targets.Count}/{LevelDoc.MaxLeverTargets} Ziele)");
+            if (lever.Script == null)
+                m.Item("+ Ziel hinzufügen …", () => StartLeverTarget(-1), disabled: lever.Targets.Count >= LevelDoc.MaxLeverTargets);
+            m.Item(lever.Script != null ? "Skript bearbeiten …" : "Stattdessen Skript …", EditLeverScript);
+            if (lever.Script != null || lever.Targets.Count > 0)
+                m.Item(lever.Script != null ? "Skript entfernen" : "Alle Ziele entfernen", ClearLeverTargets);
+        }
+
+        m.Separator();
+        m.Item("Ab hier testen", () => PlayFrom(new Vector2I(o.X, o.Y)));
+        m.PopupAtMouse(this);
+    }
+
+    void PlayerMenu()
+    {
+        var m = new MenuBuilder(_theme);
+        m.Header("Spielerstart");
+        m.Item("Eigenschaften …", () => ShowTab(TabSelection));
+        m.Item("Auf den Boden setzen", ToGround);
+        m.Item("Im Teil zentrieren", SnapSelected);
+        var form = m.Sub("Form", _theme);
+        for (int i = 0; i <= ObjectId.BlastPeter; i++)
+        {
+            int id = i;
+            form.Radio(ObjectCatalog.Get(i).Name, Doc.PlayerId == i, () => { Checkpoint(); Doc.PlayerId = id; RefreshProps(); });
+        }
+        var dir = m.Sub("Blickrichtung", _theme);
+        dir.Radio("links", Doc.PlayerDir == 0, () => { Checkpoint(); Doc.PlayerDir = 0; RefreshProps(); });
+        dir.Radio("rechts", Doc.PlayerDir == 1, () => { Checkpoint(); Doc.PlayerDir = 1; RefreshProps(); });
+        m.Separator();
+        m.Item("Ab hier testen", () => PlayFrom(new Vector2I(Doc.PlayerX, Doc.PlayerY)));
+        m.PopupAtMouse(this);
+    }
+
+    void TileMenu(Vector2I world)
+    {
+        int cx = world.X / Tile.Size, cy = world.Y / Tile.Size;
+        byte tile = Doc[cx, cy];
+        var m = new MenuBuilder(_theme);
+        m.Header($"Zeile {cy}, Spalte {cx}  ·  #{tile:X2}");
+        m.Item($"Teil #{tile:X2} aufnehmen", () => PickTile(tile));
+        m.Item("Zusammenhängende Teile füllen", () => FloodFill(new Vector2I(cx, cy), CurrentTile));
+        m.Item(Doc.RowScripts[cy].Length > 0 ? $"Zeilenskript (Zeile {cy}) bearbeiten …" : $"Zeilenskript (Zeile {cy}) anlegen …", () => EditRowScript(cy));
+        if (Clipboard != null) m.Item("Hier einfügen", () => PasteAt(world, false), Ctrl(Key.V));
+        if (Region is { } r && r.HasPoint(new Vector2I(cx, cy)))
+        {
+            m.Header("Bereich");
+            m.Item("Kopieren", Copy, Ctrl(Key.C));
+            m.Item("Ausschneiden", Cut, Ctrl(Key.X));
+            m.Item("Leeren", ClearRegion, Key.Delete);
+            m.Item($"Mit #{CurrentTile:X2} füllen", () => FillRect(r, CurrentTile));
+        }
+        m.Header("Level");
+        m.Item("Leveldecke hierher", () => SetCeiling(cy));
+        m.Item("Lava-Start hierher", () => SetLavaStart(cy));
+        m.Item("Spielerstart hierher", () =>
+        {
+            Checkpoint();
+            Doc.PlayerX = world.X;
+            Doc.PlayerY = Doc.GroundY(Doc.PlayerId, world.X, world.Y);
+            Select(PlayerSelection);
+        });
+        m.Separator();
+        m.Item("Ab hier testen", () => PlayFrom(world), Key.F9 | (Key)KeyModifierMask.MaskShift);
+        m.PopupAtMouse(this);
+    }
+
+    /// <summary>Right click on a tile in the palette.</summary>
+    public void PaletteTileMenu(byte id)
+    {
+        if (OpenDialogs > 0 || Pick != PickState.None) return;
+        var m = new MenuBuilder(_theme);
+        m.Header(TileName(id));
+        m.Item("Auswählen", () => PaletteTile(id));
+        m.Item("Pixel bearbeiten …", () => EditTilePixels(id));
+        if (Doc.CustomTiles.ContainsKey(id)) m.Item("Auf Original zurücksetzen", () => ResetTile(id));
+        m.PopupAtMouse(this);
+    }
+}

@@ -65,6 +65,7 @@ public partial class GameView : Node2D
 
     public override void _Ready()
     {
+        _menu.Changed += () => { if (_world != null) _world.Options = CurrentOptions(); };
         // Draw order of the original: scene, effects (normal, additive, subtractive), lava, HUD.
         _layers = new[]
         {
@@ -85,13 +86,18 @@ public partial class GameView : Node2D
 
     bool Playfield => _phase != Phase.Summary;
 
+    static SimOptions CurrentOptions()
+    {
+        var s = Settings.Current;
+        return new SimOptions(s.Effects, s.Blood, s.OldJumping);
+    }
+
     void LoadLevel()
     {
         var bytes = _data ?? Paths.ReadBytes(_levelPath);
         var level = Level.Load(bytes);
         Sprites.ApplyLevelTiles(level);
-        var settings = Settings.Current;
-        _world = new World(level, (int)Time.GetTicksMsec(), new SimOptions(settings.Effects, settings.Blood, settings.OldJumping));
+        _world = new World(level, (int)Time.GetTicksMsec(), CurrentOptions());
         _world.SoundPlayed += Audio.Play;
         _renderer = new WorldRenderer(_world);
         _particles = new ParticleSystem(_world);
@@ -161,13 +167,13 @@ public partial class GameView : Node2D
         var result = e switch
         {
             InputEventKey { Pressed: true } k => _menu.OnKey(k.Keycode),
-            InputEventMouseButton { Pressed: true } b => _menu.OnMouseButton(b.ButtonIndex, FieldMouse()),
-            InputEventMouseMotion => Move(),
+            InputEventMouseButton { Pressed: true } b => _menu.OnMouseButton(b.ButtonIndex, GetLocalMousePosition()),
+            InputEventMouseMotion m => Move(m.ButtonMask.HasFlag(MouseButtonMask.Left)),
             _ => PauseMenu.Result.None,
         };
         GetViewport().SetInputAsHandled();
 
-        PauseMenu.Result Move() { _menu.OnMouseMove(FieldMouse()); return PauseMenu.Result.None; }
+        PauseMenu.Result Move(bool held) { _menu.OnMouseMove(GetLocalMousePosition(), held); return PauseMenu.Result.None; }
 
         switch (result)
         {
@@ -285,8 +291,8 @@ public partial class GameView : Node2D
         var scripts = _world.Scripts;
         if (scripts.MessageAlpha > 0) // form 0x33c/0x340
             c.Text(scripts.Message, (WorldRenderer.ViewW - Drawing.TextWidth(scripts.Message)) / 2f, 0xe6, scripts.MessageAlpha);
-        if (_phase == Phase.Menu) _menu.Draw(c, _world.Level.Title, _world.Status.Score);
         c.DrawSetTransform(Vector2.Zero);
+        if (_phase == Phase.Menu) _menu.Draw(c, _world.Level.Title, _world.Status.Score);
     }
 
     void DrawDialogs(CanvasItem c)

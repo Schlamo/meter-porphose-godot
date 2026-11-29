@@ -4,27 +4,52 @@ namespace MeterPorphose.View.Editor;
 public static class EditorHelp
 {
     public const string Controls = """
-        KARTENTEILE (Tab wechselt den Modus)
-          Linke Maustaste: Teil setzen, gedrückt halten malt
-          Rechte Maustaste (Karte): Teil an der Mausposition aufnehmen
-          Rechte Maustaste (Leiste): Teil pixelweise bearbeiten
+        WERKZEUGE (Leiste links neben der Karte, Taste in Klammern)
+          Pinsel (B): Teil setzen, ziehen malt · Rechteck (R): Rechteck aufziehen, gefüllt oder nur
+            Rahmen (Seitenleiste; Umschalt beim Ziehen wechselt)
+          Füllen (F): zusammenhängende gleiche Teile ersetzen · Radierer (E): Teile entfernen
+          Auswahl (V): Objekte anklicken und ziehen, auf leerer Fläche einen Bereich aufziehen;
+            im Bereich ziehen verschiebt alles darin als Ganzes (Umschalt: nur die Objekte)
+          Q: alles abwählen und zur Auswahl wechseln (Klicks ändern dann nichts mehr)
+          Objekte (O): gewähltes Objekt setzen, Umschalt+Klick setzt es auf den Boden
+            (eine Meter-Form setzt den Spielerstart)
+          Einrasten (unten in der Werkzeugleiste, Taste S): Objekte rücken in die Mitte ihres
+            Teils – waagrecht, senkrecht oder beides; Alt beim Ziehen hält sie frei. Rechtsklick » „Im Teil zentrieren“.
 
-        OBJEKTE
-          Linke Maustaste: Objekt setzen (eine Meter-Form setzt den Spielerstart)
-          Umschalt + Links: Objekt auf den Boden setzen
-          Rechte Maustaste: Objekt auswählen, gedrückt halten verschiebt es
-          Umschalt + Rechts oder Entf: Objekt löschen
+        AUFNEHMEN: Strg + Linksklick (auch Mittelklick oder Alt + Klick)
+          Nimmt auf, was unter der Maus ist: das Teil, oder mit Objekte/Auswahl das Objekt
+          (es wird zum Objekt, das du setzt). Mittlere Taste gedrückt ziehen: Karte schieben.
 
-        BEIDE MODI
-          Strg + Links: Skriptereignis der Zeile bearbeiten
-          Strg + Rechts: Mausposition hexadezimal anzeigen
-          Mausrad, Pfeile, Bild auf/ab: scrollen (Umschalt + Rad schneller)
-          Mittlere Maustaste ziehen: scrollen · Minikarte rechts: springen
-          Strg+Z / Strg+Y: rückgängig / wiederholen
-          F9: spielen · Umschalt+F9: ab der Mausposition spielen
+        RECHTSKLICK
+          Auf ein Objekt: Menü mit Eigenschaften, Boden, Duplizieren, Kopieren, Löschen, Verhalten,
+            bei Hebeln Ziele und Skript, beim Spielerstart Form und Blickrichtung
+          Auf ein Teil: aufnehmen, füllen, Zeilenskript, einfügen, Leveldecke/Lava/Spieler hierher
+          In der Leiste: Teil auswählen, Pixel bearbeiten, Original wiederherstellen
+
+        BEREICHE UND ZWISCHENABLAGE
+          Strg+C kopieren, Strg+X ausschneiden, Strg+V einfügen (Klick setzt, Umschalt+Klick mehrmals),
+          Strg+D dupliziert, Entf leert den Bereich bzw. löscht das Objekt, Esc hebt die Auswahl auf.
+          Pfeiltasten verschieben das gewählte Objekt (Umschalt: 8 Pixel).
+
+        KARTE
+          Mausrad, Bild auf/ab: scrollen (Umschalt + Rad schneller) · mittlere Taste ziehen: schieben
+          Strg + Mausrad oder + / -: zoomen · Minikarte rechts: springen
+          Gelbe Linie (Leveldecke) und rote Linie (Lava-Start) lassen sich mit der Maus ziehen.
+          Zeilenskript: Rechtsklick » „Zeilenskript“ · Strg + Rechts: Position hexadezimal anzeigen
+
+        LEISTE UNTEN
+          Kartenteile oder Objekte (Tab wechselt), Suche nach Name, #Nummer oder Eigenschaft
+          („Tür“, „Wasser“, „eigen“), Größe der Vorschaubilder mit dem Regler. Die Trennlinie über
+          der Leiste und die links neben der Seitenleiste lassen sich ziehen (Doppelklick: Standard).
+
+        TASTEN
+          Strg+N/O/S neu, laden, speichern · Strg+Umschalt+S speichern als · Strg+Z/Y rückgängig,
+          wiederholen · Strg+I Levelinfo, Strg+A Autor · Strg+G Raster, Strg+B Kontrollboxen
+          Strg+0 … 9 Timer 0–9, Strg+Umschalt+X Timer X · F9 spielen, Umschalt+F9 ab Mausposition
+          Strg+Q zurück zum Hauptmenü. Ungespeicherte Arbeit wird alle 20 Sekunden gesichert.
 
         HEBEL
-          Hebel auswählen, dann „+ Ziel“: in die Karte klicken, danach unten das Teil wählen,
+          Hebel wählen, dann „+ Ziel“: in die Karte klicken, danach unten das Teil wählen,
           das der Hebel dorthin setzt. Beim nächsten Umlegen kommt das alte Teil zurück.
           Ein Hebel hat bis zu 15 Ziele oder stattdessen ein Skript.
 
@@ -36,7 +61,7 @@ public static class EditorHelp
         """;
 
     public const string Script = """
-        Skripte stecken in Hebeln, in Kartenzeilen (Strg+Klick) und in den elf Timern.
+        Skripte stecken in Hebeln, in Kartenzeilen (Rechtsklick » Zeilenskript) und in den elf Timern.
         Eine Anweisung: ziel(bedingung):befehl parameter. Mehrere Anweisungen trennt \ ,
         im Editor steht jede in einer eigenen Zeile. Ein _ am Anfang hängt einen Befehl an
         die vorige Anweisung an (er läuft nur, wenn deren Bedingung zutraf).

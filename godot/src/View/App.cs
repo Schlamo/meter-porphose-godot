@@ -83,8 +83,7 @@ public partial class App : Node2D, IMenuHost
     MenuScreen ScreenForState(int state) => state switch
     {
         1 => _mainMenu,
-        5 => new OptionsScreen(0),
-        6 => new OptionsScreen(1),
+        5 or 6 => new OptionsScreen(),
         10 => _levelSelect,
         >= ScreenScripts.FirstHelpPage and <= ScreenScripts.LastHelpPage => new HelpScreen(state),
         ScreenScripts.Credits => new OriginalScreen(),

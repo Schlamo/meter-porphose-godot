@@ -23,6 +23,9 @@ public static class Audio
     public static void Play(string sound) => Sounds.Play(sound);
     public static void Play(string sound, float volumeDb) => Sounds.Play(sound, volumeDb);
 
+    /// <summary>Volume slider (0..100) to decibels; squared, so the lower half of the slider stays usable.</summary>
+    public static float Db(int percent) => Mathf.LinearToDb(MathF.Pow(Math.Clamp(percent, 1, 100) / 100f, 2));
+
     static void ApplyVolumes()
     {
         Sounds.SetVolume(Settings.Current.SoundVolume);
@@ -50,9 +53,16 @@ public sealed class SoundBoard
     const string Dir = "res://assets/orig/sfx/";
 
     readonly Dictionary<string, AudioStreamPlayer> _players = new();
+    /// <summary>Own bus, so the effects volume leaves the (browser) music alone.</summary>
+    const string Bus = "Sfx";
 
     public void Load(Node host)
     {
+        if (AudioServer.GetBusIndex(Bus) < 0)
+        {
+            AudioServer.AddBus();
+            AudioServer.SetBusName(AudioServer.BusCount - 1, Bus);
+        }
         foreach (var file in DirAccess.Open(Dir).GetFiles())
         {
             if (!file.EndsWith(".wav")) continue;
@@ -61,6 +71,7 @@ public sealed class SoundBoard
             {
                 Stream = AudioStreamWav.LoadFromBuffer(FileAccess.GetFileAsBytes(Dir + file)),
                 MaxPolyphony = Polyphony.GetValueOrDefault(name, 2),
+                Bus = Bus,
             };
             host.AddChild(player);
             _players[name] = player;
@@ -80,8 +91,10 @@ public sealed class SoundBoard
     /// <param name="percent">0..100; 0 mutes.</param>
     public void SetVolume(int percent)
     {
-        AudioServer.SetBusMute(0, percent <= 0);
-        AudioServer.SetBusVolumeDb(0, Mathf.LinearToDb(Math.Max(percent, 1) / 100f));
+        int bus = AudioServer.GetBusIndex(Bus);
+        if (bus < 0) return;
+        AudioServer.SetBusMute(bus, percent <= 0);
+        AudioServer.SetBusVolumeDb(bus, Audio.Db(percent));
     }
 }
 
@@ -103,6 +116,8 @@ public sealed class MidiMusic
     const string RenderedDir = "res://assets/music/";
 
     string _file;
+    /// <summary>The song the game asked for, also while the music is switched off.</summary>
+    string _wanted;
     double _pollAcc;
     AudioStreamPlayer _rendered;
 
@@ -130,6 +145,7 @@ public sealed class MidiMusic
     /// <summary>Plays and loops a .mid from assets/orig/music; null stops the music.</summary>
     public void Play(string file)
     {
+        _wanted = file;
         if (!Settings.Current.Music) file = null;
         if (file == _file) return;
         if (_rendered != null) { PlayRendered(file); return; }
@@ -161,7 +177,7 @@ public sealed class MidiMusic
     {
         if (_rendered != null)
         {
-            _rendered.VolumeDb = percent <= 0 ? -80 : Mathf.LinearToDb(percent / 100f);
+            _rendered.VolumeDb = percent <= 0 ? -80 : Audio.Db(percent);
             return;
         }
         if (!Available) return;
@@ -175,6 +191,13 @@ public sealed class MidiMusic
     {
         if (Available) Mci("close " + Alias, null, 0, IntPtr.Zero);
         _rendered?.Stop();
-        _file = null;
+        _file = _wanted = null;
+    }
+
+    /// <summary>Applies the music option at once: starts or stops the current song.</summary>
+    public void Refresh()
+    {
+        var wanted = _wanted;
+        Play(wanted);
     }
 }

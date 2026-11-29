@@ -32,6 +32,11 @@ public static class Sprites
 {
     // Ritter.pmt
     public static SpriteSheet Sky { get; private set; }
+    /// <summary>
+    /// Stuff with black as transparency (brightness → alpha), for drawing the additive fire objects
+    /// with normal blending (editor).
+    /// </summary>
+    public static SpriteSheet StuffGlow { get; private set; }
     public static SpriteSheet Player { get; private set; }
     public static SpriteSheet Enemies { get; private set; }
     public static SpriteSheet Stuff { get; private set; }
@@ -57,12 +62,26 @@ public static class Sprites
         return img;
     }
 
+    /// <summary>Additive look with normal blending: alpha = brightest channel, colour divided by it.</summary>
+    static Image Glow(Image img)
+    {
+        for (int y = 0; y < img.GetHeight(); y++)
+        for (int x = 0; x < img.GetWidth(); x++)
+        {
+            var c = img.GetPixel(x, y);
+            float a = Mathf.Max(c.R, Mathf.Max(c.G, c.B));
+            img.SetPixel(x, y, a <= 0 ? new Color(0, 0, 0, 0) : new Color(c.R / a, c.G / a, c.B / a, a * c.A));
+        }
+        return img;
+    }
+
     public static void Load()
     {
         Sky = SpriteSheet.Load("Sky", 144, 120, 0);
         Player = SpriteSheet.Load("Player", 24, 24, 1);
         Enemies = SpriteSheet.Load("Enemies", 24, 24, 1);
         Stuff = SpriteSheet.Load("Stuff", 24, 24, 1);
+        StuffGlow = SpriteSheet.FromImage(Glow(LoadImage("Stuff")), 24, 24, 1);
         Effects = SpriteSheet.Load("Effects", 24, 24, 1);
         Danger = SpriteSheet.Load("Danger", 120, 48, 1);
         Gui = SpriteSheet.Load("GUI", 16, 48, 0);

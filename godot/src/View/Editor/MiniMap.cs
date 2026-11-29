@@ -83,8 +83,8 @@ public partial class MiniMap : Control
                 _dragging = b.Pressed;
                 if (b.Pressed) Jump(b.Position.Y);
                 break;
-            case InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.WheelUp }: _e.ScrollBy(-Tile.Size * 12); break;
-            case InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.WheelDown }: _e.ScrollBy(Tile.Size * 12); break;
+            case InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.WheelUp }: _e.ScrollBy(-Tile.Size * 4 * MapCanvas.WheelFactor((InputEventMouseButton)ev)); break;
+            case InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.WheelDown }: _e.ScrollBy(Tile.Size * 4 * MapCanvas.WheelFactor((InputEventMouseButton)ev)); break;
             case InputEventMouseMotion m when _dragging: Jump(m.Position.Y); break;
             case InputEventMouseMotion m:
                 int row = (int)(m.Position.Y / Size.Y * Level.Rows);

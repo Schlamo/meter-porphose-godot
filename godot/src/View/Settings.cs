@@ -31,7 +31,7 @@ public sealed class Settings
     /// <summary>0..100.</summary>
     public int MusicVolume { get; set; } = 80;
     /// <summary>0..100.</summary>
-    public int SoundVolume { get; set; } = 100;
+    public int SoundVolume { get; set; } = 60;
 
     /// <summary>Raised after a volume changed, so the audio can follow immediately.</summary>
     public event Action VolumeChanged;

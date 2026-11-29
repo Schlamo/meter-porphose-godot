@@ -19,3 +19,5 @@ wasm/game/*
 !wasm/game/Directory.Build.targets
 !wasm/game/MeterPorphose.web/
 wasm/publish.log
+# Rider
+godot/.idea/

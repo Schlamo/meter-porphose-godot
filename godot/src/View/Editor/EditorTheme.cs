@@ -3,12 +3,31 @@ using Godot;
 namespace MeterPorphose.View.Editor;
 
 /// <summary>
-/// Theme of the editor's Godot controls: flat, rounded surfaces in the menu colours (<see cref="Neon"/>),
+/// Theme of the editor's Godot controls: a clean sans-serif UI font (Godot's built-in Open Sans) instead of the
+/// game's pixel fonts, for readability: flat, rounded surfaces in the menu colours (<see cref="Neon"/>),
 /// borders only where they carry meaning (focus, selection, accent).
 /// </summary>
 public static class EditorTheme
 {
-    public const int FontSize = 16, Radius = 4;
+    public const int FontSize = 14, SmallSize = 12, Radius = 4;
+    /// <summary>The UI font (Godot's built-in Open Sans): readable at small sizes, unlike the pixel fonts.</summary>
+    public static Font Font => ThemeDB.FallbackFont;
+
+    /// <summary>Text with its top-left corner at <paramref name="pos"/> (map overlays, palette headings).</summary>
+    public static void Text(CanvasItem c, string s, Vector2 pos, int size, Color color, float maxWidth = -1, HorizontalAlignment align = HorizontalAlignment.Left)
+    {
+        var f = Font;
+        c.DrawString(f, pos + new Vector2(0, f.GetAscent(size)), s, align, maxWidth, size, color);
+    }
+
+    /// <summary>Text with a dark outline, readable on any map background.</summary>
+    public static void OutlinedText(CanvasItem c, string s, Vector2 pos, int size, Color color, float maxWidth = -1, HorizontalAlignment align = HorizontalAlignment.Left)
+    {
+        var f = Font;
+        var p = pos + new Vector2(0, f.GetAscent(size));
+        c.DrawStringOutline(f, p, s, align, maxWidth, size, 4, new Color(0, 0, 0, 0.85f));
+        c.DrawString(f, p, s, align, maxWidth, size, color);
+    }
     public static readonly Color Field = Color.FromHtml("#120604");
     public static readonly Color Bg = Color.FromHtml("#0c0402");
     public static readonly Color Surface = Color.FromHtml("#1c0a05");
@@ -51,7 +70,7 @@ public static class EditorTheme
 
     public static Theme Create()
     {
-        var t = new Theme { DefaultFont = Neon.Label, DefaultFontSize = FontSize };
+        var t = new Theme { DefaultFont = Font, DefaultFontSize = FontSize };
         var normal = Box(Raised);
         var hover = Box(HoverBg);
         var pressed = Box(ActiveBg, Neon.Glow, 1);
@@ -121,7 +140,7 @@ public static class EditorTheme
         border.ExpandMarginLeft = border.ExpandMarginRight = border.ExpandMarginBottom = 6;
         t.SetStylebox("embedded_border", "Window", border);
         t.SetStylebox("embedded_unfocused_border", "Window", border);
-        t.SetFont("title_font", "Window", Neon.Title);
+        t.SetFont("title_font", "Window", Font);
         t.SetFontSize("title_font_size", "Window", 15);
         t.SetColor("title_color", "Window", Neon.Gold);
         t.SetConstant("title_height", "Window", 30);
@@ -142,6 +161,33 @@ public static class EditorTheme
         t.SetStylebox("tab_hovered", "TabContainer", Box(HoverBg, null, 0, 10, 3));
         t.SetColor("font_selected_color", "TabContainer", Neon.Gold);
         t.SetColor("font_unselected_color", "TabContainer", Neon.Text);
+        t.SetColor("font_hovered_color", "TabContainer", Neon.Cream);
+        t.SetConstant("side_margin", "TabContainer", 0);
+
+        // code editor (scripts)
+        t.SetStylebox("normal", "CodeEdit", Box(Field, Neon.PanelLineDim, 1, 6, 4));
+        t.SetStylebox("focus", "CodeEdit", Box(Field, Neon.Glow, 1, 6, 4));
+        t.SetColor("font_color", "CodeEdit", Neon.Cream);
+        t.SetColor("caret_color", "CodeEdit", Neon.Gold);
+        t.SetColor("selection_color", "CodeEdit", new Color(Neon.Glow, 0.45f));
+        t.SetColor("current_line_color", "CodeEdit", new Color(1, 1, 1, 0.05f));
+        t.SetColor("line_number_color", "CodeEdit", Neon.Muted);
+        t.SetColor("background_color", "CodeEdit", Field);
+
+        // sliders and scroll bars
+        t.SetStylebox("slider", "HSlider", Box(Raised, null, 0, 0, 3, 3));
+        t.SetStylebox("grabber_area", "HSlider", Box(Neon.Glow, null, 0, 0, 3, 3));
+        t.SetStylebox("grabber_area_highlight", "HSlider", Box(Neon.Gold, null, 0, 0, 3, 3));
+        foreach (var bar in new[] { "VScrollBar", "HScrollBar" })
+        {
+            t.SetStylebox("scroll", bar, Box(new Color(0, 0, 0, 0.25f), null, 0, 4, 4, 4));
+            t.SetStylebox("grabber", bar, Box(Raised, null, 0, 4, 4, 4));
+            t.SetStylebox("grabber_highlight", bar, Box(HoverBg, null, 0, 4, 4, 4));
+            t.SetStylebox("grabber_pressed", bar, Box(ActiveBg, null, 0, 4, 4, 4));
+        }
+        t.SetConstant("separation", "HSeparator", 6);
+        t.SetStylebox("separator", "HSeparator", new StyleBoxLine { Color = Neon.PanelLineDim, Thickness = 1 });
+        t.SetStylebox("separator", "VSeparator", new StyleBoxLine { Color = Neon.PanelLineDim, Thickness = 1, Vertical = true });
         return t;
     }
 }

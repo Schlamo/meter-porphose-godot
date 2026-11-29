@@ -48,7 +48,8 @@ public sealed class World
     public int Frame { get; private set; } = -1;
     /// <summary>Pixel row of LevelTop; leaving the level above it wins.</summary>
     public int TopPx { get; }
-    public SimOptions Options { get; }
+    /// <summary>Settable: the in-game menu changes options while a level runs.</summary>
+    public SimOptions Options { get; set; }
 
     public Lava Lava { get; }
     public PlayerStatus Status { get; } = new();
