@@ -15,7 +15,7 @@ public sealed class LevelInfo
 
     public static LevelInfo Read(string path)
     {
-        var ini = Ini.FromBytes(System.IO.File.ReadAllBytes(path));
+        var ini = Ini.FromBytes(Paths.ReadBytes(path));
         var li = new LevelInfo
         {
             Path = path,
@@ -60,11 +60,22 @@ public sealed class LevelInfo
         var list = new List<LevelInfo>();
         foreach (var d in dirs)
         {
-            if (!Directory.Exists(d)) continue;
-            foreach (var f in Directory.GetFiles(d, "*.pml"))
+            foreach (var f in Paths.PmlFiles(d))
                 try { list.Add(Read(f)); } catch (IOException) { }
         }
-        var cmp = System.StringComparer.Create(new System.Globalization.CultureInfo("de-DE"), ignoreCase: true);
-        return list.OrderBy(l => l.Title != "Gemütlicher Aufstieg").ThenBy(l => l.Title, cmp).ToList();
+        return list.OrderBy(l => l.Title != "Gemütlicher Aufstieg").ThenBy(l => l.Title, TitleOrder()).ToList();
+    }
+
+    /// <summary>German, case-insensitive; without culture data (invariant globalization in the browser) umlauts are folded.</summary>
+    static IComparer<string> TitleOrder()
+    {
+        try { return System.StringComparer.Create(new System.Globalization.CultureInfo("de-DE"), ignoreCase: true); }
+        catch (System.Globalization.CultureNotFoundException) { return new FoldedComparer(); }
+    }
+
+    sealed class FoldedComparer : System.Collections.Generic.IComparer<string>
+    {
+        static string Fold(string s) => s.ToLowerInvariant().Replace("ä", "a").Replace("ö", "o").Replace("ü", "u").Replace("ß", "ss");
+        public int Compare(string a, string b) => string.CompareOrdinal(Fold(a), Fold(b));
     }
 }

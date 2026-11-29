@@ -9,3 +9,13 @@ __pycache__/
 # Ghidra lock files
 *.lock
 *.lock~
+# Browser build: wasm/game mirrors ../godot (build.ps1); only the 2dog web-host files are tracked
+wasm/game/*
+!wasm/game/MeterPorphose.csproj
+!wasm/game/MeterPorphose.slnx
+!wasm/game/export_presets.cfg
+!wasm/game/global.json
+!wasm/game/Directory.Build.props
+!wasm/game/Directory.Build.targets
+!wasm/game/MeterPorphose.web/
+wasm/publish.log

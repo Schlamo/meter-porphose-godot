@@ -28,7 +28,7 @@ public sealed class Autoplay
                     'R' => k with { Right = true },
                     'U' => k with { Up = true },
                     'D' => k with { Down = true },
-                    'A' => k with { Action = true },
+                    'A' => k with { Action = true, Grab = true },
                     _ => k,
                 };
             }

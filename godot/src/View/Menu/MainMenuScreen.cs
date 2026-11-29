@@ -3,22 +3,30 @@ using MeterPorphose.Sim;
 
 namespace MeterPorphose.View;
 
-/// <summary>State 1: the five big buttons.</summary>
+/// <summary>State 1: the main menu.</summary>
 public sealed class MainMenuScreen : MenuScreen
 {
-    enum Item { Play, Help, Options, Credits, Quit }
+    enum Item { Play, Editor, Help, Options, Credits, Quit }
 
-    static readonly int[] ButtonY = { 0x14, 0x5a, 0xa0, 0xe6, 300 };
-    const int ButtonX = 0x78, Count = 5;
+    static readonly string[] Labels = { "SPIELEN", "LEVELEDITOR", "ANLEITUNG", "OPTIONEN", "DAS ORIGINAL", "BEENDEN" };
+    const int X = 170, W = 300;
+    /// <summary>A browser tab cannot be closed by the game: no "BEENDEN" there.</summary>
+    static int Count => Paths.IsWeb ? 5 : 6;
 
     int _selected;
 
+    static Rect2 ButtonRect(int i) => i == 0 ? new Rect2(X, 140, W, 46) : new Rect2(X, 196 + (i - 1) * 42, W, 36);
+
     public override void Draw(CanvasItem c)
     {
-        DrawBackground(c);
+        Neon.MenuBackdrop(c, 0.45f);
+        Neon.GlowText(c, "METER PORPHOSE", 0, Drawing.ScreenW, 40, 50);
+        Neon.Center(c, Neon.Label, "DIE LAVA STEIGT", 0, Drawing.ScreenW, 104, 12, Neon.Gold);
         for (int i = 0; i < Count; i++)
-            c.Blit(Sprites.Buttons, i * 2 + (_selected == i ? 1 : 0), ButtonX, ButtonY[i]);
-        c.Text("Wähle mit den Pfeiltasten aus, was du tun willst und drücke Enter.", 0x17, 0x1b3);
+            Neon.Button(c, ButtonRect(i), Labels[i], _selected == i, big: i == 0, dim: i == (int)Item.Quit);
+        if (Neon.BlinkOn) Neon.Center(c, Neon.Label, "DRÜCKE ENTER", 0, Drawing.ScreenW, 418, 13, Neon.Gold);
+        Neon.Footer(c, "PFEILE WÄHLEN · ESC ZURÜCK · MAUS GEHT AUCH", 440);
+        Neon.LavaStripe(c);
     }
 
     public override void OnKey(Key key, bool echo)
@@ -51,7 +59,7 @@ public sealed class MainMenuScreen : MenuScreen
     static int? ButtonAt(Vector2 p)
     {
         for (int i = 0; i < Count; i++)
-            if (new Rect2(ButtonX, ButtonY[i], Sprites.Buttons.W, Sprites.Buttons.H).HasPoint(p)) return i;
+            if (ButtonRect(i).HasPoint(p)) return i;
         return null;
     }
 
@@ -60,9 +68,10 @@ public sealed class MainMenuScreen : MenuScreen
         switch ((Item)_selected)
         {
             case Item.Play: Audio.Play(Sfx.Woosh); Host.ShowLevelSelect(); break;
+            case Item.Editor: Audio.Play(Sfx.Woosh); Host.ShowEditor(); break;
             case Item.Help: Audio.Play(Sfx.Woosh); Host.Show(new HelpScreen(ScreenScripts.FirstHelpPage)); break;
             case Item.Options: Audio.Play(Sfx.Woosh); Host.Show(new OptionsScreen()); break;
-            case Item.Credits: Audio.Play(Sfx.Woosh); Host.Show(new CreditsScreen()); break;
+            case Item.Credits: Audio.Play(Sfx.Woosh); Host.Show(new OriginalScreen()); break;
             case Item.Quit: Audio.Play(Sfx.Wooshback); Host.Quit(); break;
         }
     }

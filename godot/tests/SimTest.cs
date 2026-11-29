@@ -101,10 +101,10 @@ static class SimTest
         var lever = new Entity { Id = 0x1E, X = w.Player.X + 8, Y = w.Player.Y, Extra = "1|02|3E8|AA" };
         w.Entities.Add(lever);
         byte before = w.Level[2, 0x3E8];
-        w.Tick(new InputState { Action = true });
+        w.Tick(new InputState { Action = true, Grab = true });
         Run(w, default, 10);
         Check(lever.Id == 0x1F && w.Level[2, 0x3E8] == 0xAA, "lever flips and swaps tile");
-        w.Tick(new InputState { Action = true });
+        w.Tick(new InputState { Action = true, Grab = true });
         Run(w, default, 10);
         Check(lever.Id == 0x1E && w.Level[2, 0x3E8] == before, "second pull restores tile");
 
@@ -216,6 +216,38 @@ static class SimTest
             }
             Console.WriteLine($"     {ran} levels ran, {msgs} script messages shown");
             Check(crashed == 0, "all original levels run 3000 frames without exceptions");
+        }
+
+        // Editor model: every original level survives load → save → load unchanged
+        {
+            var root = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../.."));
+            var dir = Path.Combine(root, "..", "Peter Morphose");
+            int same = 0, total = 0;
+            foreach (var f in Directory.Exists(dir) ? Directory.GetFiles(dir, "*.pml") : Array.Empty<string>())
+            {
+                total++;
+                var a = LevelDoc.Load(File.ReadAllBytes(f));
+                var saved = a.Save();
+                var b = LevelDoc.Load(saved);
+                bool eq = b.Save().AsSpan().SequenceEqual(saved) && a.Map.AsSpan().SequenceEqual(b.Map)
+                          && a.Objects.Count == b.Objects.Count && a.Title == b.Title;
+                var l1 = Level.Load(File.ReadAllBytes(f)); var l2 = Level.Load(saved);
+                for (int y = 0; y < Level.Rows && eq; y++)
+                {
+                    eq &= l1.RowScripts[y] == l2.RowScripts[y];
+                    for (int x = 0; x < Level.Cols; x++) eq &= l1[x, y] == l2[x, y];
+                }
+                for (int i = 0; i < 11; i++) eq &= l1.TimerScripts[i] == l2.TimerScripts[i];
+                eq &= l1.Spawns.Count == l2.Spawns.Count && l1.CustomTiles.Count == l2.CustomTiles.Count && l1.Player == l2.Player;
+                for (int i = 0; i < l1.Spawns.Count && eq; i++) eq &= l1.Spawns[i] == l2.Spawns[i];
+                if (eq) same++; else Console.WriteLine($"     differs: {Path.GetFileName(f)}");
+            }
+            Check(same == total, $"level files round-trip through the editor model ({same}/{total})");
+            var lv = LeverData.Parse("2|0B|3DF|4A|0C|3DE|48");
+            Check(lv.Targets.Count == 2 && lv.ToString() == "2|0B|3DF|4A|0C|3DE|48", "lever payload round-trip");
+            Check(LeverData.Parse("x|do(always):message Hi").Script == "do(always):message Hi", "lever script payload");
+            var doc = LevelDoc.New();
+            Check(doc.GroundY(0, 288, 0x5f00) == 0x5fc3, "object dropped onto the floor (Peter on row 1022)");
         }
 
         Console.WriteLine(_fail == 0 ? "ALL OK" : $"{_fail} FAILED");

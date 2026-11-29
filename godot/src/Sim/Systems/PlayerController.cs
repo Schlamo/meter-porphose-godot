@@ -27,7 +27,7 @@ internal sealed class PlayerController(World world)
 
         if (k.Up && !Status.IsFlying) Moves.Jump(p);
         if (k.Down && !Status.IsFlying) Moves.Use(p);
-        if (k.Action) Moves.Special(p);
+        if (k.Action || k.Grab) Moves.Special(p, k.Action, k.Grab);
     }
 
     void Walk(Entity p, InputState k)
@@ -253,8 +253,9 @@ internal sealed class Moves(World world)
     /// Held space: normal Peter pulls a lever, armour Peter swings the sword (breaking blockers in front),
     /// bow Peter shoots (needs arrows), blast Peter throws a bomb (needs bombs).
     /// </summary>
-    public void Special(Entity p)
+    public void Special(Entity p, bool attack = true, bool grab = true)
     {
+        if (p.Id == ObjectId.Peter ? !grab : !attack) return;
         switch (p.Id)
         {
             case ObjectId.Peter:

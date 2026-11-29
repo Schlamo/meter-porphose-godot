@@ -8,6 +8,11 @@ public static class Drawing
 {
     public const int CharWidth = 9;
     public const int ScreenW = 640, ScreenH = 480;
+    /// <summary>
+    /// The whole visible area in screen coordinates: the 640×480 screen sits centred in it, wider or taller
+    /// windows add room around it (backgrounds and the margins beside the playfield fill it).
+    /// </summary>
+    public static Rect2 Visible { get; set; } = new(0, 0, ScreenW, ScreenH);
     /// <summary>Menu highlight colour (FillRectAdd $004896).</summary>
     public static readonly Color Highlight = Color.Color8(0x96, 0x48, 0x00);
 

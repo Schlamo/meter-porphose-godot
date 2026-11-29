@@ -1,0 +1,13 @@
+<Solution>
+  <Configurations>
+    <Platform Name="Any CPU" />
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="MeterPorphose.csproj">
+    <BuildType Project="Debug" />
+  </Project>
+  <Project Path="MeterPorphose.web/MeterPorphose.web.csproj">
+    <Build Project="false" />
+  </Project>
+</Solution>

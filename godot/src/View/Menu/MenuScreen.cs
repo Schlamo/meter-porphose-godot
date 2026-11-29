@@ -9,6 +9,7 @@ public interface IMenuHost
     void Show(MenuScreen screen);
     void ShowMainMenu();
     void ShowLevelSelect();
+    void ShowEditor();
     void StartLevel(LevelInfo level);
     void Quit();
     /// <summary>Adds an additively blended rectangle (the original's FillRectAdd highlights).</summary>

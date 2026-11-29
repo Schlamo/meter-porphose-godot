@@ -15,6 +15,7 @@ public static class Audio
     public static void Init(Node host)
     {
         Sounds.Load(host);
+        Music.Init(host);
         Settings.Current.VolumeChanged += ApplyVolumes;
         ApplyVolumes();
     }
@@ -87,6 +88,7 @@ public sealed class SoundBoard
 /// <summary>
 /// MIDI music through Windows MCI, like the original's TMediaPlayer (Godot has no MIDI playback).
 /// The volume is set on the MIDI output devices.
+/// Elsewhere (the browser build) the songs play pre-rendered from res://assets/music/*.ogg if present.
 /// </summary>
 public sealed class MidiMusic
 {
@@ -98,15 +100,40 @@ public sealed class MidiMusic
     [DllImport("winmm.dll")] static extern int midiOutSetVolume(IntPtr device, uint volume);
 
     static bool Available => OS.GetName() == "Windows";
+    const string RenderedDir = "res://assets/music/";
 
     string _file;
     double _pollAcc;
+    AudioStreamPlayer _rendered;
+
+    public void Init(Node host)
+    {
+        if (Available) return;
+        _rendered = new AudioStreamPlayer();
+        host.AddChild(_rendered);
+    }
+
+    void PlayRendered(string file)
+    {
+        _rendered.Stop();
+        _file = file;
+        if (file == null) return;
+        var path = RenderedDir + System.IO.Path.ChangeExtension(file, ".ogg");
+        if (!ResourceLoader.Exists(path)) return;
+        var stream = GD.Load<AudioStreamOggVorbis>(path);
+        stream.Loop = true;
+        _rendered.Stream = stream;
+        SetVolume(Settings.Current.MusicVolume);
+        _rendered.Play();
+    }
 
     /// <summary>Plays and loops a .mid from assets/orig/music; null stops the music.</summary>
     public void Play(string file)
     {
         if (!Settings.Current.Music) file = null;
-        if (file == _file || !Available) return;
+        if (file == _file) return;
+        if (_rendered != null) { PlayRendered(file); return; }
+        if (!Available) return;
         Mci("close " + Alias, null, 0, IntPtr.Zero);
         _file = file;
         if (file == null) return;
@@ -132,6 +159,11 @@ public sealed class MidiMusic
     /// <param name="percent">0..100.</param>
     public void SetVolume(int percent)
     {
+        if (_rendered != null)
+        {
+            _rendered.VolumeDb = percent <= 0 ? -80 : Mathf.LinearToDb(percent / 100f);
+            return;
+        }
         if (!Available) return;
         uint v = (uint)(Math.Clamp(percent, 0, 100) * 0xFFFF / 100);
         uint both = v | (v << 16); // left | right
@@ -142,6 +174,7 @@ public sealed class MidiMusic
     public void Stop()
     {
         if (Available) Mci("close " + Alias, null, 0, IntPtr.Zero);
+        _rendered?.Stop();
         _file = null;
     }
 }

@@ -12,12 +12,15 @@ public readonly record struct InputState
     public bool Right { get; init; }
     public bool Up { get; init; }
     public bool Down { get; init; }
+    /// <summary>Attack of the Peter forms.</summary>
     public bool Action { get; init; }
+    /// <summary>Pull levers (normal Peter). The classic keys set it together with <see cref="Action"/>.</summary>
+    public bool Grab { get; init; }
 
     public static InputState operator |(InputState a, InputState b) => new()
     {
         Left = a.Left || b.Left, Right = a.Right || b.Right, Up = a.Up || b.Up,
-        Down = a.Down || b.Down, Action = a.Action || b.Action,
+        Down = a.Down || b.Down, Action = a.Action || b.Action, Grab = a.Grab || b.Grab,
     };
 }
 

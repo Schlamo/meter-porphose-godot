@@ -26,6 +26,8 @@ public sealed class Settings
     public bool IHateFuchsia { get; set; }
 
     // Port additions
+    /// <summary>Space jumps and the left mouse button attacks / pulls levers (instead of Up and Space).</summary>
+    public bool ModernControls { get; set; }
     /// <summary>0..100.</summary>
     public int MusicVolume { get; set; } = 80;
     /// <summary>0..100.</summary>
@@ -50,6 +52,7 @@ public sealed class Settings
         s.Blood = Flag("Blood", s.Blood);
         s.OldJumping = Flag("OldJumping", s.OldJumping);
         s.IHateFuchsia = Flag("IHateFuchsia", s.IHateFuchsia);
+        s.ModernControls = Flag("ModernControls", s.ModernControls);
         // Port versions before 2 saved OldJumping=1 by mistake while the option had no effect: reset once.
         if (ini.Int("Options", "Version", 1) < 2) s.OldJumping = false;
         s.MusicVolume = Math.Clamp(ini.Int("Options", "MusicVolume", s.MusicVolume), 0, 100);
@@ -65,7 +68,8 @@ public sealed class Settings
         var sb = new StringBuilder("[Options]\n");
         sb.Append($"Music={B(Music)}\nShowStatus={B(ShowStatus)}\nShowTexts={B(ShowTexts)}\nEffects={Effects}\nQuality={Quality}\n");
         sb.Append($"Blood={B(Blood)}\nOldJumping={B(OldJumping)}\nIHateFuchsia={B(IHateFuchsia)}\n");
-        sb.Append($"MusicVolume={MusicVolume}\nSoundVolume={SoundVolume}\n\n[Hiscore]\n");
+        sb.Append($"ModernControls={B(ModernControls)}\n");
+        sb.Append($"MusicVolume={MusicVolume}\nSoundVolume={SoundVolume}\nVersion=2\n\n[Hiscore]\n");
         foreach (var (k, v) in _hiscores) sb.Append($"{k}={v}\n");
         using var f = FileAccess.Open(FilePath, FileAccess.ModeFlags.Write);
         f?.StoreString(sb.ToString());

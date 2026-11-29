@@ -5,17 +5,20 @@ using Godot;
 
 namespace MeterPorphose.View;
 
-/// <summary>State 10: scrollable level list, four 100 px entries plus a scroll bar (FUN_0046e10c).</summary>
+/// <summary>State 10: scrollable level list with four cards and a scroll bar.</summary>
 public sealed class LevelSelectScreen : MenuScreen
 {
-    const int EntryH = 100, Visible = 4, ListW = 0x277, BarX = 0x278, BarW = 0x10, ListH = 400;
+    const int Visible = 4, ListX = 40, ListW = 548, ListTop = 78, CardH = 78, CardGap = 10;
+    const int BarX = 604, BarW = 10;
+    const int ListH = Visible * CardH + (Visible - 1) * CardGap;
 
     List<LevelInfo> _levels = new();
     int _selected, _top;
 
     /// <summary>Levels next to the game (levels/) and in the original game folder.</summary>
-    static IEnumerable<string> LevelDirs()
+    public static IEnumerable<string> LevelDirs()
     {
+        if (Paths.IsWeb) { yield return "res://levels"; yield return Paths.UserLevelDir; yield break; } // bundled + own
         var root = Paths.GameDir;
         yield return Path.Combine(root, "levels");
         yield return Path.GetFullPath(Path.Combine(root, "..", "Peter Morphose"));
@@ -27,35 +30,56 @@ public sealed class LevelSelectScreen : MenuScreen
         _selected = Math.Clamp(_selected, 0, Math.Max(0, _levels.Count - 1));
     }
 
+    static Rect2 CardRect(int slot) => new(ListX, ListTop + slot * (CardH + CardGap), ListW, CardH);
+
     public override void Draw(CanvasItem c)
     {
-        DrawBackground(c);
-        for (int i = 0; i < Math.Min(Visible, _levels.Count - _top); i++)
-            DrawEntry(c, _levels[_top + i], i * EntryH, _top + i == _selected);
+        Neon.MenuBackdrop(c, 0.62f);
+        Neon.GlowText(c, "LEVEL WÄHLEN", 0, Drawing.ScreenW, 22, 34, shadow: 3);
 
-        c.DrawRect(new Rect2(ListW, 0, 1, ListH), Color.Color8(0x10, 0x30, 0x00));
-        c.DrawRect(new Rect2(BarX, 0, BarW, ListH), Color.Color8(0x20, 0x40, 0x00));
-        if (_levels.Count > Visible)
+        for (int i = 0; i < Math.Min(Visible, _levels.Count - _top); i++)
+            DrawCard(c, _levels[_top + i], CardRect(i), _top + i == _selected);
+        if (_levels.Count == 0)
+            Neon.Center(c, Neon.Label, "KEINE LEVEL GEFUNDEN", 0, Drawing.ScreenW, 200, 14, Neon.Text);
+
+        // scroll bar
+        c.DrawRect(new Rect2(BarX, ListTop, BarW, ListH), new Color(0.16f, 0.07f, 0.03f));
+        Neon.Outline(c, new Rect2(BarX, ListTop, BarW, ListH), Neon.PanelLineDim, 1);
+        if (_levels.Count > 1)
         {
-            float y = Mathf.Round(_selected * (ListH - 16f) / (_levels.Count - 1));
-            c.Stretch(Sprites.Font, 0x5f, new Rect2(BarX, y, BarW, 16), 0x80);
+            float thumbH = Math.Max(24, ListH * Math.Min(1f, Visible / (float)_levels.Count));
+            float y = ListTop + (ListH - thumbH) * _selected / (_levels.Count - 1);
+            c.DrawRect(new Rect2(BarX, y, BarW, thumbH), Neon.Glow);
         }
-        c.Text("Wähle mit den Pfeiltasten ein Level aus und starte es mit Enter.", 0x20, 0x1a8);
-        c.Text("Willst du zurück zum Hauptmenü, drücke Escape.", 0x71, 0x1be);
+
+        Neon.Footer(c, "PFEILE WÄHLEN · ENTER STARTEN · ESC ZURÜCK", 438);
+        Neon.LavaStripe(c);
     }
 
-    void DrawEntry(CanvasItem c, LevelInfo l, int y, bool selected)
+    static void DrawCard(CanvasItem c, LevelInfo l, Rect2 r, bool selected)
     {
-        c.DrawRect(new Rect2(0, y, ListW, 1), Color.Color8(0x00, 0x30, 0x00));
+        if (selected)
+        {
+            Neon.Halo(c, r, 0.35f);
+            c.DrawRect(new Rect2(r.Position + new Vector2(4, 4), r.Size), Neon.Glow);
+            c.DrawRect(r, Neon.Cream);
+            Neon.Outline(c, r, Neon.Ink, 3);
+            if (Neon.BlinkOn) Neon.Arrow(c, r.Position.X - 22, r.Position.Y + 18, 7, right: true, Neon.Glow);
+        }
+        else Neon.PanelBox(c, r);
+
+        var main = selected ? Neon.Ink : Neon.Cream;
+        var sub = selected ? new Color(Neon.Ink, 0.8f) : Neon.Text;
+        var faint = selected ? new Color(Neon.Ink, 0.65f) : Neon.Hint;
+        float x = r.Position.X + 14, right = r.End.X - 14, y = r.Position.Y;
+
+        Neon.Draw(c, Neon.Title, l.Title, x, y + 6, 18, main, r.Size.X - 28 - 100);
         int hs = Settings.Current.Hiscore(l.File);
-        c.Text(l.Title + (hs < 0 ? " (noch nicht geschafft)" : $" ({hs} Punkte)"), 5, y + 7);
-        c.TextRight(l.Skill, 0x272, y + 7);
-        c.Text(l.Desc, 5, y + 0x1e, 0xc0);
-        c.Text(l.Goal, 5, y + 0x35, 0x80);
-        c.TextRight("Thema: " + l.Theme, 0x272, y + 0x35, 0x80);
-        c.Text("Von " + l.Author, 5, y + 0x4c, 0x80);
-        c.DrawRect(new Rect2(0, y + 99, ListW, 1), Color.Color8(0x00, 0x60, 0x00));
-        if (selected) Host.Highlight(new Rect2(0, y + 1, ListW, 0x62), Color.Color8(0x60, 0x30, 0x00));
+        Neon.Right(c, Neon.Label, hs < 0 ? "NEU" : hs + " PKT", right, y + 10, 11, selected ? Neon.Ink : Neon.Gold);
+        Neon.Draw(c, Neon.Body, l.Desc, x, y + 31, 12, sub, r.Size.X - 28);
+        Neon.Draw(c, Neon.Label, l.Goal.ToUpperInvariant(), x, y + 54, 8, faint, (r.Size.X - 28) * 0.6f);
+        var info = (l.Skill.Length > 0 ? l.Skill + " · " : "") + l.Theme;
+        Neon.Right(c, Neon.Label, info.ToUpperInvariant(), right, y + 54, 8, faint, (r.Size.X - 28) * 0.37f);
     }
 
     public override void OnKey(Key key, bool echo)
@@ -81,24 +105,24 @@ public sealed class LevelSelectScreen : MenuScreen
         Host.StartLevel(_levels[_selected]);
     }
 
-    int? EntryAt(Vector2 p)
+    int? CardAt(Vector2 p)
     {
-        if (p.X >= ListW || p.Y >= ListH) return null;
-        int i = _top + (int)(p.Y / EntryH);
-        return i < _levels.Count ? i : null;
+        for (int slot = 0; slot < Visible; slot++)
+            if (CardRect(slot).HasPoint(p) && _top + slot < _levels.Count) return _top + slot;
+        return null;
     }
 
-    static bool OnScrollBar(Vector2 p) => p.X >= BarX && p.Y < ListH;
+    static bool OnScrollBar(Vector2 p) => p.X >= BarX - 4 && p.X < BarX + BarW + 8 && p.Y >= ListTop && p.Y < ListTop + ListH;
 
     void ScrollTo(float y)
     {
-        if (_levels.Count > 0) Select((int)Math.Round(Math.Clamp(y / ListH, 0, 1) * (_levels.Count - 1)));
+        if (_levels.Count > 0) Select((int)Math.Round(Math.Clamp((y - ListTop) / ListH, 0, 1) * (_levels.Count - 1)));
     }
 
     public override void OnMouseMove(Vector2 pos, bool leftHeld)
     {
         if (OnScrollBar(pos) && leftHeld) ScrollTo(pos.Y);
-        else if (EntryAt(pos) is { } i) _selected = i;
+        else if (CardAt(pos) is { } i) _selected = i;
     }
 
     public override void OnMouseButton(MouseButton button, Vector2 pos)
@@ -109,7 +133,7 @@ public sealed class LevelSelectScreen : MenuScreen
             case MouseButton.WheelUp: Move(-1); break;
             case MouseButton.WheelDown: Move(1); break;
             case MouseButton.Left when OnScrollBar(pos): ScrollTo(pos.Y); break;
-            case MouseButton.Left when EntryAt(pos) is { } i: _selected = i; StartSelected(); break;
+            case MouseButton.Left when CardAt(pos) is { } i: _selected = i; StartSelected(); break;
         }
     }
 }

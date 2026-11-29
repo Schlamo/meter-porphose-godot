@@ -19,6 +19,9 @@ public partial class GameView : Node2D
     public event Action<ExitTarget> Exited;
 
     readonly string _levelPath, _shotPath;
+    /// <summary>Level file contents when started from the editor (test run: no hiscores).</summary>
+    readonly byte[] _data;
+    readonly bool _test;
     readonly Autoplay _autoplay;
     readonly PauseMenu _menu = new();
     AddLayer _highlights;
@@ -27,7 +30,7 @@ public partial class GameView : Node2D
     WorldRenderer _renderer;
     ParticleSystem _particles;
     DrawLayer[] _layers;
-    StatusPanel _panel;
+    HudOverlay _hud;
     Phase _phase, _phaseBeforeMenu;
     double _accMs;
     InputState _latched;
@@ -51,6 +54,15 @@ public partial class GameView : Node2D
         _shotPath = shotPath;
     }
 
+    /// <summary>Test run of an edited level; leaving it returns to the editor.</summary>
+    public GameView(byte[] data, string name)
+    {
+        _data = data;
+        _levelPath = name;
+        _test = true;
+        _menu.MenuLabel = "EDITOR";
+    }
+
     public override void _Ready()
     {
         // Draw order of the original: scene, effects (normal, additive, subtractive), lava, HUD.
@@ -63,6 +75,8 @@ public partial class GameView : Node2D
             DrawLayer.Create(c => { if (Playfield) _renderer.DrawLava(c); }),
             DrawLayer.Create(DrawHud),
         };
+        // the playing field (all layers but the HUD) sits centred between two margins
+        for (int i = 0; i < _layers.Length - 1; i++) _layers[i].Position = new Vector2(HudOverlay.FieldX, 0);
         foreach (var layer in _layers) AddChild(layer);
         _highlights = new AddLayer { ZIndex = 1 };
         AddChild(_highlights);
@@ -73,7 +87,7 @@ public partial class GameView : Node2D
 
     void LoadLevel()
     {
-        var bytes = _levelPath.StartsWith("res://") ? FileAccess.GetFileAsBytes(_levelPath) : System.IO.File.ReadAllBytes(_levelPath);
+        var bytes = _data ?? Paths.ReadBytes(_levelPath);
         var level = Level.Load(bytes);
         Sprites.ApplyLevelTiles(level);
         var settings = Settings.Current;
@@ -81,19 +95,32 @@ public partial class GameView : Node2D
         _world.SoundPlayed += Audio.Play;
         _renderer = new WorldRenderer(_world);
         _particles = new ParticleSystem(_world);
-        _panel = new StatusPanel(_world);
+        _hud = new HudOverlay(_world);
         _phase = Phase.Playing;
         _accMs = 0;
     }
 
-    static InputState PollKeys() => new()
+    /// <summary>
+    /// Classic: Up jumps, Space attacks and pulls levers, Down uses doors and plates.
+    /// Modern (option): Space jumps too, the left mouse button attacks, the right mouse button uses everything
+    /// interactive (levers, doors, plates). Up stays a jump key in both; it also steers up while swimming or flying.
+    /// </summary>
+    static InputState PollKeys()
     {
-        Left = Input.IsKeyPressed(Key.Left) || Input.IsKeyPressed(Key.A),
-        Right = Input.IsKeyPressed(Key.Right) || Input.IsKeyPressed(Key.D),
-        Up = Input.IsKeyPressed(Key.Up) || Input.IsKeyPressed(Key.W),
-        Down = Input.IsKeyPressed(Key.Down) || Input.IsKeyPressed(Key.S),
-        Action = Input.IsKeyPressed(Key.Space),
-    };
+        bool modern = Settings.Current.ModernControls;
+        bool up = Input.IsKeyPressed(Key.Up) || Input.IsKeyPressed(Key.W);
+        bool space = Input.IsKeyPressed(Key.Space);
+        bool use = modern && Input.IsMouseButtonPressed(MouseButton.Right);
+        return new InputState
+        {
+            Left = Input.IsKeyPressed(Key.Left) || Input.IsKeyPressed(Key.A),
+            Right = Input.IsKeyPressed(Key.Right) || Input.IsKeyPressed(Key.D),
+            Up = up || (modern && space),
+            Down = Input.IsKeyPressed(Key.Down) || Input.IsKeyPressed(Key.S) || use,
+            Action = modern ? Input.IsMouseButtonPressed(MouseButton.Left) : space,
+            Grab = modern ? use : space,
+        };
+    }
 
     // ---------- input ----------
 
@@ -113,7 +140,7 @@ public partial class GameView : Node2D
                 Restart();
                 return;
             case Phase.Won when key is Key.Enter or Key.KpEnter:
-                Settings.Current.SubmitScore(LevelFile, _world.Status.Score);
+                if (!_test) Settings.Current.SubmitScore(LevelFile, _world.Status.Score);
                 _phase = Phase.Summary;
                 Audio.Play(Sfx.Woosh);
                 return;
@@ -134,13 +161,13 @@ public partial class GameView : Node2D
         var result = e switch
         {
             InputEventKey { Pressed: true } k => _menu.OnKey(k.Keycode),
-            InputEventMouseButton { Pressed: true } b => _menu.OnMouseButton(b.ButtonIndex, GetLocalMousePosition()),
+            InputEventMouseButton { Pressed: true } b => _menu.OnMouseButton(b.ButtonIndex, FieldMouse()),
             InputEventMouseMotion => Move(),
             _ => PauseMenu.Result.None,
         };
         GetViewport().SetInputAsHandled();
 
-        PauseMenu.Result Move() { _menu.OnMouseMove(GetLocalMousePosition()); return PauseMenu.Result.None; }
+        PauseMenu.Result Move() { _menu.OnMouseMove(FieldMouse()); return PauseMenu.Result.None; }
 
         switch (result)
         {
@@ -234,6 +261,8 @@ public partial class GameView : Node2D
 
     // ---------- drawing ----------
 
+    Vector2 FieldMouse() => GetLocalMousePosition() - new Vector2(HudOverlay.FieldX, 0);
+
     void DrawScene(CanvasItem c)
     {
         if (!Playfield) return;
@@ -247,67 +276,83 @@ public partial class GameView : Node2D
     {
         _highlights.Clear();
         if (_phase == Phase.Summary) { DrawSummary(c); return; }
-        _panel.Draw(c);
-        if (Settings.Current.ShowStatus) DrawPositionBar(c);
+        _hud.CameraTop = _renderer.Camera;
+        _hud.Draw(c, Settings.Current.ShowStatus);
+
+        // everything below is laid out on the 576 px field
+        c.DrawSetTransform(new Vector2(HudOverlay.FieldX, 0));
         DrawDialogs(c);
-
         var scripts = _world.Scripts;
-        if (scripts.MessageAlpha > 0) c.TextCentered(scripts.Message, 0xe6, scripts.MessageAlpha); // form 0x33c/0x340
-
-        if (_phase == Phase.Menu) _menu.Draw(c, _highlights);
-    }
-
-    /// <summary>Option "Positionsanzeige": a bar on the left with Peter (blue) and the lava (yellow, cyan when frozen).</summary>
-    void DrawPositionBar(CanvasItem c)
-    {
-        const int Top = 0x26, Height = 0x194;
-        float topRow = _world.TopPx / 24f;
-        float bottomRow = Math.Min(Level.Rows, _world.Level.LavaStartRow);
-        float Pos(float px) => Top + Mathf.Round((px / 24f - topRow) / (bottomRow - topRow) * 400f);
-
-        c.DrawRect(new Rect2(2, Top, 8, Height), new Color(0.5f, 0.5f, 0.5f, 0x40 / 255f));
-        c.DrawRect(new Rect2(0, Pos(_world.Player.Y), 0xc, 4), new Color(0, 0, 0.5f, 0xc0 / 255f));
-        if (_world.Lava.Position <= 0x6000)
-        {
-            var lavaColor = _world.Lava.IsFrozen ? new Color(0, 1, 1, 0.5f) : new Color(1, 1, 0, 0.5f);
-            c.DrawRect(new Rect2(0, Pos(_world.Lava.Position), 0xc, 4), lavaColor);
-        }
+        if (scripts.MessageAlpha > 0) // form 0x33c/0x340
+            c.Text(scripts.Message, (WorldRenderer.ViewW - Drawing.TextWidth(scripts.Message)) / 2f, 0xe6, scripts.MessageAlpha);
+        if (_phase == Phase.Menu) _menu.Draw(c, _world.Level.Title, _world.Status.Score);
+        c.DrawSetTransform(Vector2.Zero);
     }
 
     void DrawDialogs(CanvasItem c)
     {
-        int fade = Math.Min(Math.Abs(16 - _pulse) * 16, 255);
-        if (_phase is Phase.Lost or Phase.Won || _phaseBeforeMenu is Phase.Lost or Phase.Won && _phase == Phase.Menu)
+        const float Field = WorldRenderer.ViewW;
+        var outcome = _phase == Phase.Menu ? _phaseBeforeMenu : _phase;
+        if (outcome is Phase.Lost or Phase.Won && _phase != Phase.Menu)
         {
-            bool lost = (_phase == Phase.Menu ? _phaseBeforeMenu : _phase) == Phase.Lost;
-            c.Stretch(Sprites.Dialogs, lost ? 0 : 1, new Rect2(200, 160, 240, 120), fade);
-            if (!lost)
+            bool lost = outcome == Phase.Lost;
+            var box = new Rect2(118, 150, 340, 150);
+            c.DrawRect(new Rect2(0, 0, Field, Drawing.ScreenH), new Color(0.07f, 0.03f, 0.02f, 0.45f));
+            Neon.Halo(c, box, 0.4f);
+            Neon.PanelBox(c, box);
+            Neon.GlowText(c, lost ? "VERLOREN" : "GESCHAFFT!", box.Position.X, box.Size.X, box.Position.Y + 16, 34, shadow: 3);
+            if (lost)
+                Neon.Center(c, Neon.Label, "VERSUCH ES NOCHMAL", box.Position.X, box.Size.X, box.Position.Y + 68, 10, Neon.Text);
+            else
             {
-                bool best = _world.Status.Score > Settings.Current.Hiscore(LevelFile);
-                c.TextCentered($"Punkte: {_world.Status.Score}" + (best ? " (neuer Hiscore)" : ""), 0xdc, 255 - fade);
+                Neon.Center(c, Neon.Label, $"{_world.Status.Score} PUNKTE", box.Position.X, box.Size.X, box.Position.Y + 64, 14, Neon.Gold);
+                if (!_test && _world.Status.Score > Settings.Current.Hiscore(LevelFile) && Neon.BlinkOn)
+                    Neon.Center(c, Neon.Label, "NEUER HISCORE!", box.Position.X, box.Size.X, box.Position.Y + 86, 10, Neon.Cream);
             }
+            Neon.Center(c, Neon.Label, lost ? "ENTER NOCHMAL · ESC MENÜ" : "ENTER WEITER", box.Position.X, box.Size.X, box.End.Y - 26, 9, Neon.Hint);
         }
-        if (_phase == Phase.Paused) c.Stretch(Sprites.Dialogs, 2, new Rect2(200, 120, 240, 120));
-        c.TextCentered($"Punkte: {_world.Status.Score}", 0x19, 0xa0);
+        if (_phase == Phase.Paused)
+        {
+            var box = new Rect2(178, 170, 220, 90);
+            Neon.PanelBox(c, box);
+            Neon.GlowText(c, "PAUSE", box.Position.X, box.Size.X, box.Position.Y + 14, 30, shadow: 3);
+            Neon.Center(c, Neon.Label, "P WEITER", box.Position.X, box.Size.X, box.End.Y - 24, 9, Neon.Hint);
+        }
     }
 
-    /// <summary>State 0x67: "won" banner and the bonus breakdown.</summary>
+    /// <summary>State 0x67: the bonus breakdown after a won level.</summary>
     void DrawSummary(CanvasItem c)
     {
-        c.DrawRect(new Rect2(0, 0, Drawing.ScreenW, Drawing.ScreenH), Colors.Black);
-        c.Blit(Sprites.Won, 0, 0, 0);
+        Neon.MenuBackdrop(c, 0.7f);
+        Neon.GlowText(c, "GESCHAFFT!", 0, Drawing.ScreenW, 30, 40);
         var b = _summary;
-        c.Text("Übrige Lebensenergie (je Punkt 5 Punkte):              " + b.Life, 0x28, 0x96, 0xff);
-        c.Text("Übrige Schlüssel (je Schlüssel 25 Punkte):             " + b.Keys, 0x28, 0xb4, 0xf5);
-        c.Text("Übrige Sterne (je Stern 3 Punkte):                     " + b.Stars, 0x28, 0xd2, 0xeb);
-        c.Text("Übrige Munition (je Schuss 2 Punkte):                  " + b.Ammo, 0x28, 0xf0, 0xe1);
-        c.Text("Übrige Bomben (je Bombe 5 Punkte):                     " + b.Bombs, 0x28, 0x10e, 0xd7);
+        var rows = new System.Collections.Generic.List<(string, string)>
+        {
+            ("LEBENSENERGIE  x5", b.Life.ToString()),
+            ("SCHLÜSSEL  x25", b.Keys.ToString()),
+            ("ÜBRIGE STERNE  x3", b.Stars.ToString()),
+            ("MUNITION  x2", b.Ammo.ToString()),
+            ("BOMBEN  x5", b.Bombs.ToString()),
+        };
         if (b.LavaFreeze is { } freeze)
         {
-            c.Text("Übrige Lava-Einfrierzeit (pro Bild 1 Punkt):           " + freeze + " Bilder", 0x28, 300, 0xcd);
-            c.Text("Abstand zur Lava bei Spielende (pro Pixel 0.1 Punkte): " + b.LavaDistance + " Pixel", 0x28, 0x14a, 0xc8);
+            rows.Add(("LAVA-EINFRIERZEIT  x1", freeze + " BILDER"));
+            rows.Add(("ABSTAND ZUR LAVA  x0,1", b.LavaDistance + " PIXEL"));
         }
-        c.Text("Gesamtpunktestand:                                    " + _world.Status.Score + " Punkte!", 0x28, 0x17c, 0xc3);
-        c.Text("(Taste drücken)", 0xfc, 0x1b8, 0x80);
+        var panel = new Rect2(80, 100, 480, 26 + rows.Count * 26 + 56);
+        Neon.PanelBox(c, panel);
+        for (int i = 0; i < rows.Count; i++)
+        {
+            float y = panel.Position.Y + 18 + i * 26;
+            Neon.Draw(c, Neon.Label, rows[i].Item1, panel.Position.X + 20, y, 11, Neon.Text, 300);
+            Neon.Right(c, Neon.Label, rows[i].Item2, panel.End.X - 20, y, 11, Neon.Cream);
+        }
+        float totalY = panel.End.Y - 44;
+        c.DrawRect(new Rect2(panel.Position.X + 20, totalY - 8, panel.Size.X - 40, 2), Neon.PanelLine);
+        Neon.Draw(c, Neon.Title, "GESAMT", panel.Position.X + 20, totalY, 22, Neon.Gold);
+        Neon.Right(c, Neon.Title, _world.Status.Score + " PUNKTE", panel.End.X - 20, totalY, 22, Neon.Gold);
+        if (Neon.BlinkOn) Neon.Center(c, Neon.Label, "TASTE DRÜCKEN", 0, Drawing.ScreenW, 418, 12, Neon.Gold);
+        Neon.LavaStripe(c);
+        Neon.Crt(c);
     }
 }

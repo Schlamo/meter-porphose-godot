@@ -74,14 +74,21 @@ public static class Sprites
         Buttons = SpriteSheet.Load("Buttons", 400, 64, 1);
         _baseTiles = LoadImage("Tiles");
         Tiles = SpriteSheet.FromImage(_baseTiles, Tile.Size, Tile.Size, 0);
+        TilesImage = _baseTiles;
     }
 
     /// <summary>Tile sheet with the level's [Tiles] overrides painted in (like PMTempOV.bmp in the original).</summary>
-    public static void ApplyLevelTiles(Level level)
+    public static void ApplyLevelTiles(Level level) => ApplyCustomTiles(level.CustomTiles);
+
+    /// <summary>The original tile sheet (16 tiles per row), without level overrides.</summary>
+    public static Image BaseTiles => _baseTiles;
+
+    /// <summary>Tile sheet with [Tiles] overrides (id → 24×24 "RRGGBB" pixels, column-major, fuchsia = transparent).</summary>
+    public static void ApplyCustomTiles(System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<byte, string>> tiles)
     {
         var img = (Image)_baseTiles.Duplicate();
         const int S = Tile.Size;
-        foreach (var (id, hex) in level.CustomTiles)
+        foreach (var (id, hex) in tiles)
         {
             int ox = id % 16 * S, oy = id / 16 * S;
             for (int x = 0; x < S; x++)
@@ -94,5 +101,9 @@ public static class Sprites
             }
         }
         Tiles = SpriteSheet.FromImage(img, S, S, 0);
+        TilesImage = img;
     }
+
+    /// <summary>The current tile sheet as an image (with overrides).</summary>
+    public static Image TilesImage { get; private set; }
 }

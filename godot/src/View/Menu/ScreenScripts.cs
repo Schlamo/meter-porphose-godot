@@ -73,7 +73,12 @@ public sealed class HelpScreen(int page) : MenuScreen
 {
     int _page = page;
 
-    public override void Draw(CanvasItem c) => ScreenScripts.Draw(c, _page);
+    public override void Draw(CanvasItem c)
+    {
+        Neon.MenuBackdrop(c, 0.8f); // fills wide windows around the 640×480 page
+        ScreenScripts.Draw(c, _page);
+        Neon.Right(c, Neon.Label, $"SEITE {_page - ScreenScripts.FirstHelpPage + 1}/{ScreenScripts.LastHelpPage - ScreenScripts.FirstHelpPage + 1}", 632, 6, 9, Neon.Gold);
+    }
 
     public override void OnKey(Key key, bool echo)
     {
@@ -92,16 +97,5 @@ public sealed class HelpScreen(int page) : MenuScreen
             case MouseButton.WheelUp: Turn(-1); break;
             case MouseButton.Right: Back(); break;
         }
-    }
-}
-
-/// <summary>State 220: credits; any click returns.</summary>
-public sealed class CreditsScreen : MenuScreen
-{
-    public override void Draw(CanvasItem c) => ScreenScripts.Draw(c, ScreenScripts.Credits);
-
-    public override void OnMouseButton(MouseButton button, Vector2 pos)
-    {
-        if (button is MouseButton.Left or MouseButton.Right) Back();
     }
 }
