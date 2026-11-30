@@ -22,11 +22,15 @@ internal readonly record struct InputState
     /// Pull levers (normal Peter). The classic keys set it together with <see cref="Action"/>.
     /// </summary>
     public bool Grab { get; init; }
+    /// <summary>
+    /// Turn back into normal Peter before the morph time runs out (Enter or Delete in the original).
+    /// </summary>
+    public bool Revert { get; init; }
 
     public static InputState operator |(InputState a, InputState b) => new()
     {
         Left = a.Left || b.Left, Right = a.Right || b.Right, Up = a.Up || b.Up,
-        Down = a.Down || b.Down, Action = a.Action || b.Action, Grab = a.Grab || b.Grab,
+        Down = a.Down || b.Down, Action = a.Action || b.Action, Grab = a.Grab || b.Grab, Revert = a.Revert || b.Revert,
     };
 }
 
@@ -194,6 +198,7 @@ internal sealed class World
 
         // Morph timer (main.c:2953)
         if (Player.Id != ObjectId.Peter && --Status.MorphTime <= 0) Morph(ObjectId.Peter);
+        else if (input.Revert && Player.Id != ObjectId.Peter && !Player.IsDead) Morph(ObjectId.Peter);
 
         Moves.Input = input;
         if (!Player.IsDead && !Player.Removed) Controls.HandleInput(input);

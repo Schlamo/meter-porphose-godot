@@ -131,6 +131,7 @@ internal sealed partial class GameView : Node2D
             Down = Input.IsKeyPressed(Key.Down) || Input.IsKeyPressed(Key.S) || use,
             Action = modern ? Input.IsMouseButtonPressed(MouseButton.Left) : space,
             Grab = modern ? use : space,
+            Revert = Input.IsKeyPressed(Key.Enter) || Input.IsKeyPressed(Key.KpEnter) || Input.IsKeyPressed(Key.Delete),
         };
     }
 

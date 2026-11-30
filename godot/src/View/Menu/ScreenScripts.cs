@@ -6,7 +6,7 @@ using Godot;
 namespace MeterPorphose.View;
 
 /// <summary>
-/// Help pages and credits as lists of draw calls, converted from the decompiled original
+/// The credits page (and the original help pages) as lists of draw calls, converted from the decompiled original
 /// (assets/orig/screens.json).
 /// </summary>
 internal static class ScreenScripts
@@ -64,40 +64,6 @@ internal static class ScreenScripts
                 case TextOp o: c.Text(o.Text, o.X, o.Y, o.Alpha); break;
                 case StretchOp o: c.Stretch(o.Sheet, o.Pattern, o.Rect, o.Alpha); break;
             }
-        }
-    }
-}
-
-/// <summary>
-/// States 200–207: help pages, browsed with the arrow keys or the mouse.
-/// </summary>
-internal sealed class HelpScreen(int page) : MenuScreen
-{
-    int PageNumber { get; set; } = page;
-
-    public override void Draw(CanvasItem c)
-    {
-        Neon.MenuBackdrop(c, 0.8f); // fills wide windows around the 640×480 page
-        ScreenScripts.Draw(c, PageNumber);
-        Neon.Right(c, Neon.Label, $"SEITE {PageNumber - ScreenScripts.FirstHelpPage + 1}/{ScreenScripts.LastHelpPage - ScreenScripts.FirstHelpPage + 1}", 632, 6, 9, Neon.Gold);
-    }
-
-    public override void OnKey(Key key, bool echo)
-    {
-        if (IsPrev(key)) Turn(-1);
-        else if (IsNext(key)) Turn(1);
-    }
-
-    void Turn(int d) => PageNumber = Mathf.Clamp(PageNumber + d, ScreenScripts.FirstHelpPage, ScreenScripts.LastHelpPage);
-
-    public override void OnMouseButton(MouseButton button, Vector2 pos)
-    {
-        switch (button)
-        {
-            case MouseButton.Left when PageNumber == ScreenScripts.LastHelpPage: Back(); break;
-            case MouseButton.Left or MouseButton.WheelDown: Turn(1); break;
-            case MouseButton.WheelUp: Turn(-1); break;
-            case MouseButton.Right: Back(); break;
         }
     }
 }
