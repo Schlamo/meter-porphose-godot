@@ -1,7 +1,7 @@
 # Meter Porphose – notes for Claude
 
 Godot 4.7 C# port of Peter Morphose (2001). `godot/` is the game and level editor, `wasm/` the browser build
-(2dog, `wasm\build.ps1`, `wasm\serve.ps1`), `re-work/` the reverse engineering, `Peter Morphose/` the original.
+(2dog, `wasm\build.ps1`, `wasm\serve.ps1`), `re-work/` the reverse-engineering notes (FINDINGS.md) and asset extraction tools, `Peter Morphose/` the original.
 
 ## C# code style
 
