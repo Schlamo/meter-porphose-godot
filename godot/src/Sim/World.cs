@@ -3,18 +3,24 @@ using System.Collections.Generic;
 
 namespace MeterPorphose.Sim;
 
-public enum GameState { Playing, Dead, Won }
+internal enum GameState { Playing, Dead, Won }
 
-/// <summary>Keys held during one tick.</summary>
-public readonly record struct InputState
+/// <summary>
+/// Keys held during one tick.
+/// </summary>
+internal readonly record struct InputState
 {
     public bool Left { get; init; }
     public bool Right { get; init; }
     public bool Up { get; init; }
     public bool Down { get; init; }
-    /// <summary>Attack of the Peter forms.</summary>
+    /// <summary>
+    /// Attack of the Peter forms.
+    /// </summary>
     public bool Action { get; init; }
-    /// <summary>Pull levers (normal Peter). The classic keys set it together with <see cref="Action"/>.</summary>
+    /// <summary>
+    /// Pull levers (normal Peter). The classic keys set it together with <see cref="Action"/>.
+    /// </summary>
     public bool Grab { get; init; }
 
     public static InputState operator |(InputState a, InputState b) => new()
@@ -24,46 +30,64 @@ public readonly record struct InputState
     };
 }
 
-/// <summary>Player options that change the simulation.</summary>
+/// <summary>
+/// Player options that change the simulation.
+/// </summary>
 /// <param name="EffectsPercent">Percent of the standard particle effects (0..250).</param>
 /// <param name="Blood">Blood splinters and death screams.</param>
 /// <param name="OldJumping">The original's old air control (moves Peter directly instead of steering).</param>
-public sealed record SimOptions(int EffectsPercent = 100, bool Blood = false, bool OldJumping = false);
+internal sealed record SimOptions(int EffectsPercent = 100, bool Blood = false, bool OldJumping = false);
 
 /// <summary>
 /// Deterministic per-tick simulation of one level. All rules are integer and ported from PeterM.exe
 /// (references: re-work/FINDINGS.md, re-work/full.c, re-work/main.c). The world only coordinates;
 /// the rules live in the systems below.
 /// </summary>
-public sealed class World
+internal sealed class World
 {
     public Level Level { get; }
-    /// <summary>Peter, enemies, items and other objects (no effects).</summary>
-    public List<Entity> Entities { get; } = new();
-    /// <summary>The effects that affect the game (cracks, fuses); purely visual ones go to <see cref="ParticleSpawned"/>.</summary>
+    /// <summary>
+    /// Peter, enemies, items and other objects (no effects).
+    /// </summary>
+    public List<Entity> Entities { get; } = [];
+    /// <summary>
+    /// The effects that affect the game (cracks, fuses); purely visual ones go to <see cref="ParticleSpawned"/>.
+    /// </summary>
     public IReadOnlyList<Entity> Effects => EffectList;
     public Entity Player { get; }
     public GameState State { get; private set; } = GameState.Playing;
-    /// <summary>Original frame counter: starts at −1, wraps at 2400.</summary>
+    /// <summary>
+    /// Original frame counter: starts at −1, wraps at 2400.
+    /// </summary>
     public int Frame { get; private set; } = -1;
-    /// <summary>Pixel row of LevelTop; leaving the level above it wins.</summary>
+    /// <summary>
+    /// Pixel row of LevelTop; leaving the level above it wins.
+    /// </summary>
     public int TopPx { get; }
-    /// <summary>Settable: the in-game menu changes options while a level runs.</summary>
+    /// <summary>
+    /// Settable: the in-game menu changes options while a level runs.
+    /// </summary>
     public SimOptions Options { get; set; }
 
     public Lava Lava { get; }
     public PlayerStatus Status { get; } = new();
     public ScriptEngine Scripts { get; }
 
-    /// <summary>Raised with a sound name from <see cref="Sfx"/> (or a script-supplied name) and its volume in dB.</summary>
+    /// <summary>
+    /// Raised with a sound name from <see cref="Sfx"/> (or a script-supplied name) and its volume in dB.
+    /// </summary>
     public event Action<string, float> SoundPlayed;
-    /// <summary>Raised for every cosmetic particle (smoke, sparks, texts, …).</summary>
+    /// <summary>
+    /// Raised for every cosmetic particle (smoke, sparks, texts, …).
+    /// </summary>
     public event Action<ParticleSpawn> ParticleSpawned;
 
-    /// <summary>For the view's particles: water tiles at a pixel (bubbles rise only in water).</summary>
+    /// <summary>
+    /// For the view's particles: water tiles at a pixel (bubbles rise only in water).
+    /// </summary>
     public bool IsWaterAt(int x, int y) => Tile.IsWater(Terrain.TileAt(x, y));
 
-    internal List<Entity> EffectList { get; } = new();
+    internal List<Entity> EffectList { get; } = [];
     internal Terrain Terrain { get; }
     internal Physics Physics { get; }
     internal TileEffects TileEffects { get; }
@@ -71,17 +95,17 @@ public sealed class World
     internal Effects Fx { get; }
     internal Moves Moves { get; }
     internal Things Things { get; }
-    readonly PlayerController _controls;
-    readonly Creatures _creatures;
-    readonly Collectibles _collectibles;
+    PlayerController Controls { get; }
+    Creatures CreatureSystem { get; }
+    Collectibles CollectibleSystem { get; }
 
-    readonly Random _rng;
+    Random Rng { get; }
 
     public World(Level level, int seed = 1, SimOptions options = null)
     {
         Level = level;
         Options = options ?? new SimOptions();
-        _rng = new Random(seed);
+        Rng = new Random(seed);
         TopPx = level.TopRow * Tile.Size;
         Lava = new Lava(level.LavaStartRow * Tile.Size);
 
@@ -93,9 +117,9 @@ public sealed class World
         Moves = new Moves(this);
         Things = new Things(this);
         Scripts = new ScriptEngine(this);
-        _controls = new PlayerController(this);
-        _creatures = new Creatures(this);
-        _collectibles = new Collectibles(this);
+        Controls = new PlayerController(this);
+        CreatureSystem = new Creatures(this);
+        CollectibleSystem = new Collectibles(this);
 
         var start = level.Player;
         Player = new Entity
@@ -112,24 +136,32 @@ public sealed class World
 
     // ---------- services for the systems ----------
 
-    internal int Random(int n) => _rng.Next(n);
+    internal int Random(int n) => Rng.Next(n);
     internal void EmitParticle(ParticleSpawn p) => ParticleSpawned?.Invoke(p);
 
-    /// <summary>Plays a sound at full volume.</summary>
+    /// <summary>
+    /// Plays a sound at full volume.
+    /// </summary>
     internal void Play(string sound) => SoundPlayed?.Invoke(sound, 0);
 
-    /// <summary>FUN_0046a880: quieter with vertical distance to the player (0.05 dB per pixel, silent beyond 90 dB).</summary>
+    /// <summary>
+    /// FUN_0046a880: quieter with vertical distance to the player (0.05 dB per pixel, silent beyond 90 dB).
+    /// </summary>
     internal void PlayAt(string sound, int y)
     {
         int attenuation = Math.Min(Math.Abs(y - Player.Y) * 5, 10000);
         if (attenuation < 9001) SoundPlayed?.Invoke(sound, -attenuation / 100f);
     }
 
-    /// <summary>Stars collected and every prisoner freed.</summary>
+    /// <summary>
+    /// Stars collected and every prisoner freed.
+    /// </summary>
     internal bool GoalReached =>
         Status.Stars >= Level.StarsGoal && !Entities.Exists(e => e.Id == ObjectId.Prisoner && !e.Removed);
 
-    /// <summary>A prisoner burned: the level is lost.</summary>
+    /// <summary>
+    /// A prisoner burned: the level is lost.
+    /// </summary>
     internal void LosePrisoner() => State = GameState.Dead;
 
     public Entity Spawn(int id, int x, int y, string extra)
@@ -142,7 +174,9 @@ public sealed class World
         return e;
     }
 
-    /// <summary>Turns Peter into form 0..4 (0 = back to normal).</summary>
+    /// <summary>
+    /// Turns Peter into form 0..4 (0 = back to normal).
+    /// </summary>
     public void Morph(int form) => Moves.Morph(form);
 
     // ---------- main tick ----------
@@ -162,13 +196,13 @@ public sealed class World
         if (Player.Id != ObjectId.Peter && --Status.MorphTime <= 0) Morph(ObjectId.Peter);
 
         Moves.Input = input;
-        if (!Player.IsDead && !Player.Removed) _controls.HandleInput(input);
+        if (!Player.IsDead && !Player.Removed) Controls.HandleInput(input);
 
         // Update order of the original object list: other objects, enemies, the player, effects.
         var snapshot = Entities.ToArray();
         foreach (var e in snapshot) if (!e.IsCreature && !e.Removed) UpdateObject(e);
-        foreach (var e in snapshot) if (e.IsEnemy && !e.Removed) _creatures.Update(e);
-        if (!Player.Removed) _creatures.Update(Player);
+        foreach (var e in snapshot) if (e.IsEnemy && !e.Removed) CreatureSystem.Update(e);
+        if (!Player.Removed) CreatureSystem.Update(Player);
         foreach (var e in EffectList.ToArray()) if (!e.Removed) Fx.Update(e);
 
         Entities.RemoveAll(e => e.Removed && e != Player);
@@ -181,11 +215,11 @@ public sealed class World
 
     void UpdateObject(Entity e)
     {
-        if (e.IsCollectible) _collectibles.Update(e);
+        if (e.IsCollectible) CollectibleSystem.Update(e);
         else Things.Update(e);
     }
 
-    /// <summary>Flames on the lava surface and lava bubbles (more with a higher effects setting).</summary>
+    // Flames on the lava surface and lava bubbles (more with a higher effects setting).
     void LavaEffects()
     {
         if (Lava.IsFrozen) return;
@@ -215,6 +249,8 @@ internal static class Geometry
 {
     public static int Mod(int a, int m) => ((a % m) + m) % m;
     public static bool PointIn(int x, int y, int l, int t, int w, int h) => x >= l && x < l + w && y >= t && y < t + h;
-    /// <summary>Delphi Round (banker's rounding).</summary>
+    /// <summary>
+    /// Delphi Round (banker's rounding).
+    /// </summary>
     public static int Round(double v) => (int)Math.Round(v, MidpointRounding.ToEven);
 }

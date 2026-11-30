@@ -8,7 +8,7 @@ namespace MeterPorphose.Sim;
 /// </summary>
 /// <param name="Kind">An <see cref="EffectId"/>.</param>
 /// <param name="Text">Text for text particles, arrow-trail width or impact direction.</param>
-public readonly record struct ParticleSpawn(int Kind, int X, int Y, int VX, int VY, string Text = null);
+internal readonly record struct ParticleSpawn(int Kind, int X, int Y, int VX, int VY, string Text = null);
 
 /// <summary>
 /// Effects (class TPMEffect in the original). Spawning follows FUN_00469e60 ("cast fire") and FUN_0046a118
@@ -18,7 +18,9 @@ public readonly record struct ParticleSpawn(int Kind, int X, int Y, int VX, int 
 /// </summary>
 internal sealed class Effects(World world)
 {
-    /// <summary>Effects are only spawned within this vertical distance of the player (EffectsDistance).</summary>
+    /// <summary>
+    /// Effects are only spawned within this vertical distance of the player (EffectsDistance).
+    /// </summary>
     public const int Distance = 800;
 
     int Percent => world.Options.EffectsPercent;
@@ -36,11 +38,15 @@ internal sealed class Effects(World world)
         else world.EmitParticle(new ParticleSpawn(id, x, y, vx, vy, extra));
     }
 
-    /// <summary>A rising text (fades in 17 ticks) or a slow one (51 ticks).</summary>
+    /// <summary>
+    /// A rising text (fades in 17 ticks) or a slow one (51 ticks).
+    /// </summary>
     public void Text(string text, int x, int y, bool slow = false) =>
         Spawn(slow ? EffectId.SlowText : EffectId.Text, x, y, 0, -1, text);
 
-    /// <summary>Text above the player at the x of <paramref name="at"/>, as the pickups do.</summary>
+    /// <summary>
+    /// Text above the player at the x of <paramref name="at"/>, as the pickups do.
+    /// </summary>
     public void TextAtPlayer(string text, Entity at, bool slow = false) => Text(text, at.X, world.Player.Y - 10, slow);
 
     int Scale(int count) => (int)Math.Round(count * (Percent / 100.0), MidpointRounding.ToEven);
@@ -89,7 +95,9 @@ internal sealed class Effects(World world)
         }
     }
 
-    /// <summary>Blood splinters when the "blood" option is on.</summary>
+    /// <summary>
+    /// Blood splinters when the "blood" option is on.
+    /// </summary>
     public void Blood(Entity e, int amount)
     {
         if (world.Options.Blood) Scatter(EffectId.Splinter, amount, e.Grown(0, 0), 0, 2, 2);
@@ -110,7 +118,7 @@ internal sealed class Effects(World world)
         else Crumble(e);
     }
 
-    /// <summary>Cracks finished: the crumbling floor tile becomes background (checkerboard E7 / F7).</summary>
+    // Cracks finished: the crumbling floor tile becomes background (checkerboard E7 / F7).
     void Crumble(Entity e)
     {
         int cx = e.X / Tile.Size, cy = e.Y / Tile.Size;

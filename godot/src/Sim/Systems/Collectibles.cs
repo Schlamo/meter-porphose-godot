@@ -2,20 +2,22 @@ using System;
 
 namespace MeterPorphose.Sim;
 
-/// <summary>Items 0x20..0x3F (FUN_00467e34): falling, swimming fish, prisoners calling for help, and being picked up.</summary>
+/// <summary>
+/// Items 0x20..0x3F (FUN_00467e34): falling, swimming fish, prisoners calling for help, and being picked up.
+/// </summary>
 internal sealed class Collectibles(World world)
 {
-    /// <summary>The player's hitbox is grown by this much for pickups.</summary>
+    // The player's hitbox is grown by this much for pickups.
     const int Reach = 2;
 
     PlayerStatus Status => world.Status;
     Effects Fx => world.Fx;
 
-    static readonly string[] EmptyCookie =
-    {
+    static string[] EmptyCookie { get; } =
+    [
         "Komisch, der Keks war leer?", "Sowas, der Keks war leer!",
         "Och nein, schon wieder ein leerer Keks!", "Der Keks ist leer.",
-    };
+    ];
 
     public void Update(Entity e)
     {
@@ -47,10 +49,10 @@ internal sealed class Collectibles(World world)
         world.TileEffects.Touch(e);
     }
 
-    /// <summary>Sparkles where the item was.</summary>
+    // Sparkles where the item was.
     void Sparkle(Entity e, int count) => Fx.Scatter(EffectId.Sparkle, count, e.Grown(0, 0));
 
-    /// <returns>True if the item is used up.</returns>
+    // True if the item is used up.
     bool Collect(Entity item)
     {
         var p = world.Player;
@@ -160,10 +162,8 @@ internal sealed class Collectibles(World world)
         }
     }
 
-    /// <summary>
-    /// Hourglass: one step slower. At the slowest speed nothing happens and the item stays; switching from
-    /// mode 1 at speed 1 to mode 0 at speed 2 also leaves it (it is taken on the next tick).
-    /// </summary>
+    // Hourglass: one step slower. At the slowest speed nothing happens and the item stays; switching from
+    // mode 1 at speed 1 to mode 0 at speed 2 also leaves it (it is taken on the next tick).
     bool SlowLava(Entity item)
     {
         var lv = world.Level;

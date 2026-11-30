@@ -5,10 +5,12 @@ using System.Text;
 
 namespace MeterPorphose.Sim;
 
-/// <summary>Minimal INI reader matching Delphi's TIniFile behaviour (case-insensitive keys, last section wins).</summary>
-public sealed class Ini
+/// <summary>
+/// Minimal INI reader matching Delphi's TIniFile behaviour (case-insensitive keys, last section wins).
+/// </summary>
+internal sealed class Ini
 {
-    readonly Dictionary<string, Dictionary<string, string>> _sections = new(StringComparer.OrdinalIgnoreCase);
+    Dictionary<string, Dictionary<string, string>> Sections { get; } = new(StringComparer.OrdinalIgnoreCase);
 
     public static Ini FromBytes(byte[] data)
     {
@@ -31,8 +33,8 @@ public sealed class Ini
             if (t[0] == '[' && t.EndsWith(']'))
             {
                 var name = t[1..^1];
-                if (!ini._sections.TryGetValue(name, out cur))
-                    ini._sections[name] = cur = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                if (!ini.Sections.TryGetValue(name, out cur))
+                    ini.Sections[name] = cur = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
                 continue;
             }
             if (cur == null) continue;
@@ -44,15 +46,17 @@ public sealed class Ini
         return ini;
     }
 
-    public bool HasSection(string s) => _sections.ContainsKey(s);
+    public bool HasSection(string s) => Sections.ContainsKey(s);
 
     public IEnumerable<KeyValuePair<string, string>> Section(string s) =>
-        _sections.TryGetValue(s, out var d) ? d : Array.Empty<KeyValuePair<string, string>>();
+        Sections.TryGetValue(s, out var d) ? d : Array.Empty<KeyValuePair<string, string>>();
 
     public string Str(string section, string key, string def = "") =>
-        _sections.TryGetValue(section, out var d) && d.TryGetValue(key, out var v) ? v : def;
+        Sections.TryGetValue(section, out var d) && d.TryGetValue(key, out var v) ? v : def;
 
-    /// <summary>Like TIniFile.ReadInteger: decimal, or hex with a leading '$'; invalid → default.</summary>
+    /// <summary>
+    /// Like TIniFile.ReadInteger: decimal, or hex with a leading '$'; invalid → default.
+    /// </summary>
     public int Int(string section, string key, int def)
     {
         var s = Str(section, key, null);

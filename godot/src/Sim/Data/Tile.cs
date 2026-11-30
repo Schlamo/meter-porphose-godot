@@ -1,12 +1,16 @@
 namespace MeterPorphose.Sim;
 
-/// <summary>Tile ids and tile classes as decoded from PeterM.exe (see re-work/FINDINGS.md).</summary>
-public static class Tile
+/// <summary>
+/// Tile ids and tile classes as decoded from PeterM.exe (see re-work/FINDINGS.md).
+/// </summary>
+internal static class Tile
 {
     public const int Size = 24;
 
     public const byte Empty = 0x00;
-    /// <summary>Returned for everything outside the map or above LevelTop: counts as solid.</summary>
+    /// <summary>
+    /// Returned for everything outside the map or above LevelTop: counts as solid.
+    /// </summary>
     public const byte Border = 0x70;
 
     // Floor plates, used with "down" while standing on them
@@ -16,13 +20,19 @@ public static class Tile
     // Breakable blocks (explosions)
     public const byte Crumbling = 0xCF, Blocker1 = 0xD0, Blocker2 = 0xD1, Blocker3 = 0xD2;
     public const byte BlockerRubble = 0xF0, BlockerRubble2 = 0xF1;
-    /// <summary>D3/D4 catch fire in explosions; the fuse burns down to F2 and explodes again.</summary>
+    /// <summary>
+    /// D3/D4 catch fire in explosions; the fuse burns down to F2 and explodes again.
+    /// </summary>
     public const byte BurntOut = 0xF2;
     public static bool IsExplosive(byte t) => t is 0xD3 or 0xD4;
     public static bool IsBlocker(byte t) => t is >= Blocker1 and <= Blocker3;
-    /// <summary>Keyholes CC..CE open (+0x20) when Peter touches them with a key.</summary>
+    /// <summary>
+    /// Keyholes CC..CE open (+0x20) when Peter touches them with a key.
+    /// </summary>
     public static bool IsKeyhole(byte t) => t is >= 0xCC and <= 0xCE;
-    /// <summary>Crumbling floor DC..DF cracks when stood on.</summary>
+    /// <summary>
+    /// Crumbling floor DC..DF cracks when stood on.
+    /// </summary>
     public static bool IsCrumbling(byte t) => t is >= 0xDC and <= 0xDF;
 
     public const byte ConveyorLeft = 0xD7, ConveyorRight = 0xD8;
@@ -49,6 +59,8 @@ public static class Tile
     public static bool IsDoorDown(byte t) => t is 0xFC or 0xFD;
     public static bool IsDoorTargetFromBelow(byte t) => t >= 0xFC; // FC..FF
     public static bool IsDoorTargetFromAbove(byte t) => IsDoorUp(t) || t is 0xFE or 0xFF;
-    /// <summary>Any door pixel except the locked down-door (used to detect arrival).</summary>
+    /// <summary>
+    /// Any door pixel except the locked down-door (used to detect arrival).
+    /// </summary>
     public static bool IsDoorPixel(byte t) => t >= 0xF9 && t != LockedDown;
 }

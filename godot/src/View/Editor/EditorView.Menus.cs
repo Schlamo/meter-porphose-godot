@@ -5,32 +5,34 @@ using MeterPorphose.Sim;
 
 namespace MeterPorphose.View.Editor;
 
-/// <summary>Builds a PopupMenu whose items run actions (and frees it when it closes).</summary>
-sealed class MenuBuilder
+/// <summary>
+/// Builds a PopupMenu whose items run actions (and frees it when it closes).
+/// </summary>
+internal sealed class MenuBuilder
 {
     public PopupMenu Menu { get; } = new();
-    readonly Dictionary<long, Action> _actions = new();
-    int _next;
-    static bool _open;
-    static ulong _closedFrame = ulong.MaxValue;
+    Dictionary<long, Action> Actions { get; } = [];
+    int Next { get; set; }
+    static bool IsOpen { get; set; }
+    static ulong ClosedFrame { get; set; } = ulong.MaxValue;
 
     /// <summary>
     /// True while a menu is open or in the very frame it closed: the click that closes a menu by clicking
     /// outside of it reaches the map in that same frame and must not also paint or place something.
     /// The next click is handled normally.
     /// </summary>
-    public static bool SwallowClick => _open || Engine.GetProcessFrames() == _closedFrame;
+    public static bool SwallowClick => IsOpen || Engine.GetProcessFrames() == ClosedFrame;
 
     public MenuBuilder(Theme theme)
     {
         Menu.Theme = theme;
-        Menu.IdPressed += id => { if (_actions.TryGetValue(id, out var a)) a(); };
+        Menu.IdPressed += id => { if (Actions.TryGetValue(id, out var a)) a(); };
     }
 
     int Add(Action a)
     {
-        _actions[_next] = a;
-        return _next++;
+        Actions[Next] = a;
+        return Next++;
     }
 
     public void Header(string text) => Menu.AddSeparator(text);
@@ -64,10 +66,14 @@ sealed class MenuBuilder
         return sub;
     }
 
-    /// <summary>Opens the menu at the mouse; it frees itself when closed.</summary>
+    /// <summary>
+    /// Opens the menu at the mouse; it frees itself when closed.
+    /// </summary>
     public void PopupAtMouse(Node parent) => PopupAt(parent, (Vector2I)parent.GetViewport().GetMousePosition());
 
-    /// <summary>Opens the menu below a button.</summary>
+    /// <summary>
+    /// Opens the menu below a button.
+    /// </summary>
     public void PopupBelow(Control button)
     {
         var r = button.GetGlobalRect();
@@ -77,27 +83,29 @@ sealed class MenuBuilder
     void PopupAt(Node parent, Vector2I pos)
     {
         parent.AddChild(Menu);
-        _open = true;
+        IsOpen = true;
         Menu.PopupHide += () =>
         {
-            _open = false;
-            _closedFrame = Engine.GetProcessFrames();
+            IsOpen = false;
+            ClosedFrame = Engine.GetProcessFrames();
             Menu.CallDeferred(Node.MethodName.QueueFree);
         };
         Menu.Popup(new Rect2I(pos, Vector2I.Zero));
     }
 }
 
-/// <summary>Context menus of the map (objects, the player start, empty tiles) and the palette.</summary>
-public partial class EditorView
+/// <summary>
+/// Context menus of the map (objects, the player start, empty tiles) and the palette.
+/// </summary>
+internal sealed partial class EditorView
 {
     static Key Ctrl(Key k) => k | (Key)KeyModifierMask.MaskCtrl;
 
-    /// <summary>The "Menü" button: file actions, help and the way back to the main menu.</summary>
+    // The "Menü" button: file actions, help and the way back to the main menu.
     void MainMenu(Button button)
     {
         if (OpenDialogs > 0) return;
-        var m = new MenuBuilder(_theme);
+        var m = new MenuBuilder(UiTheme);
         m.Header("Level");
         m.Item("Neu", () => FileAction(FileItem.New), Ctrl(Key.N));
         m.Item("Laden …", () => FileAction(FileItem.Open), Ctrl(Key.O));
@@ -112,7 +120,9 @@ public partial class EditorView
         m.PopupBelow(button);
     }
 
-    /// <summary>Right click on the map: the menu of the object under the mouse, or of the tile.</summary>
+    /// <summary>
+    /// Right click on the map: the menu of the object under the mouse, or of the tile.
+    /// </summary>
     public void MapContextMenu(Vector2I world)
     {
         if (OpenDialogs > 0) return;
@@ -129,7 +139,7 @@ public partial class EditorView
 
     void ObjectMenu(DocObject o)
     {
-        var m = new MenuBuilder(_theme);
+        var m = new MenuBuilder(UiTheme);
         m.Header($"{ObjectCatalog.Get(o.Id).Name}  #{o.Id:X2}");
         m.Item("Eigenschaften …", () => ShowTab(TabSelection));
         m.Item("Auf den Boden setzen", ToGround);
@@ -172,18 +182,18 @@ public partial class EditorView
 
     void PlayerMenu()
     {
-        var m = new MenuBuilder(_theme);
+        var m = new MenuBuilder(UiTheme);
         m.Header("Spielerstart");
         m.Item("Eigenschaften …", () => ShowTab(TabSelection));
         m.Item("Auf den Boden setzen", ToGround);
         m.Item("Im Teil zentrieren", SnapSelected);
-        var form = m.Sub("Form", _theme);
+        var form = m.Sub("Form", UiTheme);
         for (int i = 0; i <= ObjectId.BlastPeter; i++)
         {
             int id = i;
             form.Radio(ObjectCatalog.Get(i).Name, Doc.PlayerId == i, () => { Checkpoint(); Doc.PlayerId = id; RefreshProps(); });
         }
-        var dir = m.Sub("Blickrichtung", _theme);
+        var dir = m.Sub("Blickrichtung", UiTheme);
         dir.Radio("links", Doc.PlayerDir == 0, () => { Checkpoint(); Doc.PlayerDir = 0; RefreshProps(); });
         dir.Radio("rechts", Doc.PlayerDir == 1, () => { Checkpoint(); Doc.PlayerDir = 1; RefreshProps(); });
         m.Separator();
@@ -195,7 +205,7 @@ public partial class EditorView
     {
         int cx = world.X / Tile.Size, cy = world.Y / Tile.Size;
         byte tile = Doc[cx, cy];
-        var m = new MenuBuilder(_theme);
+        var m = new MenuBuilder(UiTheme);
         m.Header($"Zeile {cy}, Spalte {cx}  ·  #{tile:X2}");
         m.Item($"Teil #{tile:X2} aufnehmen", () => PickTile(tile));
         m.Item("Zusammenhängende Teile füllen", () => FloodFill(new Vector2I(cx, cy), CurrentTile));
@@ -224,14 +234,16 @@ public partial class EditorView
         m.PopupAtMouse(this);
     }
 
-    /// <summary>Right click on a tile in the palette.</summary>
+    /// <summary>
+    /// Right click on a tile in the palette.
+    /// </summary>
     public void PaletteTileMenu(byte id)
     {
-        if (OpenDialogs > 0 || Pick != PickState.None) return;
-        var m = new MenuBuilder(_theme);
+        // only tiles a level changed have something to offer
+        if (OpenDialogs > 0 || Pick != PickState.None || !Doc.CustomTiles.ContainsKey(id)) return;
+        var m = new MenuBuilder(UiTheme);
         m.Header(TileName(id));
         m.Item("Auswählen", () => PaletteTile(id));
-        m.Item("Pixel bearbeiten …", () => EditTilePixels(id));
         if (Doc.CustomTiles.ContainsKey(id)) m.Item("Auf Original zurücksetzen", () => ResetTile(id));
         m.PopupAtMouse(this);
     }

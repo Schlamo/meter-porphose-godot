@@ -2,7 +2,9 @@ using System;
 
 namespace MeterPorphose.Sim;
 
-/// <summary>FUN_00463ddc: gravity, water, clamping, pixel-stepped movement, conveyors and friction.</summary>
+/// <summary>
+/// FUN_00463ddc: gravity, water, clamping, pixel-stepped movement, conveyors and friction.
+/// </summary>
 internal sealed class Physics(World world)
 {
     const int MaxSpeed = 24;

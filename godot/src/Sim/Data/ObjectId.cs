@@ -1,12 +1,16 @@
 namespace MeterPorphose.Sim;
 
-/// <summary>Object type ids (names from objects.ini [ObjName]).</summary>
-public static class ObjectId
+/// <summary>
+/// Object type ids (names from objects.ini [ObjName]).
+/// </summary>
+internal static class ObjectId
 {
     // Peter forms 0..4 (normal, armour, bow, glow, blast)
     public const int Peter = 0x00, ArmourPeter = 0x01, BowPeter = 0x02, GlowPeter = 0x03, BlastPeter = 0x04;
     public const int FirstEnemy = 0x05, Archer = 0x07, LastEnemy = 0x09;
-    /// <summary>Everything below this id has life, action and direction ("Peter-class").</summary>
+    /// <summary>
+    /// Everything below this id has life, action and direction ("Peter-class").
+    /// </summary>
     public const int FirstThing = 0x0A;
 
     public const int FirstFire = 0x10, LastFire = 0x12;
@@ -29,8 +33,10 @@ public static class ObjectId
     public const int LastCollectible = 0x3F;
 }
 
-/// <summary>Effect ids (TPMEffect, 0x40..0x53): particles and texts, never collide.</summary>
-public static class EffectId
+/// <summary>
+/// Effect ids (TPMEffect, 0x40..0x53): particles and texts, never collide.
+/// </summary>
+internal static class EffectId
 {
     public const int Smoke = 0x40, Flame = 0x41, Spark = 0x42, LavaBubble = 0x43, Impact = 0x44, ArrowTrail = 0x45;
     public const int Thread = 0x46, Cracks = 0x47, Cracks2 = 0x48, Chunk = 0x49, Splinter = 0x4A, Fuse = 0x4B;

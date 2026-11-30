@@ -8,16 +8,22 @@ namespace MeterPorphose.View;
 /// Draws the playing field in the original's order: sky, tiles, objects (other objects, enemies, Peter),
 /// effects, lava. Frame selection follows PeterM.exe: Peter FUN_00464ce0, objects FUN_00463b04.
 /// </summary>
-public sealed class WorldRenderer(World world)
+internal sealed class WorldRenderer(World world)
 {
     public const int ViewW = 576, ViewH = 480;
 
-    /// <summary>Interpolation between the previous and the current tick (0..1), set once per frame.</summary>
+    /// <summary>
+    /// Interpolation between the previous and the current tick (0..1), set once per frame.
+    /// </summary>
     public float T { get; set; }
-    /// <summary>Camera top row for this frame.</summary>
+    /// <summary>
+    /// Camera top row for this frame.
+    /// </summary>
     public float Camera { get; private set; }
 
-    /// <summary>Original camera: max(LevelTop, min(LavaPos − 432, playerY − 240, map height − 480)).</summary>
+    /// <summary>
+    /// Original camera: max(LevelTop, min(LavaPos − 432, playerY − 240, map height − 480)).
+    /// </summary>
     public void UpdateCamera()
     {
         var p = world.Player;
@@ -41,7 +47,7 @@ public sealed class WorldRenderer(World world)
         if (!world.Player.Removed) DrawPeter(c, world.Player);
     }
 
-    /// <summary>Sky pattern [Map] Sky tiled over the view with slow parallax.</summary>
+    // Sky pattern [Map] Sky tiled over the view with slow parallax.
     void DrawSky(CanvasItem c)
     {
         var sky = Sprites.Sky;
@@ -73,7 +79,7 @@ public sealed class WorldRenderer(World world)
         if (e.Id == ObjectId.Prisoner) DrawPrisonerName(c, e, p);
     }
 
-    /// <summary>Prisoners carry their name ("0|Name", default Carolin) below them.</summary>
+    // Prisoners carry their name ("0|Name", default Carolin) below them.
     static void DrawPrisonerName(CanvasItem c, Entity e, Vector2 p)
     {
         if (e.Extra.Length < 3) { c.Text("Carolin", p.X - 0x1f, p.Y + 16, 0x80); return; }
@@ -111,7 +117,9 @@ public sealed class WorldRenderer(World world)
 
     // ---------- additive and subtractive layers ----------
 
-    /// <summary>Fire objects (flickering) and burning fuses.</summary>
+    /// <summary>
+    /// Fire objects (flickering) and burning fuses.
+    /// </summary>
     public void DrawAdditive(CanvasItem c)
     {
         foreach (var e in world.Entities)
@@ -126,7 +134,9 @@ public sealed class WorldRenderer(World world)
             if (e.Id == EffectId.Fuse) c.Blit(Sprites.Effects, 0x22, e.X, e.Y - Camera, Drawing.Alpha(e.Life));
     }
 
-    /// <summary>Cracks in crumbling floor darken with age.</summary>
+    /// <summary>
+    /// Cracks in crumbling floor darken with age.
+    /// </summary>
     public void DrawSubtractive(CanvasItem c)
     {
         foreach (var e in world.Effects)
@@ -136,7 +146,9 @@ public sealed class WorldRenderer(World world)
 
     // ---------- lava ----------
 
-    /// <summary>Lava: 6 strips of 120 px scrolled sideways; body rows below the surface.</summary>
+    /// <summary>
+    /// Lava: 6 strips of 120 px scrolled sideways; body rows below the surface.
+    /// </summary>
     public void DrawLava(CanvasItem c)
     {
         var lava = world.Lava;

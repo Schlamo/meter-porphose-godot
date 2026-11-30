@@ -7,11 +7,11 @@ namespace MeterPorphose.View;
 /// Scripted input for testing: "R20,UR5,-10,D1" = hold Right 20 ticks, Up+Right 5, nothing 10, Down 1.
 /// Letters: L R U D A (action).
 /// </summary>
-public sealed class Autoplay
+internal sealed class Autoplay
 {
-    readonly Queue<(InputState, int)> _steps = new();
-    InputState _cur;
-    int _left;
+    Queue<(InputState, int)> Steps { get; } = [];
+    InputState Cur { get; set; }
+    int FramesLeft { get; set; }
 
     public static Autoplay Parse(string s)
     {
@@ -33,20 +33,20 @@ public sealed class Autoplay
                 };
             }
             int n = i < part.Length && int.TryParse(part[i..], out var v) ? v : 1;
-            a._steps.Enqueue((k, n));
+            a.Steps.Enqueue((k, n));
         }
         return a;
     }
 
     public bool Next(out InputState k)
     {
-        while (_left <= 0)
+        while (FramesLeft <= 0)
         {
-            if (_steps.Count == 0) { k = default; return false; }
-            (_cur, _left) = _steps.Dequeue();
+            if (Steps.Count == 0) { k = default; return false; }
+            (Cur, FramesLeft) = Steps.Dequeue();
         }
-        _left--;
-        k = _cur;
+        FramesLeft--;
+        k = Cur;
         return true;
     }
 }

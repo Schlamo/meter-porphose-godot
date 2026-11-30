@@ -3,22 +3,28 @@ using System.Collections.Generic;
 
 namespace MeterPorphose.Sim;
 
-/// <summary>An object placed in the level file.</summary>
-public readonly record struct SpawnInfo(int Id, int X, int Y, string Extra);
+/// <summary>
+/// An object placed in the level file.
+/// </summary>
+internal readonly record struct SpawnInfo(int Id, int X, int Y, string Extra);
 
-/// <summary>Level data. The map is stored column-major like the original: map[x * Rows + y].</summary>
-public sealed class Level
+/// <summary>
+/// Level data. The map is stored column-major like the original: map[x * Rows + y].
+/// </summary>
+internal sealed class Level
 {
     public const int Cols = 24, Rows = 1024;
     public const int WidthPx = Cols * Tile.Size, HeightPx = Rows * Tile.Size;
 
-    readonly byte[] _map = new byte[Cols * Rows];
+    byte[] MapData { get; } = new byte[Cols * Rows];
 
     public string[] RowScripts { get; } = new string[Rows];
     public string[] TimerScripts { get; } = new string[11];
-    public List<SpawnInfo> Spawns { get; } = new();
-    /// <summary>[Tiles] overrides: tile id → 24×24 pixels, column-major (x*24+y), each "RRGGBB" hex.</summary>
-    public Dictionary<byte, string> CustomTiles { get; } = new();
+    public List<SpawnInfo> Spawns { get; } = [];
+    /// <summary>
+    /// [Tiles] overrides: tile id → 24×24 pixels, column-major (x*24+y), each "RRGGBB" hex.
+    /// </summary>
+    public Dictionary<byte, string> CustomTiles { get; } = [];
 
     public string Title { get; init; } = "";
     public string Author { get; init; } = "";
@@ -26,13 +32,17 @@ public sealed class Level
     public string Skill { get; init; } = "";
     public int Sky { get; init; }
     public int StarsGoal { get; init; } = 100;
-    /// <summary>Changed at runtime by hourglasses and scripts.</summary>
+    /// <summary>
+    /// Changed at runtime by hourglasses and scripts.
+    /// </summary>
     public int LavaSpeed { get; set; } = 1;
     public int LavaMode { get; set; }
     public int LavaStartRow { get; init; } = Rows;
     public int LavaScore { get; init; } = 1;
     public int TopRow { get; init; }
-    /// <summary>Logic tick length in ms. Original: global RefreshInterval, default 45 (≈22.2 ticks/s). Here per map.</summary>
+    /// <summary>
+    /// Logic tick length in ms. Original: global RefreshInterval, default 45 (≈22.2 ticks/s). Here per map.
+    /// </summary>
     public int TickMs { get; init; } = 45;
 
     public PlayerStart Player { get; init; } = new();
@@ -43,11 +53,13 @@ public sealed class Level
 
     public byte this[int x, int y]
     {
-        get => _map[x * Rows + y];
-        set => _map[x * Rows + y] = value;
+        get => MapData[x * Rows + y];
+        set => MapData[x * Rows + y] = value;
     }
 
-    /// <summary>Loads the INI-based level format (.pml).</summary>
+    /// <summary>
+    /// Loads the INI-based level format (.pml).
+    /// </summary>
     public static Level Load(byte[] data)
     {
         var ini = Ini.FromBytes(data);

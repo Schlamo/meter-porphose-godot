@@ -7,14 +7,16 @@ namespace MeterPorphose.View.Editor;
 /// Level files in the browser: download (JavaScriptBridge.DownloadBuffer) and upload (a hidden
 /// &lt;input type=file&gt;; the result is polled, which needs no JS→C# callback).
 /// </summary>
-public static class WebFiles
+internal static class WebFiles
 {
     public static bool Available => Paths.IsWeb && ClassDB.ClassExists("JavaScriptBridge");
 
     public static void Download(byte[] data, string fileName) =>
         JavaScriptBridge.DownloadBuffer(data, fileName, "application/octet-stream");
 
-    /// <summary>Opens the browser's file picker; <see cref="PollUpload"/> returns the file once chosen.</summary>
+    /// <summary>
+    /// Opens the browser's file picker; <see cref="PollUpload"/> returns the file once chosen.
+    /// </summary>
     public static void StartUpload()
     {
         JavaScriptBridge.Eval("""
@@ -38,7 +40,9 @@ public static class WebFiles
             """, true);
     }
 
-    /// <summary>Name and bytes of the uploaded file, or null while nothing arrived.</summary>
+    /// <summary>
+    /// Name and bytes of the uploaded file, or null while nothing arrived.
+    /// </summary>
     public static (string Name, byte[] Data)? PollUpload()
     {
         var v = JavaScriptBridge.Eval("(function(){ const r = window.__pmUpload; window.__pmUpload = null; return r || ''; })()", true);

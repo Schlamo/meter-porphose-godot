@@ -3,8 +3,10 @@ using MeterPorphose.Sim;
 
 namespace MeterPorphose.View;
 
-/// <summary>What a menu screen may ask of the application.</summary>
-public interface IMenuHost
+/// <summary>
+/// What a menu screen may ask of the application.
+/// </summary>
+internal interface IMenuHost
 {
     void Show(MenuScreen screen);
     void ShowMainMenu();
@@ -12,7 +14,9 @@ public interface IMenuHost
     void ShowEditor();
     void StartLevel(LevelInfo level);
     void Quit();
-    /// <summary>Adds an additively blended rectangle (the original's FillRectAdd highlights).</summary>
+    /// <summary>
+    /// Adds an additively blended rectangle (the original's FillRectAdd highlights).
+    /// </summary>
     void Highlight(Rect2 r, Color c);
     void Highlight(Rect2 r) => Highlight(r, Drawing.Highlight);
 }
@@ -21,7 +25,7 @@ public interface IMenuHost
 /// One screen of the menu (the original's states 0 title, 1 main menu, 5/6 options, 10 level list,
 /// 200–207 help, 220 credits). Keyboard follows PeterM.exe; mouse support is an addition of the port.
 /// </summary>
-public abstract class MenuScreen
+internal abstract class MenuScreen
 {
     protected IMenuHost Host { get; private set; }
 
@@ -41,7 +45,9 @@ public abstract class MenuScreen
 
     public void Escape() => Back();
 
-    /// <summary>Escape / right click: back to the main menu.</summary>
+    /// <summary>
+    /// Escape / right click: back to the main menu.
+    /// </summary>
     protected virtual void Back()
     {
         Audio.Play(Sfx.Wooshback);

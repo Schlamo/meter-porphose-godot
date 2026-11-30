@@ -9,9 +9,11 @@ namespace MeterPorphose.View;
 /// 32 px margin on each side, and the values sit in small boxes in the field's corners. Boxes with nothing
 /// to show (no arrows, normal Peter, …) are hidden.
 /// </summary>
-public sealed class HudOverlay(World world)
+internal sealed class HudOverlay(World world)
 {
-    /// <summary>Left edge of the playing field on screen.</summary>
+    /// <summary>
+    /// Left edge of the playing field on screen.
+    /// </summary>
     public const int FieldX = (Drawing.ScreenW - WorldRenderer.ViewW) / 2;
     const int FieldR = FieldX + WorldRenderer.ViewW;
     const int BoxH = 30, Pad = 12, Gap = 6;
@@ -19,9 +21,9 @@ public sealed class HudOverlay(World world)
     // Stuff.png patterns (object id − 0x10)
     const int IconBerry = 0x11, IconKey = 0x10, IconStar = 0x13, IconArrow = 0x2C, IconBomb = 0x2E, IconFrost = 0x27;
 
-    static readonly Color BoxColor = new(18 / 255f, 8 / 255f, 4 / 255f, 0.78f);
-    static readonly Color Margin = Color.FromHtml("#0e0604");
-    static readonly Color MarginLine = Color.FromHtml("#3a1a0c");
+    static Color BoxColor { get; } = new(18 / 255f, 8 / 255f, 4 / 255f, 0.78f);
+    static Color Margin { get; } = Color.FromHtml("#0e0604");
+    static Color MarginLine { get; } = Color.FromHtml("#3a1a0c");
 
     public void Draw(CanvasItem c, bool showPosition)
     {
@@ -85,10 +87,12 @@ public sealed class HudOverlay(World world)
         if (showPosition) PositionGauge(c);
     }
 
-    /// <summary>Camera top row; set by the view each frame.</summary>
+    /// <summary>
+    /// Camera top row; set by the view each frame.
+    /// </summary>
     public float CameraTop { get; set; }
 
-    /// <summary>Option "Positionsanzeige": a height gauge in the left margin (Peter white, lava orange).</summary>
+    // Option "Positionsanzeige": a height gauge in the left margin (Peter white, lava orange).
     void PositionGauge(CanvasItem c)
     {
         const float top = 50, height = 380, gx = 12, gw = 6;
@@ -110,7 +114,7 @@ public sealed class HudOverlay(World world)
         Neon.Outline(c, r, line, 2);
     }
 
-    /// <returns>The right edge of the box.</returns>
+    // The right edge of the box.
     static float Box(CanvasItem c, float x, float y, int icon, string value)
     {
         float w = 4 + 24 + 6 + Neon.Width(Neon.Label, value, 14) + 10;
@@ -144,8 +148,8 @@ public sealed class HudOverlay(World world)
         Bar(c, new Rect2(tx, r.Position.Y + 21, 56, 3), Math.Min(1f, stars / (float)goal), Neon.Gold);
     }
 
-    /// <summary>A box with an icon, a label and a draining bar, right-aligned at <paramref name="right"/>.</summary>
-    /// <returns>The left edge of the box.</returns>
+    // A box with an icon, a label and a draining bar, right-aligned at right.
+    // The left edge of the box.
     static float TimerBox(CanvasItem c, float right, float y, Action<float, float> drawIcon, string label, float fraction, Color barColor)
     {
         float w = 4 + 24 + 6 + Math.Max(64, Neon.Width(Neon.Label, label, 10)) + 10;
@@ -164,7 +168,7 @@ public sealed class HudOverlay(World world)
         c.DrawRect(new Rect2(r.Position, new Vector2(r.Size.X * Math.Clamp(fraction, 0, 1), r.Size.Y)), color);
     }
 
-    /// <summary>A pulsing glow at the bottom of the field when the lava is close below Peter.</summary>
+    // A pulsing glow at the bottom of the field when the lava is close below Peter.
     void LavaWarning(CanvasItem c)
     {
         if (world.Lava.IsFrozen) return;

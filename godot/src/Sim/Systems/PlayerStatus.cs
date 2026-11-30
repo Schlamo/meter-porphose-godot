@@ -1,7 +1,9 @@
 namespace MeterPorphose.Sim;
 
-/// <summary>Inventory, score and power-up timers of the player (original form fields 0xf30..0xf58).</summary>
-public sealed class PlayerStatus
+/// <summary>
+/// Inventory, score and power-up timers of the player (original form fields 0xf30..0xf58).
+/// </summary>
+internal sealed class PlayerStatus
 {
     public int Keys { get; set; }
     public int Stars { get; set; }
@@ -9,12 +11,16 @@ public sealed class PlayerStatus
     public int Bombs { get; set; }
     public int Score { get; set; }
 
-    /// <summary>Ticks left in a non-normal Peter form.</summary>
+    /// <summary>
+    /// Ticks left in a non-normal Peter form.
+    /// </summary>
     public int MorphTime { get; set; }
     public int TurboTime { get; set; }
     public int JumpTime { get; set; }
     public int FlyTime { get; set; }
-    /// <summary>Ticks of invulnerability after being hurt.</summary>
+    /// <summary>
+    /// Ticks of invulnerability after being hurt.
+    /// </summary>
     public int Invuln { get; set; }
 
     public bool IsFlying => FlyTime > 0;

@@ -5,8 +5,10 @@ using MeterPorphose.Sim;
 
 namespace MeterPorphose.View.Editor;
 
-/// <summary>Dialogs, scripts and files of the editor.</summary>
-public partial class EditorView
+/// <summary>
+/// Dialogs, scripts and files of the editor.
+/// </summary>
+internal sealed partial class EditorView
 {
     enum FileItem { New, Open, Save, SaveAs, Import, Export, Back }
 
@@ -33,17 +35,17 @@ public partial class EditorView
         AcceptDialog dlg = cancel ? new ConfirmationDialog { CancelButtonText = "Abbrechen" } : new AcceptDialog();
         dlg.Title = title;
         dlg.OkButtonText = ok;
-        dlg.Theme = _theme;
+        dlg.Theme = UiTheme;
         dlg.Exclusive = true;
         dlg.Transient = true;
         dlg.AddChild(content);
-        Node parent = _dialogs.Count > 0 ? _dialogs[^1] : this;
+        Node parent = DialogStack.Count > 0 ? DialogStack[^1] : this;
         parent.AddChild(dlg);
-        _dialogs.Add(dlg);
+        DialogStack.Add(dlg);
         dlg.VisibilityChanged += () =>
         {
             if (dlg.Visible) return;
-            _dialogs.Remove(dlg);
+            DialogStack.Remove(dlg);
             dlg.QueueFree();
         };
         return dlg;
@@ -63,7 +65,7 @@ public partial class EditorView
                 Checkpoint();
                 Doc.RowScripts[row] = text;
                 RefreshScripts();
-                _map.QueueRedraw();
+                Map.QueueRedraw();
                 SetStatus(text.Length == 0 ? $"Skript der Zeile {row} entfernt." : $"Skript der Zeile {row} gesetzt.");
             });
     }
@@ -98,10 +100,10 @@ public partial class EditorView
         return scroll;
     }
 
-    /// <summary>"Änderungen speichern?" before the level is replaced or the editor closed.</summary>
+    // "Änderungen speichern?" before the level is replaced or the editor closed.
     void ConfirmDiscard(Action then)
     {
-        if (!_dirty) { then(); return; }
+        if (!Dirty) { then(); return; }
         var dlg = Dialog("Peter Morphose Editor", new Label { Text = "Änderungen vorher speichern?" }, "Ja");
         dlg.AddButton("Nein", false, "no");
         dlg.Confirmed += () => Save(then);
@@ -120,14 +122,14 @@ public partial class EditorView
     static string LevelPath(string fileName) =>
         Paths.IsWeb ? Paths.UserLevelDir + "/" + fileName : System.IO.Path.Combine(Paths.UserLevelDir, fileName);
 
-    /// <summary>Own levels are overwritten in place; originals and new levels go through "Speichern unter".</summary>
-    bool CanOverwrite => _path != null && (Paths.InDir(_path, Paths.UserLevelDir) || _exported);
-    bool _exported;
+    // Own levels are overwritten in place; originals and new levels go through "Speichern unter".
+    bool CanOverwrite => FilePath != null && (Paths.InDir(FilePath, Paths.UserLevelDir) || Exported);
+    bool Exported { get; set; }
 
     void Save(Action then = null)
     {
         if (!CanOverwrite) { SaveAs(then); return; }
-        if (Write(_path)) then?.Invoke();
+        if (Write(FilePath)) then?.Invoke();
     }
 
     bool Write(string path)
@@ -135,8 +137,8 @@ public partial class EditorView
         try
         {
             Paths.WriteBytes(path, Doc.Save());
-            _path = path;
-            _dirty = _autosaveDirty = false;
+            FilePath = path;
+            Dirty = AutosaveDirty = false;
             ClearAutosave();
             UpdateFileLabel();
             Toast("Gespeichert: " + System.IO.Path.GetFileName(path));
@@ -149,7 +151,7 @@ public partial class EditorView
         }
     }
 
-    /// <summary>File name from the title like the originals ("Gemütlicher Aufstieg" → "Gemuetlicher_Aufstieg").</summary>
+    // File name from the title like the originals ("Gemütlicher Aufstieg" → "Gemuetlicher_Aufstieg").
     static string Slug(string title)
     {
         var s = (title ?? "").Replace("ä", "ae").Replace("ö", "oe").Replace("ü", "ue").Replace("Ä", "Ae").Replace("Ö", "Oe").Replace("Ü", "Ue").Replace("ß", "ss");
@@ -167,7 +169,7 @@ public partial class EditorView
 
     void SaveAs(Action then = null)
     {
-        var name = _path != null ? System.IO.Path.GetFileNameWithoutExtension(_path) : Slug(Doc.Title);
+        var name = FilePath != null ? System.IO.Path.GetFileNameWithoutExtension(FilePath) : Slug(Doc.Title);
         var edit = new LineEdit { Text = name, CustomMinimumSize = new Vector2(360, 0), SelectAllOnFocus = true };
         var box = new VBoxContainer();
         box.AddChild(new Label { Text = "Dateiname (ohne .pml):" });
@@ -187,15 +189,15 @@ public partial class EditorView
             var file = CleanFileName(edit.Text);
             if (file.Length == 0) { Message("Speichern unter", "Bitte einen Dateinamen eingeben."); return; }
             var path = LevelPath(file + ".pml");
-            if (Paths.Exists(path) && path != _path)
+            if (Paths.Exists(path) && path != FilePath)
             {
                 var ask = Dialog("Speichern unter", new Label { Text = "Level existiert bereits. Überschreiben?" }, "Ja");
                 ((ConfirmationDialog)ask).CancelButtonText = "Nein";
-                ask.Confirmed += () => { _exported = false; if (Write(path)) then?.Invoke(); };
+                ask.Confirmed += () => { Exported = false; if (Write(path)) then?.Invoke(); };
                 ask.PopupCentered();
                 return;
             }
-            _exported = false;
+            Exported = false;
             if (Write(path)) then?.Invoke();
         };
         dlg.PopupCentered();
@@ -268,7 +270,7 @@ public partial class EditorView
             var doc = LevelDoc.Load(data);
             Open(doc, path);
             SetStatus("Geladen: " + name + (path == null ? " (noch nicht gespeichert)" : ""));
-            if (path == null) _dirty = true;
+            if (path == null) Dirty = true;
             UpdateFileLabel();
         }
         catch (Exception ex) when (ex is System.IO.IOException or FormatException or ArgumentException)
@@ -283,19 +285,19 @@ public partial class EditorView
         {
             if (!WebFiles.Available) { Message("Hochladen", "Im Browser nicht verfügbar."); return; }
             WebFiles.StartUpload();
-            _uploadPending = true;
+            UploadPending = true;
             SetStatus("Wähle eine .pml-Datei aus …");
             return;
         }
         var fd = new FileDialog
         {
             FileMode = FileDialog.FileModeEnum.OpenFile, Access = FileDialog.AccessEnum.Filesystem, UseNativeDialog = true,
-            Filters = new[] { "*.pml ; Peter-Morphose-Level" }, Title = "Level öffnen", CurrentDir = Paths.UserLevelDir,
+            Filters = ["*.pml ; Peter-Morphose-Level"], Title = "Level öffnen", CurrentDir = Paths.UserLevelDir,
         };
         fd.FileSelected += p =>
         {
             TryOpenBytes(System.IO.File.ReadAllBytes(p), p, System.IO.Path.GetFileName(p));
-            _exported = !Paths.InDir(p, System.IO.Path.GetFullPath(System.IO.Path.Combine(Paths.GameDir, "..", "Peter Morphose")));
+            Exported = !Paths.InDir(p, System.IO.Path.GetFullPath(System.IO.Path.Combine(Paths.GameDir, "..", "Peter Morphose")));
             fd.QueueFree();
         };
         fd.Canceled += fd.QueueFree;
@@ -305,7 +307,7 @@ public partial class EditorView
 
     void Export()
     {
-        var name = (_path != null ? System.IO.Path.GetFileNameWithoutExtension(_path) : Slug(Doc.Title)) + ".pml";
+        var name = (FilePath != null ? System.IO.Path.GetFileNameWithoutExtension(FilePath) : Slug(Doc.Title)) + ".pml";
         if (Paths.IsWeb)
         {
             if (!WebFiles.Available) { Message("Herunterladen", "Im Browser nicht verfügbar."); return; }
@@ -316,12 +318,12 @@ public partial class EditorView
         var fd = new FileDialog
         {
             FileMode = FileDialog.FileModeEnum.SaveFile, Access = FileDialog.AccessEnum.Filesystem, UseNativeDialog = true,
-            Filters = new[] { "*.pml ; Peter-Morphose-Level" }, Title = "Level exportieren", CurrentFile = name, CurrentDir = Paths.UserLevelDir,
+            Filters = ["*.pml ; Peter-Morphose-Level"], Title = "Level exportieren", CurrentFile = name, CurrentDir = Paths.UserLevelDir,
         };
         fd.FileSelected += p =>
         {
             if (!p.EndsWith(".pml", StringComparison.OrdinalIgnoreCase)) p += ".pml";
-            _exported = true;
+            Exported = true;
             Write(p);
             fd.QueueFree();
         };

@@ -6,12 +6,20 @@ using MeterPorphose.Sim;
 
 namespace MeterPorphose.View;
 
-/// <summary>Level list entry as read by the original's level browser (main.c FUN_0046df.., FUN_0046e10c).</summary>
-public sealed class LevelInfo
+/// <summary>
+/// Level list entry as read by the original's level browser (main.c FUN_0046df.., FUN_0046e10c).
+/// </summary>
+internal sealed class LevelInfo
 {
-    public string Path, File, Title, Skill, Desc, Theme, Author;
-    public int StarsGoal;
-    public string Hostages; // null = none; one hostage → its name, else "N Gefangene"
+    public string Path { get; set; }
+    public string File { get; set; }
+    public string Title { get; set; }
+    public string Skill { get; set; }
+    public string Desc { get; set; }
+    public string Theme { get; set; }
+    public string Author { get; set; }
+    public int StarsGoal { get; set; }
+    public string Hostages { get; set; } // null = none; one hostage → its name, else "N Gefangene"
 
     public static LevelInfo Read(string path)
     {
@@ -66,7 +74,7 @@ public sealed class LevelInfo
         return list.OrderBy(l => l.Title != "Gemütlicher Aufstieg").ThenBy(l => l.Title, TitleOrder()).ToList();
     }
 
-    /// <summary>German, case-insensitive; without culture data (invariant globalization in the browser) umlauts are folded.</summary>
+    // German, case-insensitive; without culture data (invariant globalization in the browser) umlauts are folded.
     static IComparer<string> TitleOrder()
     {
         try { return System.StringComparer.Create(new System.Globalization.CultureInfo("de-DE"), ignoreCase: true); }

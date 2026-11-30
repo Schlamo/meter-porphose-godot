@@ -9,7 +9,7 @@ namespace MeterPorphose.View;
 /// Help pages and credits as lists of draw calls, converted from the decompiled original
 /// (re-work/tools/menu_screens.py → assets/orig/screens.json).
 /// </summary>
-public static class ScreenScripts
+internal static class ScreenScripts
 {
     public const int FirstHelpPage = 200, LastHelpPage = 207, Credits = 220;
 
@@ -18,12 +18,12 @@ public static class ScreenScripts
     sealed record TextOp(string Text, int X, int Y, int Alpha) : Op;
     sealed record StretchOp(SpriteSheet Sheet, int Pattern, Rect2 Rect, int Alpha) : Op;
 
-    static Dictionary<int, Op[]> _screens = new();
+    static Dictionary<int, Op[]> Screens { get; set; } = [];
 
     public static void Load()
     {
         using var doc = JsonDocument.Parse(FileAccess.GetFileAsString("res://assets/orig/screens.json"));
-        _screens = doc.RootElement.EnumerateObject()
+        Screens = doc.RootElement.EnumerateObject()
             .ToDictionary(p => int.Parse(p.Name), p => p.Value.EnumerateArray().Select(Parse).Where(o => o != null).ToArray());
     }
 
@@ -55,7 +55,7 @@ public static class ScreenScripts
 
     public static void Draw(CanvasItem c, int screen)
     {
-        if (!_screens.TryGetValue(screen, out var ops)) return;
+        if (!Screens.TryGetValue(screen, out var ops)) return;
         foreach (var op in ops)
         {
             switch (op)
@@ -68,16 +68,18 @@ public static class ScreenScripts
     }
 }
 
-/// <summary>States 200–207: help pages, browsed with the arrow keys or the mouse.</summary>
-public sealed class HelpScreen(int page) : MenuScreen
+/// <summary>
+/// States 200–207: help pages, browsed with the arrow keys or the mouse.
+/// </summary>
+internal sealed class HelpScreen(int page) : MenuScreen
 {
-    int _page = page;
+    int PageNumber { get; set; } = page;
 
     public override void Draw(CanvasItem c)
     {
         Neon.MenuBackdrop(c, 0.8f); // fills wide windows around the 640×480 page
-        ScreenScripts.Draw(c, _page);
-        Neon.Right(c, Neon.Label, $"SEITE {_page - ScreenScripts.FirstHelpPage + 1}/{ScreenScripts.LastHelpPage - ScreenScripts.FirstHelpPage + 1}", 632, 6, 9, Neon.Gold);
+        ScreenScripts.Draw(c, PageNumber);
+        Neon.Right(c, Neon.Label, $"SEITE {PageNumber - ScreenScripts.FirstHelpPage + 1}/{ScreenScripts.LastHelpPage - ScreenScripts.FirstHelpPage + 1}", 632, 6, 9, Neon.Gold);
     }
 
     public override void OnKey(Key key, bool echo)
@@ -86,13 +88,13 @@ public sealed class HelpScreen(int page) : MenuScreen
         else if (IsNext(key)) Turn(1);
     }
 
-    void Turn(int d) => _page = Mathf.Clamp(_page + d, ScreenScripts.FirstHelpPage, ScreenScripts.LastHelpPage);
+    void Turn(int d) => PageNumber = Mathf.Clamp(PageNumber + d, ScreenScripts.FirstHelpPage, ScreenScripts.LastHelpPage);
 
     public override void OnMouseButton(MouseButton button, Vector2 pos)
     {
         switch (button)
         {
-            case MouseButton.Left when _page == ScreenScripts.LastHelpPage: Back(); break;
+            case MouseButton.Left when PageNumber == ScreenScripts.LastHelpPage: Back(); break;
             case MouseButton.Left or MouseButton.WheelDown: Turn(1); break;
             case MouseButton.WheelUp: Turn(-1); break;
             case MouseButton.Right: Back(); break;

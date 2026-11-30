@@ -6,9 +6,9 @@ namespace MeterPorphose.View.Editor;
 /// Names for the 256 tiles of the original tile sheet, after their look (and, for special tiles, their function).
 /// 00–6F are background, 70–DF solid, E0–FF special tiles (see <see cref="Tile"/>).
 /// </summary>
-public static class TileNames
+internal static class TileNames
 {
-    static readonly string[] Names = Build();
+    static string[] Names { get; } = Build();
 
     public static string Get(byte id) => Names[id];
 

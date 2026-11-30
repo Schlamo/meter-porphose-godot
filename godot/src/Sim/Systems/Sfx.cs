@@ -1,7 +1,9 @@
 namespace MeterPorphose.Sim;
 
-/// <summary>Sound names (= file names in assets/orig/sfx), in the order of the original wave list (Ritter.pms).</summary>
-public static class Sfx
+/// <summary>
+/// Sound names (= file names in assets/orig/sfx), in the order of the original wave list (Ritter.pms).
+/// </summary>
+internal static class Sfx
 {
     public const string PlayerArg = "PlayerArg", Jump = "Jump", Arg = "Arg", Death = "Death";
     public const string Help = "Help", Help2 = "Help2", Jeepee = "Jeepee";
@@ -13,5 +15,5 @@ public static class Sfx
     public const string Lever = "Lever", SwordWoosh = "SwordWoosh", BlockerBreak = "BlockerBreak", Bow = "Bow", ArrowHit = "ArrowHit";
     public const string Woosh = "Woosh", Wooshback = "Wooshback";
 
-    public static readonly string[] SlimeSounds = { Slime, Slime2, Slime3 };
+    public static string[] SlimeSounds { get; } = [Slime, Slime2, Slime3];
 }

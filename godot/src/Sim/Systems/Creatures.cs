@@ -8,7 +8,7 @@ namespace MeterPorphose.Sim;
 /// </summary>
 internal sealed class Creatures(World world)
 {
-    /// <summary>Enemy ids.</summary>
+    // Enemy ids.
     const int Fright = 5, Guard = 6, Archer = 7, GlowGhost = 8, Plunger = 9;
 
     Terrain Terrain => world.Terrain;
@@ -60,10 +60,10 @@ internal sealed class Creatures(World world)
         Animate(e);
     }
 
-    /// <summary>Glow forms lose their fire in water.</summary>
+    // Glow forms lose their fire in water.
     void Douse(Entity e) => world.Fx.CastFire(e.X, e.Y, 24, 24, 4, 0, 0, 0, -1, 1);
 
-    /// <summary>FUN_0046511c: standing on crumbling floor starts cracks that destroy it.</summary>
+    // FUN_0046511c: standing on crumbling floor starts cracks that destroy it.
     void CheckCrumbling(int x, int y)
     {
         if (!Tile.IsCrumbling(Terrain.TileAt(x, y))) return;
@@ -74,7 +74,7 @@ internal sealed class Creatures(World world)
         world.PlayAt(world.Random(2) == 0 ? Sfx.Break : Sfx.Break2, y);
     }
 
-    /// <summary>Keyholes CC..CE next to Peter open with a key.</summary>
+    // Keyholes CC..CE next to Peter open with a key.
     void OpenKeyholes(Entity e)
     {
         TryOpen(e.Left - 1, e.Y);
@@ -93,7 +93,7 @@ internal sealed class Creatures(World world)
 
     // ---------- attacks of the Peter forms and the glowing ghost ----------
 
-    /// <returns>True when the update ends here (the original's "goto end").</returns>
+    // True when the update ends here (the original's "goto end").
     bool FormAttacks(Entity e)
     {
         var s = e.Dir.Sign();
@@ -150,7 +150,7 @@ internal sealed class Creatures(World world)
 
     // ---------- enemy AI ----------
 
-    /// <summary>Whether this enemy type walks right now (guards and archers pause regularly).</summary>
+    // Whether this enemy type walks right now (guards and archers pause regularly).
     bool Walks(Entity e) => e.Id switch
     {
         Guard => world.Frame % 100 < 70,
@@ -159,7 +159,7 @@ internal sealed class Creatures(World world)
         _ => false,
     };
 
-    /// <returns>True when the update ends here.</returns>
+    // True when the update ends here.
     bool EnemyThink(Entity e)
     {
         int s = e.Dir.Sign();
@@ -199,7 +199,7 @@ internal sealed class Creatures(World world)
         return false;
     }
 
-    /// <summary>No wall between the archer and the player on the archer's row.</summary>
+    // No wall between the archer and the player on the archer's row.
     bool ClearShot(Entity e)
     {
         int steps = Math.Abs(Player.X - e.X) / Tile.Size;
@@ -264,7 +264,7 @@ internal sealed class Creatures(World world)
 
     static int InAir(Entity e) => e.VY < 0 ? Anim.Rise : Anim.Fall;
 
-    /// <summary>Walking in slime: drops and squelching.</summary>
+    // Walking in slime: drops and squelching.
     void Squelch(Entity e)
     {
         if (Math.Abs(Player.Y - e.Y) < Effects.Distance && world.Random(5) == 0)

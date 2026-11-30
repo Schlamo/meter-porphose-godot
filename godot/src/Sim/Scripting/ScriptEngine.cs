@@ -11,27 +11,32 @@ namespace MeterPorphose.Sim;
 /// (runs only if the previous condition held). Commands use fixed columns; values are 4 hex digits,
 /// 5 with a sign, or a 4-char variable name.
 /// </summary>
-public sealed class ScriptEngine
+internal sealed class ScriptEngine
 {
     const int NoRowYet = 0x400;
 
-    readonly World _world;
-    readonly Entity[] _slots = new Entity[16];
-    readonly (string Name, Action<Command> Run)[] _commands;
-    int _playerRow = NoRowYet, _lavaRow = NoRowYet;
-    bool _lastCondition;
+    World GameWorld { get; }
+    Entity[] Slots { get; } = new Entity[16];
+    (string Name, Action<Command> Run)[] CommandTable { get; }
+    int PlayerRow { get; set; } = NoRowYet;
+    int LavaRow { get; set; } = NoRowYet;
+    bool LastCondition { get; set; }
 
-    /// <summary>var0..varF.</summary>
+    /// <summary>
+    /// var0..varF.
+    /// </summary>
     public int[] Vars { get; } = new int[16];
-    /// <summary>Text of the last "message" command and its fade-out alpha (255 → 0).</summary>
+    /// <summary>
+    /// Text of the last "message" command and its fade-out alpha (255 → 0).
+    /// </summary>
     public string Message { get; private set; } = "";
     public int MessageAlpha { get; private set; }
 
     public ScriptEngine(World world)
     {
-        _world = world;
+        GameWorld = world;
         // Longer names first where one is a prefix of another.
-        _commands = new (string, Action<Command>)[]
+        CommandTable = new (string, Action<Command>)[]
         {
             ("set ", c => { if (c.Length >= 13) SetVar(c.Field(4, 4), c.Value(9, 5)); }),
             ("add ", c => { if (c.Length >= 13) SetVar(c.Field(4, 4), Var(c.Field(4, 4)) + c.Value(9, 5)); }),
@@ -43,59 +48,63 @@ public sealed class ScriptEngine
             }),
             ("mapsolid ", c =>
             {
-                if (c.Length >= 22) SetVar(c.Field(9, 4), _world.Terrain.SolidAt(c.Value(0xe), c.Value(0x13)) ? 1 : 0);
+                if (c.Length >= 22) SetVar(c.Field(9, 4), GameWorld.Terrain.SolidAt(c.Value(0xe), c.Value(0x13)) ? 1 : 0);
             }),
-            ("hit ", c => { if (Ref(c.Field(4, 2)) is { IsCreature: true } e) _world.Combat.Hurt(e); }),
-            ("hurt ", c => { if (Ref(c.Field(5, 2)) is { IsCreature: true } e) _world.Combat.Slay(e); }),
-            ("kill ", c => { if (Ref(c.Field(5, 2)) is { } e && e != _world.Player) e.Removed = true; }),
+            ("hit ", c => { if (Ref(c.Field(4, 2)) is { IsCreature: true } e) GameWorld.Combat.Hurt(e); }),
+            ("hurt ", c => { if (Ref(c.Field(5, 2)) is { IsCreature: true } e) GameWorld.Combat.Slay(e); }),
+            ("kill ", c => { if (Ref(c.Field(5, 2)) is { } e && e != GameWorld.Player) e.Removed = true; }),
             ("find ", Find),
             ("setxd ", c => { if (Ref(c.Field(6, 2)) is { } e) e.Extra = c.Rest(9); }),
             ("message2 ", c => ShowMessage(Substitute(c.Rest(9)))),
             ("message ", c => ShowMessage(c.Rest(8))),
-            ("sound ", c => _world.Play(c.Rest(6).Trim())),
+            ("sound ", c => GameWorld.Play(c.Rest(6).Trim())),
             ("createobject ", c =>
             {
                 if (c.Length < 0x1d) return;
-                SetSlot(c.Field(0x1c, 2), _world.Spawn(c.Value(0xd), c.Value(0x12), c.Value(0x17), ""));
+                SetSlot(c.Field(0x1c, 2), GameWorld.Spawn(c.Value(0xd), c.Value(0x12), c.Value(0x17), ""));
             }),
             ("changetile ", c =>
             {
                 if (c.Length < 0x18) return;
                 int x = c.Value(0xb), y = c.Value(0x10);
-                if (Level.InBounds(x, y)) _world.Level[x, y] = (byte)c.Value(0x15);
+                if (Level.InBounds(x, y)) GameWorld.Level[x, y] = (byte)c.Value(0x15);
             }),
-            ("explosion ", c => { if (c.Length >= 0x17) _world.Combat.Explode(c.Value(10), c.Value(0xf), c.Value(0x14), byPlayer: false); }),
+            ("explosion ", c => { if (c.Length >= 0x17) GameWorld.Combat.Explode(c.Value(10), c.Value(0xf), c.Value(0x14), byPlayer: false); }),
             // casteffects / casteffects2: particles only
         };
     }
 
-    /// <summary>Per-frame triggers (main loop around full.c:22180): lava row, player row, timers.</summary>
+    /// <summary>
+    /// Per-frame triggers (main loop around full.c:22180): lava row, player row, timers.
+    /// </summary>
     internal void RunTriggers()
     {
         if (MessageAlpha > 0) MessageAlpha = Math.Max(0, MessageAlpha - 3);
-        var level = _world.Level;
+        var level = GameWorld.Level;
 
-        int lavaRow = _world.Lava.Position / Tile.Size;
-        if (lavaRow < _lavaRow)
+        int lavaRow = GameWorld.Lava.Position / Tile.Size;
+        if (lavaRow < LavaRow)
         {
-            _lavaRow = lavaRow;
+            LavaRow = lavaRow;
             if (lavaRow is >= 0 and < Level.Rows) Run(level.RowScripts[lavaRow], "lava");
         }
-        int playerRow = _world.Player.Y / Tile.Size;
-        if (playerRow < _playerRow)
+        int playerRow = GameWorld.Player.Y / Tile.Size;
+        if (playerRow < PlayerRow)
         {
-            _playerRow = playerRow;
+            PlayerRow = playerRow;
             if (playerRow is >= 0 and < Level.Rows) Run(level.RowScripts[playerRow], "player");
         }
-        Run(level.TimerScripts[_world.Frame % 10], "do");
+        Run(level.TimerScripts[GameWorld.Frame % 10], "do");
         Run(level.TimerScripts[10], "do");
     }
 
-    /// <summary>Runs every line of <paramref name="script"/> whose trigger matches.</summary>
+    /// <summary>
+    /// Runs every line of <paramref name="script"/> whose trigger matches.
+    /// </summary>
     public void Run(string script, string trigger)
     {
         if (string.IsNullOrEmpty(script)) return;
-        _lastCondition = true;
+        LastCondition = true;
         foreach (var line in script.Split('\\'))
             if (line.Length > 0) RunLine(line, trigger);
     }
@@ -105,30 +114,30 @@ public sealed class ScriptEngine
         int start;
         if (line[0] == '_')
         {
-            if (!_lastCondition) return;
+            if (!LastCondition) return;
             start = 1;
         }
         else
         {
-            _lastCondition = false;
+            LastCondition = false;
             if (!line.StartsWith(trigger + "(", StringComparison.Ordinal)) return;
             int close = line.IndexOf(')', trigger.Length + 1);
             if (close < 0) return;
             var conds = line.Substring(trigger.Length + 1, close - trigger.Length - 1);
-            _lastCondition = true;
+            LastCondition = true;
             int n = (conds.Length + 1) / 10;
-            for (int k = 0; k < n && _lastCondition; k++)
-                _lastCondition = Condition(conds.Substring(k * 10, 9));
+            for (int k = 0; k < n && LastCondition; k++)
+                LastCondition = Condition(conds.Substring(k * 10, 9));
             start = close + 2;
-            if (!_lastCondition || start > line.Length) return;
+            if (!LastCondition || start > line.Length) return;
         }
 
         var cmd = new Command(this, line, start);
-        foreach (var (name, run) in _commands)
+        foreach (var (name, run) in CommandTable)
             if (cmd.Text.StartsWith(name, StringComparison.Ordinal)) { run(cmd); return; }
     }
 
-    /// <summary>9 chars "aaaa?bbbb": = ! &lt; &gt; { (≤) } (≥) " (|a−b| ≤ 16) ' (|a−b| &gt; 16).</summary>
+    // 9 chars "aaaa?bbbb": = ! < > { (≤) } (≥) " (|a−b| ≤ 16) ' (|a−b| > 16).
     bool Condition(string s)
     {
         if (s.StartsWith("always", StringComparison.Ordinal)) return true;
@@ -147,7 +156,9 @@ public sealed class ScriptEngine
         };
     }
 
-    /// <summary>One command with its fixed-column arguments, relative to the command start.</summary>
+    /// <summary>
+    /// One command with its fixed-column arguments, relative to the command start.
+    /// </summary>
     readonly struct Command(ScriptEngine engine, string line, int start)
     {
         public string Text => line[start..];
@@ -167,7 +178,7 @@ public sealed class ScriptEngine
     {
         if (c.Length < 0x24) return;
         int lo = c.Value(8), hi = c.Value(0xd), x = c.Value(0x12), y = c.Value(0x17), w = c.Value(0x1c), h = c.Value(0x21);
-        var found = _world.Entities.Find(e => !e.Removed && e.Id >= lo && e.Id <= hi && Geometry.PointIn(e.X, e.Y, x, y, w, h));
+        var found = GameWorld.Entities.Find(e => !e.Removed && e.Id >= lo && e.Id <= hi && Geometry.PointIn(e.X, e.Y, x, y, w, h));
         SetSlot(c.Field(5, 2), found);
     }
 
@@ -177,7 +188,7 @@ public sealed class ScriptEngine
         MessageAlpha = 255;
     }
 
-    /// <summary>message2: "^xxxx" is replaced by the decimal value of xxxx.</summary>
+    // message2: "^xxxx" is replaced by the decimal value of xxxx.
     string Substitute(string text)
     {
         var sb = new StringBuilder();
@@ -193,7 +204,7 @@ public sealed class ScriptEngine
         return sb.ToString();
     }
 
-    /// <summary>4 hex digits, or sign + 4 hex digits, or a (signed) variable name.</summary>
+    // 4 hex digits, or sign + 4 hex digits, or a (signed) variable name.
     int Value(string t)
     {
         int sign = 1;
@@ -213,15 +224,15 @@ public sealed class ScriptEngine
     Entity Ref(string r)
     {
         if (r.Length < 2 || r[0] != '$') return null;
-        if (r[1] == 'P') return _world.Player;
-        var e = _slots[SlotIndex(r[1]) ?? 0];
+        if (r[1] == 'P') return GameWorld.Player;
+        var e = Slots[SlotIndex(r[1]) ?? 0];
         return e is { Removed: false } ? e : null;
     }
 
     void SetSlot(string r, Entity e)
     {
         if (r.Length < 2 || r[0] != '$' || SlotIndex(r[1]) is not { } i) return;
-        _slots[i] = e;
+        Slots[i] = e;
     }
 
     // ---------- variables ----------
@@ -230,15 +241,15 @@ public sealed class ScriptEngine
     {
         if (n.Length < 4) return 0;
         if (n.StartsWith("var")) return SlotIndex(n[3]) is { } vi ? Vars[vi] : 0;
-        if (n[0] == '?') return int.TryParse(n[1..], NumberStyles.HexNumber, null, out int m) ? _world.Random(m + 1) : 0;
+        if (n[0] == '?') return int.TryParse(n[1..], NumberStyles.HexNumber, null, out int m) ? GameWorld.Random(m + 1) : 0;
         if (n[0] == '$') return EntityVar(Ref(n[..2]), n[2..]);
 
-        var s = _world.Status;
+        var s = GameWorld.Status;
         return n switch
         {
             "keys" => s.Keys, "ammo" => s.Ammo, "bomb" => s.Bombs, "star" => s.Stars, "scor" => s.Score,
             "time" => s.MorphTime, "tspd" => s.TurboTime, "tjmp" => s.JumpTime, "tfly" => s.FlyTime,
-            "lpos" => _world.Lava.Position, "lspd" => _world.Level.LavaSpeed, "lmod" => _world.Level.LavaMode,
+            "lpos" => GameWorld.Lava.Position, "lspd" => GameWorld.Level.LavaSpeed, "lmod" => GameWorld.Level.LavaMode,
             _ => 0,
         };
     }
@@ -271,7 +282,7 @@ public sealed class ScriptEngine
             if (Ref(n[..2]) is { } e) SetEntityVar(e, n[2..], v);
             return;
         }
-        var s = _world.Status;
+        var s = GameWorld.Status;
         switch (n)
         {
             case "keys": s.Keys = v; break;
@@ -283,9 +294,9 @@ public sealed class ScriptEngine
             case "tspd": s.TurboTime = v; break;
             case "tjmp": s.JumpTime = v; break;
             case "tfly": s.FlyTime = v; break;
-            case "lpos": _world.Lava.Position = v; break;
-            case "lspd": _world.Level.LavaSpeed = v; break;
-            case "lmod": _world.Level.LavaMode = v; break;
+            case "lpos": GameWorld.Lava.Position = v; break;
+            case "lspd": GameWorld.Level.LavaSpeed = v; break;
+            case "lmod": GameWorld.Level.LavaMode = v; break;
         }
     }
 

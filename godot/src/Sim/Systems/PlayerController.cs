@@ -2,7 +2,9 @@ using System;
 
 namespace MeterPorphose.Sim;
 
-/// <summary>The player's keys per tick (main loop of PeterM.exe): walking, swimming/flying, held up/down/space.</summary>
+/// <summary>
+/// The player's keys per tick (main loop of PeterM.exe): walking, swimming/flying, held up/down/space.
+/// </summary>
 internal sealed class PlayerController(World world)
 {
     Terrain Terrain => world.Terrain;
@@ -52,7 +54,7 @@ internal sealed class PlayerController(World world)
         else if (!old && Anim.IsAirborne(p.Action) && p.VX > 0) p.VX--;
     }
 
-    /// <summary>Flying / swimming: direct velocity control (main.c:3088ff).</summary>
+    // Flying / swimming: direct velocity control (main.c:3088ff).
     void Swim(Entity p, InputState k)
     {
         for (int i = 0; i < 2; i++)
@@ -75,7 +77,7 @@ internal sealed class PlayerController(World world)
         if (p.VX > 0) p.Dir = Facing.Right;
     }
 
-    /// <summary>"Old jumping": in the air the arrow keys move Peter directly, 2 px (4 px while falling).</summary>
+    // "Old jumping": in the air the arrow keys move Peter directly, 2 px (4 px while falling).
     void OldAirStep(Entity p, Facing dir)
     {
         if (!(Anim.IsAirborne(p.Action) || Anim.IsHurt(p.Action))) return;
@@ -84,7 +86,7 @@ internal sealed class PlayerController(World world)
             if (!Terrain.Blocked(p, dir)) p.X += dir.Sign();
     }
 
-    /// <summary>Steering in the air ("new jumping" mode).</summary>
+    // Steering in the air ("new jumping" mode).
     static void AirControl(Entity p, Facing dir)
     {
         int s = dir.Sign();
@@ -95,16 +97,22 @@ internal sealed class PlayerController(World world)
     }
 }
 
-/// <summary>Actions any creature can do: jumping, using doors and plates; plus Peter's special key and morphing.</summary>
+/// <summary>
+/// Actions any creature can do: jumping, using doors and plates; plus Peter's special key and morphing.
+/// </summary>
 internal sealed class Moves(World world)
 {
-    /// <summary>Keys of the current tick (jump direction, walking in slime).</summary>
+    /// <summary>
+    /// Keys of the current tick (jump direction, walking in slime).
+    /// </summary>
     public InputState Input { get; set; }
 
     Terrain Terrain => world.Terrain;
     PlayerStatus Status => world.Status;
 
-    /// <summary>FUN_00466fa8.</summary>
+    /// <summary>
+    /// FUN_00466fa8.
+    /// </summary>
     public void Jump(Entity e)
     {
         bool water = Terrain.InWater(e);
@@ -186,7 +194,7 @@ internal sealed class Moves(World world)
         world.PlayAt(Sfx.Stairs, e.Y);
     }
 
-    /// <summary>Floor plates activated with "down" while standing on them.</summary>
+    // Floor plates activated with "down" while standing on them.
     bool UsePlate(Entity e)
     {
         int fx = e.X, fy = e.Bottom + 1;
@@ -212,7 +220,7 @@ internal sealed class Moves(World world)
         return true;
     }
 
-    /// <summary>FUN_004632e8: does the door at (cx, cy) have a partner in its direction?</summary>
+    // FUN_004632e8: does the door at (cx, cy) have a partner in its direction?
     bool HasDoorPartner(int cx, int cy)
     {
         var level = world.Level;

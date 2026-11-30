@@ -2,14 +2,18 @@ using System;
 
 namespace MeterPorphose.Sim;
 
-/// <summary>Damage, knock-back, arrows and explosions.</summary>
+/// <summary>
+/// Damage, knock-back, arrows and explosions.
+/// </summary>
 internal sealed class Combat(World world)
 {
     const int InvulnTicks = 25;
 
     PlayerStatus Status => world.Status;
 
-    /// <summary>FUN_00467228: one point of damage (glow Peter is immune, armour Peter blocks half the hits).</summary>
+    /// <summary>
+    /// FUN_00467228: one point of damage (glow Peter is immune, armour Peter blocks half the hits).
+    /// </summary>
     public void Hurt(Entity e)
     {
         if (e.IsDead || e.Id == ObjectId.GlowPeter) return;
@@ -59,7 +63,9 @@ internal sealed class Combat(World world)
         if (e.Id == 9 && e.IsDead) Shatter(e); // the "Stürzer" bursts
     }
 
-    /// <summary>The kamikaze enemy disappears in a puff.</summary>
+    /// <summary>
+    /// The kamikaze enemy disappears in a puff.
+    /// </summary>
     public void Shatter(Entity e)
     {
         e.Removed = true;
@@ -78,7 +84,9 @@ internal sealed class Combat(World world)
         else e.SetVelocity(e.VX + vx + jx, e.VY + vy + jy);
     }
 
-    /// <summary>Score for an enemy killed by Peter: three times its life, shown as text.</summary>
+    /// <summary>
+    /// Score for an enemy killed by Peter: three times its life, shown as text.
+    /// </summary>
     public void AwardKill(Entity e)
     {
         if (!e.IsDead || !e.IsEnemy) return;
@@ -87,7 +95,9 @@ internal sealed class Combat(World world)
         world.Fx.Text(points + " Punkte!", e.X, e.Y - 10);
     }
 
-    /// <summary>Something touched the lava (creatures, things and items alike).</summary>
+    /// <summary>
+    /// Something touched the lava (creatures, things and items alike).
+    /// </summary>
     public void Burn(Entity e)
     {
         world.Fx.CastFire(e.X, e.Y, 16, 16, 8, 8, 0, 0, -4, 1);
@@ -98,7 +108,9 @@ internal sealed class Combat(World world)
         else world.PlayAt(world.Options.Blood ? Sfx.Death : Sfx.Arg, e.Y);
     }
 
-    /// <summary>Script "kill"-style instant death (life to zero).</summary>
+    /// <summary>
+    /// Script "kill"-style instant death (life to zero).
+    /// </summary>
     public void Slay(Entity e)
     {
         if (e.IsDead) return;

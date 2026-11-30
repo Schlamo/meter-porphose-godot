@@ -3,17 +3,19 @@ using MeterPorphose.Sim;
 
 namespace MeterPorphose.View;
 
-/// <summary>State 1: the main menu.</summary>
-public sealed class MainMenuScreen : MenuScreen
+/// <summary>
+/// State 1: the main menu.
+/// </summary>
+internal sealed class MainMenuScreen : MenuScreen
 {
     enum Item { Play, Editor, Help, Options, Credits, Quit }
 
-    static readonly string[] Labels = { "SPIELEN", "LEVELEDITOR", "ANLEITUNG", "OPTIONEN", "DAS ORIGINAL", "BEENDEN" };
+    static string[] Labels { get; } = ["SPIELEN", "LEVELEDITOR", "ANLEITUNG", "OPTIONEN", "DAS ORIGINAL", "BEENDEN"];
     const int X = 170, W = 300;
-    /// <summary>A browser tab cannot be closed by the game: no "BEENDEN" there.</summary>
+    // A browser tab cannot be closed by the game: no "BEENDEN" there.
     static int Count => Paths.IsWeb ? 5 : 6;
 
-    int _selected;
+    int SelectedIndex { get; set; }
 
     static Rect2 ButtonRect(int i) => i == 0 ? new Rect2(X, 140, W, 46) : new Rect2(X, 196 + (i - 1) * 42, W, 36);
 
@@ -23,7 +25,7 @@ public sealed class MainMenuScreen : MenuScreen
         Neon.GlowText(c, "METER PORPHOSE", 0, Drawing.ScreenW, 40, 50);
         Neon.Center(c, Neon.Label, "DIE LAVA STEIGT", 0, Drawing.ScreenW, 104, 12, Neon.Gold);
         for (int i = 0; i < Count; i++)
-            Neon.Button(c, ButtonRect(i), Labels[i], _selected == i, big: i == 0, dim: i == (int)Item.Quit);
+            Neon.Button(c, ButtonRect(i), Labels[i], SelectedIndex == i, big: i == 0, dim: i == (int)Item.Quit);
         if (Neon.BlinkOn) Neon.Center(c, Neon.Label, "DRÜCKE ENTER", 0, Drawing.ScreenW, 418, 13, Neon.Gold);
         Neon.Footer(c, "PFEILE WÄHLEN · ESC ZURÜCK · MAUS GEHT AUCH", 440);
         Neon.LavaStripe(c);
@@ -41,20 +43,20 @@ public sealed class MainMenuScreen : MenuScreen
 
     public override void OnMouseMove(Vector2 pos, bool leftHeld)
     {
-        if (ButtonAt(pos) is { } i) _selected = i;
+        if (ButtonAt(pos) is { } i) SelectedIndex = i;
     }
 
     public override void OnMouseButton(MouseButton button, Vector2 pos)
     {
         switch (button)
         {
-            case MouseButton.Left when ButtonAt(pos) is { } i: _selected = i; Activate(); break;
+            case MouseButton.Left when ButtonAt(pos) is { } i: SelectedIndex = i; Activate(); break;
             case MouseButton.WheelUp: Move(-1); break;
             case MouseButton.WheelDown: Move(1); break;
         }
     }
 
-    void Move(int d) => _selected = Mathf.Clamp(_selected + d, 0, Count - 1);
+    void Move(int d) => SelectedIndex = Mathf.Clamp(SelectedIndex + d, 0, Count - 1);
 
     static int? ButtonAt(Vector2 p)
     {
@@ -65,7 +67,7 @@ public sealed class MainMenuScreen : MenuScreen
 
     void Activate()
     {
-        switch ((Item)_selected)
+        switch ((Item)SelectedIndex)
         {
             case Item.Play: Audio.Play(Sfx.Woosh); Host.ShowLevelSelect(); break;
             case Item.Editor: Audio.Play(Sfx.Woosh); Host.ShowEditor(); break;

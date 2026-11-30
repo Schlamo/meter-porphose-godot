@@ -39,7 +39,9 @@ internal sealed class Things(World world)
         world.TileEffects.Touch(e);
     }
 
-    /// <summary>Fish swim sideways in water and turn at walls; out of water they flop around.</summary>
+    /// <summary>
+    /// Fish swim sideways in water and turn at walls; out of water they flop around.
+    /// </summary>
     internal void Swim(Entity e, int leftId, int rightId)
     {
         if (!Terrain.InWater(e)) { Fall(e); return; }
@@ -49,7 +51,7 @@ internal sealed class Things(World world)
         if (Terrain.Blocked(e, left ? Side.Left : Side.Right)) e.Id = left ? rightId : leftId;
     }
 
-    /// <summary>Fire hurts creatures standing in it (except the glowing ghost) and dies in rising lava.</summary>
+    // Fire hurts creatures standing in it (except the glowing ghost) and dies in rising lava.
     void UpdateFire(Entity e)
     {
         if (world.Lava.Position < e.Bottom - 11)
@@ -68,8 +70,8 @@ internal sealed class Things(World world)
         }
     }
 
-    /// <summary>Peter's bomb: explodes after 25 ticks or on touching an enemy.</summary>
-    /// <returns>True if it exploded.</returns>
+    // Peter's bomb: explodes after 25 ticks or on touching an enemy.
+    // True if it exploded.
     bool UpdateBomb(Entity e)
     {
         int timer = int.TryParse(e.Extra, out int t) ? t + 1 : 1;

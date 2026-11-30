@@ -7,20 +7,26 @@ namespace MeterPorphose.View.Editor;
 /// game's pixel fonts, for readability: flat, rounded surfaces in the menu colours (<see cref="Neon"/>),
 /// borders only where they carry meaning (focus, selection, accent).
 /// </summary>
-public static class EditorTheme
+internal static class EditorTheme
 {
     public const int FontSize = 14, SmallSize = 12, Radius = 4;
-    /// <summary>The UI font (Godot's built-in Open Sans): readable at small sizes, unlike the pixel fonts.</summary>
+    /// <summary>
+    /// The UI font (Godot's built-in Open Sans): readable at small sizes, unlike the pixel fonts.
+    /// </summary>
     public static Font Font => ThemeDB.FallbackFont;
 
-    /// <summary>Text with its top-left corner at <paramref name="pos"/> (map overlays, palette headings).</summary>
+    /// <summary>
+    /// Text with its top-left corner at <paramref name="pos"/> (map overlays, palette headings).
+    /// </summary>
     public static void Text(CanvasItem c, string s, Vector2 pos, int size, Color color, float maxWidth = -1, HorizontalAlignment align = HorizontalAlignment.Left)
     {
         var f = Font;
         c.DrawString(f, pos + new Vector2(0, f.GetAscent(size)), s, align, maxWidth, size, color);
     }
 
-    /// <summary>Text with a dark outline, readable on any map background.</summary>
+    /// <summary>
+    /// Text with a dark outline, readable on any map background.
+    /// </summary>
     public static void OutlinedText(CanvasItem c, string s, Vector2 pos, int size, Color color, float maxWidth = -1, HorizontalAlignment align = HorizontalAlignment.Left)
     {
         var f = Font;
@@ -28,12 +34,12 @@ public static class EditorTheme
         c.DrawStringOutline(f, p, s, align, maxWidth, size, 4, new Color(0, 0, 0, 0.85f));
         c.DrawString(f, p, s, align, maxWidth, size, color);
     }
-    public static readonly Color Field = Color.FromHtml("#120604");
-    public static readonly Color Bg = Color.FromHtml("#0c0402");
-    public static readonly Color Surface = Color.FromHtml("#1c0a05");
-    public static readonly Color Raised = Color.FromHtml("#2a1209");
-    public static readonly Color HoverBg = Color.FromHtml("#3d1a0b");
-    public static readonly Color ActiveBg = Color.FromHtml("#6a2a0c");
+    public static Color Field { get; } = Color.FromHtml("#120604");
+    public static Color Bg { get; } = Color.FromHtml("#0c0402");
+    public static Color Surface { get; } = Color.FromHtml("#1c0a05");
+    public static Color Raised { get; } = Color.FromHtml("#2a1209");
+    public static Color HoverBg { get; } = Color.FromHtml("#3d1a0b");
+    public static Color ActiveBg { get; } = Color.FromHtml("#6a2a0c");
 
     public static StyleBoxFlat Box(Color bg, Color? border = null, int width = 0, int padX = 6, int padY = 2, int radius = Radius)
     {
@@ -54,10 +60,14 @@ public static class EditorTheme
         return s;
     }
 
-    /// <summary>Card behind a group of controls (rail, properties).</summary>
+    /// <summary>
+    /// Card behind a group of controls (rail, properties).
+    /// </summary>
     public static StyleBoxFlat Card() => Box(Surface, null, 0, 0, 0, 6);
 
-    /// <summary>Filled accent button (SPIELEN).</summary>
+    /// <summary>
+    /// Filled accent button (SPIELEN).
+    /// </summary>
     public static void Accent(Button b)
     {
         b.AddThemeStyleboxOverride("normal", Box(Color.FromHtml("#c8561a")));

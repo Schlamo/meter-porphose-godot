@@ -3,18 +3,20 @@ using MeterPorphose.Sim;
 
 namespace MeterPorphose.View;
 
-/// <summary>Credits for the original game this port is based on: Peter Morphose 1.01.</summary>
-public sealed class OriginalScreen : MenuScreen
+/// <summary>
+/// Credits for the original game this port is based on: Peter Morphose 1.01.
+/// </summary>
+internal sealed class OriginalScreen : MenuScreen
 {
     const string Website = "http://www.petermorphose.de/";
-    static readonly Rect2 LinkRect = new(170, 372, 300, 38);
+    static Rect2 LinkRect { get; } = new(170, 372, 300, 38);
 
-    static readonly (string Role, string[] Names)[] Credits =
-    {
-        ("SPIELIDEE, PROGRAMMIERUNG, GRAFIKEN, SOUNDS", new[] { "Julian Raschke" }),
-        ("ZUSÄTZLICHE SOUNDS UND HIMMEL", new[] { "Sandro Mascia · Sebastian Ludwig · Sören Bevier", "Sebastian Burkhart · Florian Groß · Holger Biermann" }),
-        ("MUSIK", new[] { "Steffen Wenz" }),
-    };
+    static (string Role, string[] Names)[] Credits { get; } =
+    [
+        ("SPIELIDEE, PROGRAMMIERUNG, GRAFIKEN, SOUNDS", ["Julian Raschke"]),
+        ("ZUSÄTZLICHE SOUNDS UND HIMMEL", ["Sandro Mascia · Sebastian Ludwig · Sören Bevier", "Sebastian Burkhart · Florian Groß · Holger Biermann"]),
+        ("MUSIK", ["Steffen Wenz"]),
+    ];
 
     public override void Draw(CanvasItem c)
     {

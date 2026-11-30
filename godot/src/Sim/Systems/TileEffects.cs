@@ -1,6 +1,8 @@
 namespace MeterPorphose.Sim;
 
-/// <summary>FUN_00464394: launchers, spikes and bouncy tiles at the object's position.</summary>
+/// <summary>
+/// FUN_00464394: launchers, spikes and bouncy tiles at the object's position.
+/// </summary>
 internal sealed class TileEffects(World world)
 {
     Terrain Terrain => world.Terrain;

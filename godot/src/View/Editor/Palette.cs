@@ -11,71 +11,85 @@ namespace MeterPorphose.View.Editor;
 /// (Spieler, Gegner, Andere Objekte, Einsammelbare Objekte), as a scrolling grid that fills the dock.
 /// Thumbnail size and a search filter are set in the dock header. Left selects, right on a tile opens its menu.
 /// </summary>
-public partial class Palette : Control
+internal sealed partial class Palette(EditorView e) : Control
 {
-    /// <summary>Thumbnail size in pixels (dock header slider), kept for the session.</summary>
+    /// <summary>
+    /// Thumbnail size in pixels (dock header slider), kept for the session.
+    /// </summary>
     public static int CellSize { get; set; } = 32;
     const int Gap = 2, HeadH = 22, BarW = 12;
 
-    /// <summary>Object ids by palette group.</summary>
-    static readonly (string Name, int[] Ids)[] ObjectGroups =
-    {
+    // Object ids by palette group.
+    static (string Name, int[] Ids)[] ObjectGroups { get; } =
+    [
         ("Spieler (setzt den Spielerstart)", Enumerable.Range(ObjectId.Peter, ObjectId.BlastPeter - ObjectId.Peter + 1).ToArray()),
         ("Gegner", Enumerable.Range(ObjectId.FirstEnemy, ObjectId.LastEnemy - ObjectId.FirstEnemy + 1).ToArray()),
         ("Andere Objekte", Enumerable.Range(ObjectId.FirstFire, ObjectId.Key - ObjectId.FirstFire).ToArray()),
         ("Einsammelbare Objekte", Enumerable.Range(ObjectId.Key, ObjectId.LastCollectible - ObjectId.Key + 1).ToArray()),
-    };
+    ];
 
-    /// <summary>A laid-out entry: a group heading or a tile/object cell.</summary>
+    /// <summary>
+    /// A laid-out entry: a group heading or a tile/object cell.
+    /// </summary>
     readonly record struct Entry(Rect2 Rect, int Value, string Heading);
 
-    readonly EditorView _e;
-    readonly VScrollBar _bar;
-    readonly List<Entry> _entries = new();
-    float _contentH;
-    int _hover = -1;
-    string _filter = "";
-    bool _layoutDirty = true;
+    EditorView Host { get; } = e;
+    VScrollBar Bar { get; } = new() { Step = 1 };
+    List<Entry> Entries { get; } = [];
+    float ContentH { get; set; }
+    int Hover { get; set; } = -1;
+    string FilterText { get; set; } = "";
+    bool LayoutDirty { get; set; } = true;
 
-    public Palette() { }
-    public Palette(EditorView e)
+    public Palette() : this(null) { }
+
+    public override void _Ready()
     {
-        _e = e;
         ClipContents = true;
         MouseFilter = MouseFilterEnum.Stop;
-        _bar = new VScrollBar { Step = 1 };
-        _bar.ValueChanged += _ => QueueRedraw();
-        AddChild(_bar);
+        Bar.ValueChanged += _ => QueueRedraw();
+        AddChild(Bar);
+        TooltipText = " "; // enables _GetTooltip
+    }
+
+    public override string _GetTooltip(Vector2 atPosition)
+    {
+        int i = EntryAt(atPosition);
+        if (i < 0) return "";
+        int v = Entries[i].Value;
+        return ShowsTiles ? HoverInfo(i) : ObjectHelp.Tooltip(v);
     }
 
     public string Filter
     {
-        get => _filter;
-        set { _filter = (value ?? "").Trim(); Rebuild(); }
+        get => FilterText;
+        set { FilterText = (value ?? "").Trim(); Rebuild(); }
     }
 
-    bool ShowsTiles => _e.Mode == EditorView.EditMode.Tiles || _e.Pick == EditorView.PickState.LeverTile;
-    float Scroll => (float)_bar.Value;
+    bool ShowsTiles => Host.Mode == EditorView.EditMode.Tiles || Host.Pick == EditorView.PickState.LeverTile;
+    float Scroll => (float)Bar.Value;
 
-    /// <summary>Lays out the entries again (tab, filter, size or tiles changed).</summary>
+    /// <summary>
+    /// Lays out the entries again (tab, filter, size or tiles changed).
+    /// </summary>
     public void Rebuild()
     {
-        _layoutDirty = true;
+        LayoutDirty = true;
         QueueRedraw();
     }
 
     public override void _Notification(int what)
     {
         if (what == NotificationResized) Rebuild();
-        if (what == NotificationMouseExit) { _hover = -1; _e?.HoverText(null); QueueRedraw(); }
+        if (what == NotificationMouseExit) { Hover = -1; Host?.HoverText(null); QueueRedraw(); }
     }
 
     bool Matches(int value)
     {
-        if (_filter.Length == 0) return true;
-        var f = _filter.ToLowerInvariant();
+        if (FilterText.Length == 0) return true;
+        var f = FilterText.ToLowerInvariant();
         string name = ShowsTiles ? EditorView.TileName((byte)value) : EditorView.ObjectName(value);
-        if (ShowsTiles && _e.Doc.CustomTiles.ContainsKey((byte)value)) name += " eigen geändert custom";
+        if (ShowsTiles && Host.Doc.CustomTiles.ContainsKey((byte)value)) name += " eigen geändert custom";
         var hex = value.ToString("x2");
         if (f.StartsWith('#')) return hex.StartsWith(f[1..]);
         return name.ToLowerInvariant().Contains(f) || (f.Length <= 2 && f.All(Uri.IsHexDigit) && hex == f.PadLeft(2, '0'));
@@ -83,15 +97,15 @@ public partial class Palette : Control
 
     void Layout()
     {
-        _layoutDirty = false;
-        _entries.Clear();
+        LayoutDirty = false;
+        Entries.Clear();
         float w = Size.X - BarW - 4, cell = CellSize;
         float x = 0, y = 0;
         void NewRow() { if (x > 0) { x = 0; y += cell + Gap; } }
         void AddCell(int v)
         {
             if (x + cell > w + 0.5f && x > 0) { x = 0; y += cell + Gap; }
-            _entries.Add(new Entry(new Rect2(x, y, cell, cell), v, null));
+            Entries.Add(new Entry(new Rect2(x, y, cell, cell), v, null));
             x += cell + Gap;
         }
 
@@ -106,62 +120,64 @@ public partial class Palette : Control
                 if (shown.Length == 0) continue;
                 NewRow();
                 if (y > 0) y += 4;
-                _entries.Add(new Entry(new Rect2(0, y, w, HeadH), -1, name));
+                Entries.Add(new Entry(new Rect2(0, y, w, HeadH), -1, name));
                 y += HeadH;
                 foreach (var id in shown) AddCell(id);
             }
         NewRow();
-        _contentH = y;
-        _bar.Position = new Vector2(Size.X - BarW, 0);
-        _bar.Size = new Vector2(BarW, Size.Y);
-        _bar.MaxValue = Math.Max(_contentH, Size.Y);
-        _bar.Page = Size.Y;
-        _bar.Visible = _contentH > Size.Y;
-        _bar.Value = Math.Clamp(_bar.Value, 0, Math.Max(0, _contentH - Size.Y));
+        ContentH = y;
+        Bar.Position = new Vector2(Size.X - BarW, 0);
+        Bar.Size = new Vector2(BarW, Size.Y);
+        Bar.MaxValue = Math.Max(ContentH, Size.Y);
+        Bar.Page = Size.Y;
+        Bar.Visible = ContentH > Size.Y;
+        Bar.Value = Math.Clamp(Bar.Value, 0, Math.Max(0, ContentH - Size.Y));
     }
 
-    /// <summary>Scrolls so the selected tile or object is visible.</summary>
+    /// <summary>
+    /// Scrolls so the selected tile or object is visible.
+    /// </summary>
     public void Reveal()
     {
-        if (_layoutDirty) Layout();
-        int value = ShowsTiles ? _e.CurrentTile : _e.CurrentObject;
-        var e = _entries.FirstOrDefault(en => en.Heading == null && en.Value == value);
+        if (LayoutDirty) Layout();
+        int value = ShowsTiles ? Host.CurrentTile : Host.CurrentObject;
+        var e = Entries.FirstOrDefault(en => en.Heading == null && en.Value == value);
         if (e.Rect.Size.X == 0) return;
-        if (e.Rect.Position.Y < Scroll) _bar.Value = e.Rect.Position.Y;
-        else if (e.Rect.End.Y > Scroll + Size.Y) _bar.Value = e.Rect.End.Y - Size.Y;
+        if (e.Rect.Position.Y < Scroll) Bar.Value = e.Rect.Position.Y;
+        else if (e.Rect.End.Y > Scroll + Size.Y) Bar.Value = e.Rect.End.Y - Size.Y;
         QueueRedraw();
     }
 
     int EntryAt(Vector2 p)
     {
         var q = p + new Vector2(0, Scroll);
-        for (int i = 0; i < _entries.Count; i++)
-            if (_entries[i].Heading == null && _entries[i].Rect.HasPoint(q)) return i;
+        for (int i = 0; i < Entries.Count; i++)
+            if (Entries[i].Heading == null && Entries[i].Rect.HasPoint(q)) return i;
         return -1;
     }
 
     public override void _GuiInput(InputEvent ev)
     {
-        if (_layoutDirty) Layout();
+        if (LayoutDirty) Layout();
         switch (ev)
         {
             case InputEventMouseMotion m:
-                _hover = EntryAt(m.Position);
-                _e.HoverText(HoverInfo(_hover));
+                Hover = EntryAt(m.Position);
+                Host.HoverText(HoverInfo(Hover));
                 break;
-            case InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.WheelUp }: _bar.Value -= (CellSize + Gap) * MapCanvas.WheelFactor((InputEventMouseButton)ev); break;
-            case InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.WheelDown }: _bar.Value += (CellSize + Gap) * MapCanvas.WheelFactor((InputEventMouseButton)ev); break;
+            case InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.WheelUp }: Bar.Value -= (CellSize + Gap) * MapCanvas.WheelFactor((InputEventMouseButton)ev); break;
+            case InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.WheelDown }: Bar.Value += (CellSize + Gap) * MapCanvas.WheelFactor((InputEventMouseButton)ev); break;
             case InputEventMouseButton { Pressed: true } b when !MenuBuilder.SwallowClick:
             {
                 int i = EntryAt(b.Position);
                 if (i < 0) break;
-                int v = _entries[i].Value;
+                int v = Entries[i].Value;
                 if (ShowsTiles)
                 {
-                    if (b.ButtonIndex == MouseButton.Left) _e.PaletteTile((byte)v);
-                    else if (b.ButtonIndex == MouseButton.Right) _e.PaletteTileMenu((byte)v);
+                    if (b.ButtonIndex == MouseButton.Left) Host.PaletteTile((byte)v);
+                    else if (b.ButtonIndex == MouseButton.Right) Host.PaletteTileMenu((byte)v);
                 }
-                else if (b.ButtonIndex == MouseButton.Left) _e.PaletteObject(v);
+                else if (b.ButtonIndex == MouseButton.Left) Host.PaletteObject(v);
                 break;
             }
             default:
@@ -174,22 +190,22 @@ public partial class Palette : Control
     string HoverInfo(int i)
     {
         if (i < 0) return null;
-        int v = _entries[i].Value;
+        int v = Entries[i].Value;
         if (!ShowsTiles) return EditorView.ObjectName(v);
         var s = EditorView.TileName((byte)v);
-        return _e.Doc.CustomTiles.ContainsKey((byte)v) ? s + " · geändert (Rechtsklick: Menü)" : s + " · Rechtsklick: Menü";
+        return Host.Doc.CustomTiles.ContainsKey((byte)v) ? s + " · vom Level geändert (Rechtsklick: Original)" : s;
     }
 
     public override void _Draw()
     {
-        if (_e?.Doc == null) return;
-        if (_layoutDirty) Layout();
+        if (Host?.Doc == null) return;
+        if (LayoutDirty) Layout();
         DrawRect(new Rect2(Vector2.Zero, Size), new Color(0.05f, 0.02f, 0.01f));
         float top = Scroll;
         float scale = CellSize / (float)Tile.Size;
-        for (int i = 0; i < _entries.Count; i++)
+        for (int i = 0; i < Entries.Count; i++)
         {
-            var e = _entries[i];
+            var e = Entries[i];
             var r = new Rect2(e.Rect.Position - new Vector2(0, top), e.Rect.Size);
             if (r.End.Y < 0 || r.Position.Y > Size.Y) continue;
             if (e.Heading != null)
@@ -208,22 +224,22 @@ public partial class Palette : Control
                     DrawLine(new Vector2(19, 5), new Vector2(5, 19), Neon.PanelLine, 1 / scale);
                 }
                 else this.Blit(Sprites.Tiles, e.Value, 0, 0);
-                current = _e.Pick == EditorView.PickState.None && e.Value == _e.CurrentTile;
+                current = Host.Pick == EditorView.PickState.None && e.Value == Host.CurrentTile;
             }
             else
             {
                 MapCanvas.DrawObject(this, e.Value, 12, 12, Colors.White);
-                current = e.Value == _e.CurrentObject;
+                current = e.Value == Host.CurrentObject;
             }
             DrawSetTransform(Vector2.Zero);
-            if (ShowsTiles && _e.Doc.CustomTiles.ContainsKey((byte)e.Value))
-                DrawColoredPolygon(new[] { new Vector2(r.End.X, r.Position.Y), new Vector2(r.End.X, r.Position.Y + 9), new Vector2(r.End.X - 9, r.Position.Y) }, Neon.Gold);
-            if (i == _hover) DrawRect(r.Grow(-0.5f), Neon.Cream, filled: false, width: 1);
+            if (ShowsTiles && Host.Doc.CustomTiles.ContainsKey((byte)e.Value))
+                DrawColoredPolygon([new Vector2(r.End.X, r.Position.Y), new Vector2(r.End.X, r.Position.Y + 9), new Vector2(r.End.X - 9, r.Position.Y)], Neon.Gold);
+            if (i == Hover) DrawRect(r.Grow(-0.5f), Neon.Cream, filled: false, width: 1);
             if (current) DrawRect(r.Grow(-1), Neon.BlinkOn ? Neon.Gold : Neon.Glow, filled: false, width: 2);
         }
-        if (_entries.Count == 0)
+        if (Entries.Count == 0)
             EditorTheme.Text(this, "Nichts gefunden.", new Vector2(8, 8), EditorTheme.FontSize, Neon.Muted);
-        if (_e.Pick == EditorView.PickState.LeverTile)
+        if (Host.Pick == EditorView.PickState.LeverTile)
             DrawRect(new Rect2(Vector2.Zero, Size), Neon.Gold, filled: false, width: 2);
     }
 }

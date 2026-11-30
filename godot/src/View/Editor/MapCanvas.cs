@@ -12,69 +12,88 @@ namespace MeterPorphose.View.Editor;
 /// The ceiling (gold) and lava start (red) lines can be dragged. Wheel scrolls, Ctrl+wheel zooms,
 /// Shift+wheel scrolls faster (one tile row per notch, four with Shift).
 /// </summary>
-public partial class MapCanvas : Control
+internal sealed partial class MapCanvas(EditorView e) : Control
 {
     public const int W = Level.Cols * Tile.Size;
-    /// <summary>Visible height in world pixels; set by the editor's layout and zoom.</summary>
+    /// <summary>
+    /// Visible height in world pixels; set by the editor's layout and zoom.
+    /// </summary>
     public static int H { get; set; } = 24 * Tile.Size;
 
     enum Drag { None, Paint, Rect, Region, Move, MoveRegion, Ceiling, Lava, Pan }
 
-    readonly EditorView _e;
-    Vector2 _mouse;
-    bool _hover;
-    Drag _drag;
-    bool _dragMoved;
-    Vector2I _lastCell = new(-1, -1), _dragStart, _dragOffset;
-    Vector2 _panMouse;
-    float _panCamera, _panCameraX;
+    EditorView Host { get; } = e;
+    Vector2 MousePos { get; set; }
+    bool IsHovering { get; set; }
+    Drag DragMode { get; set; }
+    bool DragMoved { get; set; }
+    Vector2I LastCell { get; set; } = new(-1, -1);
+    Vector2I DragStart { get; set; }
+    Vector2I DragOffset { get; set; }
+    Vector2 PanMouse { get; set; }
+    float PanCamera { get; set; }
+    float PanCameraX { get; set; }
 
-    public MapCanvas() { }
-    public MapCanvas(EditorView e)
+    public MapCanvas() : this(null) { }
+
+    public override void _Ready()
     {
-        _e = e;
         ClipContents = true;
         MouseFilter = MouseFilterEnum.Stop;
         FocusMode = FocusModeEnum.None;
+        TooltipText = " "; // enables _GetTooltip
     }
 
-    LevelDoc Doc => _e.Doc;
-    float Z => _e.Zoom;
-    /// <summary>Left edge of the map on screen (centred when the view is wider than the map).</summary>
+    // Objects under the mouse explain themselves.
+    public override string _GetTooltip(Vector2 atPosition)
+    {
+        if (Host?.Doc == null || DragMode != Drag.None) return "";
+        var w = ToWorld(atPosition);
+        int obj = Host.ObjectAt(new Vector2I((int)w.X, (int)w.Y));
+        return obj >= 0 ? ObjectHelp.Tooltip(Doc.Objects[obj].Id) : "";
+    }
+
+    LevelDoc Doc => Host.Doc;
+    float Z => Host.Zoom;
+    // Left edge of the map on screen (centred when the view is wider than the map).
     float OffsetX => Math.Max(0, (Size.X - W * Z) / 2);
 
-    /// <summary>Map coordinates to world pixels (not clamped).</summary>
-    public Vector2 ToWorld(Vector2 p) => new((p.X - OffsetX) / Z + _e.CameraX, p.Y / Z + _e.Camera);
+    /// <summary>
+    /// Map coordinates to world pixels (not clamped).
+    /// </summary>
+    public Vector2 ToWorld(Vector2 p) => new((p.X - OffsetX) / Z + Host.CameraX, p.Y / Z + Host.Camera);
 
-    Vector2 ToScreen(Vector2 world) => new((world.X - _e.CameraX) * Z + OffsetX, (world.Y - _e.Camera) * Z);
+    Vector2 ToScreen(Vector2 world) => new((world.X - Host.CameraX) * Z + OffsetX, (world.Y - Host.Camera) * Z);
 
-    /// <summary>World pixel under the mouse.</summary>
+    /// <summary>
+    /// World pixel under the mouse.
+    /// </summary>
     public Vector2I MouseWorld
     {
         get
         {
-            var w = ToWorld(_mouse);
+            var w = ToWorld(MousePos);
             return new((int)Math.Clamp(w.X, 0, W - 1), (int)Math.Clamp(w.Y, 0, Level.HeightPx - 1));
         }
     }
 
-    public bool Hovered => _hover;
+    public bool Hovered => IsHovering;
     static Vector2I Cell(Vector2I world) => new(world.X / Tile.Size, world.Y / Tile.Size);
 
     public override void _Notification(int what)
     {
-        if (what == NotificationMouseExit) { _hover = false; _e?.Hover(null); QueueRedraw(); }
-        if (what == NotificationMouseEnter) _hover = true;
+        if (what == NotificationMouseExit) { IsHovering = false; Host?.Hover(null); QueueRedraw(); }
+        if (what == NotificationMouseEnter) IsHovering = true;
     }
 
     // ---------- lines ----------
 
-    float CeilingY => (Doc.LevelTop * Tile.Size - _e.Camera) * Z;
-    float LavaY => (Doc.LavaPos * Tile.Size - _e.Camera) * Z;
+    float CeilingY => (Doc.LevelTop * Tile.Size - Host.Camera) * Z;
+    float LavaY => (Doc.LavaPos * Tile.Size - Host.Camera) * Z;
 
     Drag LineAt(Vector2 p)
     {
-        if (_e.CurrentTool == EditorView.Tool.Object || _e.Pick != EditorView.PickState.None) return Drag.None;
+        if (Host.CurrentTool == EditorView.Tool.Object || Host.Pick != EditorView.PickState.None) return Drag.None;
         if (Math.Abs(p.Y - CeilingY) <= 4) return Drag.Ceiling;
         if (Math.Abs(p.Y - LavaY) <= 4) return Drag.Lava;
         return Drag.None;
@@ -87,12 +106,12 @@ public partial class MapCanvas : Control
         switch (ev)
         {
             case InputEventMouseMotion m:
-                _mouse = m.Position;
-                _hover = true;
+                MousePos = m.Position;
+                IsHovering = true;
                 OnMotion(m);
                 break;
             case InputEventMouseButton { Pressed: true } b:
-                _mouse = b.Position;
+                MousePos = b.Position;
                 if (MenuBuilder.SwallowClick && b.ButtonIndex is MouseButton.Left or MouseButton.Right or MouseButton.Middle) break; // closing a menu
                 OnPress(b);
                 break;
@@ -110,49 +129,49 @@ public partial class MapCanvas : Control
     {
         var world = MouseWorld;
         var cell = Cell(world);
-        switch (_drag)
+        switch (DragMode)
         {
             case Drag.Pan:
-                _e.ScrollTo(_panCamera - (m.Position.Y - _panMouse.Y) / Z);
-                _e.ScrollXBy(_panCameraX - (m.Position.X - _panMouse.X) / Z - _e.CameraX);
+                Host.ScrollTo(PanCamera - (m.Position.Y - PanMouse.Y) / Z);
+                Host.ScrollXBy(PanCameraX - (m.Position.X - PanMouse.X) / Z - Host.CameraX);
                 break;
             case Drag.Paint:
                 Paint(cell);
                 break;
             case Drag.Move:
-                if (!_dragMoved) { _e.Checkpoint(); _dragMoved = true; }
-                if (_e.SelectedObject is { } obj)
+                if (!DragMoved) { Host.Checkpoint(); DragMoved = true; }
+                if (Host.SelectedObject is { } obj)
                 {
-                    var to = EditorView.SnapObject(new Vector2I(Math.Clamp(world.X - _dragOffset.X, 0, Level.WidthPx - 1), Math.Clamp(world.Y - _dragOffset.Y, 0, Level.HeightPx - 1)));
+                    var to = EditorView.SnapObject(new Vector2I(Math.Clamp(world.X - DragOffset.X, 0, Level.WidthPx - 1), Math.Clamp(world.Y - DragOffset.Y, 0, Level.HeightPx - 1)));
                     (obj.X, obj.Y) = (to.X, to.Y);
                 }
-                else if (_e.Selected == EditorView.PlayerSelection)
+                else if (Host.Selected == EditorView.PlayerSelection)
                 {
-                    var to = EditorView.SnapObject(new Vector2I(Math.Clamp(world.X - _dragOffset.X, 0, Level.WidthPx - 1), Math.Clamp(world.Y - _dragOffset.Y, 0, Level.HeightPx - 1)));
+                    var to = EditorView.SnapObject(new Vector2I(Math.Clamp(world.X - DragOffset.X, 0, Level.WidthPx - 1), Math.Clamp(world.Y - DragOffset.Y, 0, Level.HeightPx - 1)));
                     (Doc.PlayerX, Doc.PlayerY) = (to.X, to.Y);
                 }
-                _e.SelectionMoved();
+                Host.SelectionMoved();
                 break;
             case Drag.Ceiling or Drag.Lava:
             {
-                int row = Math.Clamp((int)Math.Round(ToWorld(_mouse).Y / Tile.Size), 0, Level.Rows);
-                int current = _drag == Drag.Ceiling ? Doc.LevelTop : Doc.LavaPos;
+                int row = Math.Clamp((int)Math.Round(ToWorld(MousePos).Y / Tile.Size), 0, Level.Rows);
+                int current = DragMode == Drag.Ceiling ? Doc.LevelTop : Doc.LavaPos;
                 if (row != current)
                 {
-                    if (!_dragMoved) { _e.Checkpoint(); _dragMoved = true; }
-                    if (_drag == Drag.Ceiling) Doc.LevelTop = Math.Min(row, Level.Rows - 1);
+                    if (!DragMoved) { Host.Checkpoint(); DragMoved = true; }
+                    if (DragMode == Drag.Ceiling) Doc.LevelTop = Math.Min(row, Level.Rows - 1);
                     else Doc.LavaPos = row;
-                    _e.LevelLinesChanged();
+                    Host.LevelLinesChanged();
                 }
-                _e.SetStatus(_drag == Drag.Ceiling ? $"Leveldecke: Zeile {Doc.LevelTop}" : $"Lava-Start: Zeile {Doc.LavaPos}");
+                Host.SetStatus(DragMode == Drag.Ceiling ? $"Leveldecke: Zeile {Doc.LevelTop}" : $"Lava-Start: Zeile {Doc.LavaPos}");
                 break;
             }
         }
-        MouseDefaultCursorShape = _drag is Drag.Ceiling or Drag.Lava || (_drag == Drag.None && LineAt(m.Position) != Drag.None)
+        MouseDefaultCursorShape = DragMode is Drag.Ceiling or Drag.Lava || (DragMode == Drag.None && LineAt(m.Position) != Drag.None)
             ? CursorShape.Vsize
-            : _drag == Drag.Pan ? CursorShape.Drag : CursorShape.Arrow;
-        if (_drag is Drag.Rect or Drag.Region) _e.SetStatus($"{Math.Abs(cell.X - _dragStart.X) + 1}×{Math.Abs(cell.Y - _dragStart.Y) + 1} Teile");
-        _e.Hover(world);
+            : DragMode == Drag.Pan ? CursorShape.Drag : CursorShape.Arrow;
+        if (DragMode is Drag.Rect or Drag.Region) Host.SetStatus($"{Math.Abs(cell.X - DragStart.X) + 1}×{Math.Abs(cell.Y - DragStart.Y) + 1} Teile");
+        Host.Hover(world);
     }
 
     void OnPress(InputEventMouseButton b)
@@ -161,81 +180,81 @@ public partial class MapCanvas : Control
         var world = MouseWorld;
         var cell = Cell(world);
         bool shift = b.ShiftPressed, ctrl = b.CtrlPressed || b.MetaPressed, alt = b.AltPressed;
-        var tool = _e.CurrentTool;
+        var tool = Host.CurrentTool;
         switch (b.ButtonIndex)
         {
-            case MouseButton.WheelUp when ctrl: _e.ApplyZoomStep(1, _mouse); return;
-            case MouseButton.WheelDown when ctrl: _e.ApplyZoomStep(-1, _mouse); return;
+            case MouseButton.WheelUp when ctrl: Host.ApplyZoomStep(1, MousePos); return;
+            case MouseButton.WheelDown when ctrl: Host.ApplyZoomStep(-1, MousePos); return;
             case MouseButton.WheelUp: Wheel(b, -1, shift); return;
             case MouseButton.WheelDown: Wheel(b, 1, shift); return;
-            case MouseButton.WheelLeft: _e.ScrollXBy(-Tile.Size * WheelFactor(b)); return;
-            case MouseButton.WheelRight: _e.ScrollXBy(Tile.Size * WheelFactor(b)); return;
+            case MouseButton.WheelLeft: Host.ScrollXBy(-Tile.Size * WheelFactor(b)); return;
+            case MouseButton.WheelRight: Host.ScrollXBy(Tile.Size * WheelFactor(b)); return;
             case MouseButton.Middle: StartPan(); return;
 
             case MouseButton.Right when ctrl:
-                _e.SetStatus($"Mausklick bei #{world.X:X3}|{world.Y:X4}, Tile #{Doc[cell.X, cell.Y]:X2} (Zeile {cell.Y:X3}, Spalte {cell.X:X2})");
+                Host.SetStatus($"Mausklick bei #{world.X:X3}|{world.Y:X4}, Tile #{Doc[cell.X, cell.Y]:X2} (Zeile {cell.Y:X3}, Spalte {cell.X:X2})");
                 return;
-            case MouseButton.Right when _e.Pick != EditorView.PickState.None: _e.CancelPick(); return;
-            case MouseButton.Right when _drag != Drag.None: CancelDrag(); return;
-            case MouseButton.Right: _e.MapContextMenu(world); return;
+            case MouseButton.Right when Host.Pick != EditorView.PickState.None: Host.CancelPick(); return;
+            case MouseButton.Right when DragMode != Drag.None: CancelDrag(); return;
+            case MouseButton.Right: Host.MapContextMenu(world); return;
             case MouseButton.Left: break;
             default: return;
         }
 
         // left button
-        switch (_e.Pick)
+        switch (Host.Pick)
         {
-            case EditorView.PickState.LeverPosition: _e.SetLeverPosition(cell); return;
-            case EditorView.PickState.LeverTile: _e.SetStatus("Wähle unten das Zielteil aus (Rechtsklick bricht ab)."); return;
-            case EditorView.PickState.Paste: _e.PasteAt(world, shift); return;
+            case EditorView.PickState.LeverPosition: Host.SetLeverPosition(cell); return;
+            case EditorView.PickState.LeverTile: Host.SetStatus("Wähle unten das Zielteil aus (Rechtsklick bricht ab)."); return;
+            case EditorView.PickState.Paste: Host.PasteAt(world, shift); return;
         }
         if (ctrl || alt) { PickUp(world); return; }
-        if (LineAt(_mouse) is var line and not Drag.None)
+        if (LineAt(MousePos) is var line and not Drag.None)
         {
-            _drag = line;
-            _dragMoved = false;
+            DragMode = line;
+            DragMoved = false;
             return;
         }
         switch (tool)
         {
             case EditorView.Tool.Brush or EditorView.Tool.Eraser:
-                _e.Checkpoint();
-                _drag = Drag.Paint;
-                _lastCell = new Vector2I(-1, -1);
+                Host.Checkpoint();
+                DragMode = Drag.Paint;
+                LastCell = new Vector2I(-1, -1);
                 Paint(cell);
                 break;
             case EditorView.Tool.Rect:
-                _drag = Drag.Rect;
-                _dragStart = cell;
+                DragMode = Drag.Rect;
+                DragStart = cell;
                 break;
             case EditorView.Tool.Fill:
-                _e.FloodFill(cell, _e.CurrentTile);
+                Host.FloodFill(cell, Host.CurrentTile);
                 break;
             case EditorView.Tool.Object:
-                _e.PlaceObject(world, ground: shift);
+                Host.PlaceObject(world, ground: shift);
                 break;
-            case EditorView.Tool.Select when _e.Region is { } region && region.HasPoint(cell):
+            case EditorView.Tool.Select when Host.Region is { } region && region.HasPoint(cell):
                 // drag the whole selection: tiles and objects (Shift: only the objects)
-                _drag = Drag.MoveRegion;
-                _dragStart = cell;
-                _moveOnlyObjects = shift;
+                DragMode = Drag.MoveRegion;
+                DragStart = cell;
+                MoveOnlyObjects = shift;
                 break;
             case EditorView.Tool.Select:
-                int hit = _e.ObjectAt(world);
+                int hit = Host.ObjectAt(world);
                 if (hit != EditorView.NoSelection)
                 {
-                    _e.Select(hit);
-                    _drag = Drag.Move;
-                    _dragMoved = false;
-                    if (_e.SelectedObject is { } o) _dragOffset = new Vector2I(world.X - o.X, world.Y - o.Y);
-                    else _dragOffset = new Vector2I(world.X - Doc.PlayerX, world.Y - Doc.PlayerY);
+                    Host.Select(hit);
+                    DragMode = Drag.Move;
+                    DragMoved = false;
+                    if (Host.SelectedObject is { } o) DragOffset = new Vector2I(world.X - o.X, world.Y - o.Y);
+                    else DragOffset = new Vector2I(world.X - Doc.PlayerX, world.Y - Doc.PlayerY);
                 }
                 else
                 {
-                    _e.Select(EditorView.NoSelection);
-                    _e.SetRegion(null);
-                    _drag = Drag.Region;
-                    _dragStart = cell;
+                    Host.Select(EditorView.NoSelection);
+                    Host.SetRegion(null);
+                    DragMode = Drag.Region;
+                    DragStart = cell;
                 }
                 break;
         }
@@ -243,98 +262,98 @@ public partial class MapCanvas : Control
 
     void OnRelease(InputEventMouseButton b)
     {
-        if (b.ButtonIndex == MouseButton.Middle && _drag == Drag.Pan)
+        if (b.ButtonIndex == MouseButton.Middle && DragMode == Drag.Pan)
         {
-            _drag = Drag.None;
-            if ((_mouse - _panMouse).Length() < 4) PickUp(MouseWorld); // a click, not a drag
+            DragMode = Drag.None;
+            if ((MousePos - PanMouse).Length() < 4) PickUp(MouseWorld); // a click, not a drag
             return;
         }
         if (b.ButtonIndex != MouseButton.Left) return;
         var cell = Cell(MouseWorld);
-        switch (_drag)
+        switch (DragMode)
         {
             case Drag.Rect:
-                _e.FillRect(DragRect(cell), _e.CurrentTile, RectOutlineNow);
+                Host.FillRect(DragRect(cell), Host.CurrentTile, RectOutlineNow);
                 break;
             case Drag.MoveRegion:
-                _e.MoveRegion(cell - _dragStart, _moveOnlyObjects);
+                Host.MoveRegion(cell - DragStart, MoveOnlyObjects);
                 break;
             case Drag.Region:
-                _e.SetRegion(DragRect(cell));
+                Host.SetRegion(DragRect(cell));
                 break;
         }
-        _drag = Drag.None;
+        DragMode = Drag.None;
     }
 
-    /// <summary>Wheel amount: 1 per notch of a mouse wheel, fractions for touchpads (precise scrolling).</summary>
+    /// <summary>
+    /// Wheel amount: 1 per notch of a mouse wheel, fractions for touchpads (precise scrolling).
+    /// </summary>
     public static float WheelFactor(InputEventMouseButton b) => b.Factor > 0 ? Math.Min(b.Factor, 4) : 1;
 
-    float _wheelRest;
+    float WheelRest { get; set; }
 
-    /// <summary>Scrolls one tile row per wheel notch (Shift: four); touchpad fractions add up.</summary>
+    // Scrolls one tile row per wheel notch (Shift: four); touchpad fractions add up.
     void Wheel(InputEventMouseButton b, int dir, bool fast)
     {
-        _wheelRest += dir * WheelFactor(b) * Tile.Size * (fast ? 4 : 1);
-        int px = (int)_wheelRest;
+        WheelRest += dir * WheelFactor(b) * Tile.Size * (fast ? 4 : 1);
+        int px = (int)WheelRest;
         if (px == 0) return;
-        _wheelRest -= px;
-        _e.ScrollBy(px);
+        WheelRest -= px;
+        Host.ScrollBy(px);
     }
 
     void CancelDrag()
     {
-        _drag = Drag.None;
-        _e.SetStatus("Abgebrochen.");
+        DragMode = Drag.None;
+        Host.SetStatus("Abgebrochen.");
     }
 
-    /// <summary>
-    /// Ctrl+click or middle click (like the right click in PeterME): takes over what is under the mouse.
-    /// With the objects or select tool an object becomes the object to place; otherwise the tile is picked up.
-    /// </summary>
+    // Ctrl+click or middle click (like the right click in PeterME): takes over what is under the mouse.
+    // With the objects or select tool an object becomes the object to place; otherwise the tile is picked up.
     void PickUp(Vector2I world)
     {
-        int hit = _e.ObjectAt(world);
-        if (hit != EditorView.NoSelection && _e.CurrentTool is EditorView.Tool.Object or EditorView.Tool.Select)
+        int hit = Host.ObjectAt(world);
+        if (hit != EditorView.NoSelection && Host.CurrentTool is EditorView.Tool.Object or EditorView.Tool.Select)
         {
-            _e.PaletteObject(hit == EditorView.PlayerSelection ? Math.Clamp(Doc.PlayerId, 0, ObjectId.BlastPeter) : Doc.Objects[hit].Id);
+            Host.PaletteObject(hit == EditorView.PlayerSelection ? Math.Clamp(Doc.PlayerId, 0, ObjectId.BlastPeter) : Doc.Objects[hit].Id);
             return;
         }
         var cell = Cell(world);
-        _e.PickTile(Doc[cell.X, cell.Y]);
-        if (!EditorView.IsTileTool(_e.CurrentTool) || _e.CurrentTool == EditorView.Tool.Eraser) _e.SetTool(EditorView.Tool.Brush);
+        Host.PickTile(Doc[cell.X, cell.Y]);
+        if (!EditorView.IsTileTool(Host.CurrentTool) || Host.CurrentTool == EditorView.Tool.Eraser) Host.SetTool(EditorView.Tool.Brush);
     }
 
     void StartPan()
     {
-        _drag = Drag.Pan;
-        _panMouse = _mouse;
-        _panCamera = _e.Camera;
-        _panCameraX = _e.CameraX;
+        DragMode = Drag.Pan;
+        PanMouse = MousePos;
+        PanCamera = Host.Camera;
+        PanCameraX = Host.CameraX;
     }
 
     Rect2I DragRect(Vector2I cell)
     {
-        var a = new Vector2I(Math.Min(_dragStart.X, cell.X), Math.Min(_dragStart.Y, cell.Y));
-        var b = new Vector2I(Math.Max(_dragStart.X, cell.X), Math.Max(_dragStart.Y, cell.Y));
+        var a = new Vector2I(Math.Min(DragStart.X, cell.X), Math.Min(DragStart.Y, cell.Y));
+        var b = new Vector2I(Math.Max(DragStart.X, cell.X), Math.Max(DragStart.Y, cell.Y));
         return new Rect2I(a, b - a + Vector2I.One);
     }
 
     void Paint(Vector2I cell)
     {
-        if (cell == _lastCell || !Level.InBounds(cell.X, cell.Y)) return;
-        _lastCell = cell;
-        _e.SetTile(cell, _e.CurrentTool == EditorView.Tool.Eraser ? Tile.Empty : _e.CurrentTile);
+        if (cell == LastCell || !Level.InBounds(cell.X, cell.Y)) return;
+        LastCell = cell;
+        Host.SetTile(cell, Host.CurrentTool == EditorView.Tool.Eraser ? Tile.Empty : Host.CurrentTile);
     }
 
     // ---------- drawing ----------
 
     public override void _Draw()
     {
-        if (_e?.Doc == null) return;
+        if (Host?.Doc == null) return;
         DrawRect(new Rect2(Vector2.Zero, Size), new Color(0.03f, 0.01f, 0.01f));
-        float cam = _e.Camera;
+        float cam = Host.Camera;
         // world x, world y − cam, scaled by the zoom
-        DrawSetTransform(new Vector2(OffsetX - _e.CameraX * Z, 0), 0, new Vector2(Z, Z));
+        DrawSetTransform(new Vector2(OffsetX - Host.CameraX * Z, 0), 0, new Vector2(Z, Z));
         DrawSky(cam);
         int row0 = Math.Max(0, (int)(cam / Tile.Size)), row1 = Math.Min(Level.Rows - 1, (int)((cam + H) / Tile.Size));
         for (int ty = row0; ty <= row1; ty++)
@@ -343,7 +362,7 @@ public partial class MapCanvas : Control
             byte id = Doc[tx, ty];
             if (id != Tile.Empty) this.Blit(Sprites.Tiles, id, tx * Tile.Size, ty * Tile.Size - cam);
         }
-        if (_e.ShowGrid)
+        if (Host.ShowGrid)
         {
             var grid = new Color(1, 1, 1, 0.07f);
             float w = 1 / Z;
@@ -356,7 +375,7 @@ public partial class MapCanvas : Control
         foreach (var o in Doc.Objects) if (o.Id < ObjectId.FirstThing) DrawObject(this, o.Id, o.X, o.Y - cam, Colors.White, o.Extra);
         DrawObject(this, Math.Clamp(Doc.PlayerId, 0, 4), Doc.PlayerX, Doc.PlayerY - cam, Colors.White, dir: Doc.PlayerDir);
 
-        if (_e.ShowBoxes)
+        if (Host.ShowBoxes)
         {
             var box = new Color(0.3f, 1f, 0.9f, 0.8f);
             foreach (var o in Doc.Objects) HitBox(o.Id, o.X, o.Y - cam, box);
@@ -393,26 +412,26 @@ public partial class MapCanvas : Control
         DrawRect(new Rect2(x + d.L, y + d.T, d.W, d.H), c, filled: false, width: 1 / Z);
     }
 
-    /// <summary>Level ceiling (goal), lava start and rows with scripts (in world coordinates).</summary>
+    // Level ceiling (goal), lava start and rows with scripts (in world coordinates).
     void DrawMarkers(float cam)
     {
         float top = Doc.LevelTop * Tile.Size - cam;
         if (top > 0) DrawRect(new Rect2(0, 0, W, Math.Min(top, H)), new Color(0.03f, 0.01f, 0.01f, 0.6f));
-        var lineHover = _hover && _drag == Drag.None ? LineAt(_mouse) : Drag.None;
+        var lineHover = IsHovering && DragMode == Drag.None ? LineAt(MousePos) : Drag.None;
         if (top >= -2 && top <= H)
-            DrawLine(new Vector2(0, top), new Vector2(W, top), Neon.Gold, (lineHover == Drag.Ceiling || _drag == Drag.Ceiling ? 4 : 2) / Z);
+            DrawLine(new Vector2(0, top), new Vector2(W, top), Neon.Gold, (lineHover == Drag.Ceiling || DragMode == Drag.Ceiling ? 4 : 2) / Z);
         float lava = Doc.LavaPos * Tile.Size - cam;
         if (lava < H)
         {
             DrawRect(new Rect2(0, Math.Max(0, lava), W, H - Math.Max(0, lava)), new Color(Neon.Glow, 0.28f));
-            if (lava >= -2) DrawLine(new Vector2(0, lava), new Vector2(W, lava), Neon.Glow, (lineHover == Drag.Lava || _drag == Drag.Lava ? 4 : 2) / Z);
+            if (lava >= -2) DrawLine(new Vector2(0, lava), new Vector2(W, lava), Neon.Glow, (lineHover == Drag.Lava || DragMode == Drag.Lava ? 4 : 2) / Z);
         }
     }
 
-    /// <summary>Texts drawn unscaled, so they stay readable at any zoom.</summary>
+    // Texts drawn unscaled, so they stay readable at any zoom.
     void DrawLabels(int row0, int row1)
     {
-        float right = Math.Min(Size.X, OffsetX + (W - _e.CameraX) * Z) - 8;
+        float right = Math.Min(Size.X, OffsetX + (W - Host.CameraX) * Z) - 8;
         float ceil = CeilingY, lava = LavaY;
         if (ceil >= -2 && ceil <= Size.Y)
             EditorTheme.OutlinedText(this, "LEVELDECKE · ZIEL (ziehen verschiebt)", new Vector2(0, ceil - 20), EditorTheme.SmallSize, Neon.Gold, right, HorizontalAlignment.Right);
@@ -428,47 +447,47 @@ public partial class MapCanvas : Control
             DrawRect(badge, new Color(Neon.Ink, 0.9f));
             EditorTheme.Text(this, "S", badge.Position + new Vector2(4, 1), EditorTheme.SmallSize, Neon.Gold);
         }
-        if (_e.SelectedLever is { } lever)
+        if (Host.SelectedLever is { } lever)
             for (int i = 0; i < lever.Targets.Count; i++)
             {
                 var t = lever.Targets[i];
                 var p = ToScreen(new Vector2(t.X * Tile.Size, t.Y * Tile.Size));
                 EditorTheme.OutlinedText(this, (i + 1).ToString(), p + new Vector2(3, 1), EditorTheme.SmallSize, Neon.Cream);
             }
-        if (_hover && _drag is Drag.Rect or Drag.Region)
+        if (IsHovering && DragMode is Drag.Rect or Drag.Region)
         {
             var r = DragRect(Cell(MouseWorld));
-            EditorTheme.OutlinedText(this, $"{r.Size.X}×{r.Size.Y}", _mouse + new Vector2(14, 10), EditorTheme.SmallSize, Neon.Cream);
+            EditorTheme.OutlinedText(this, $"{r.Size.X}×{r.Size.Y}", MousePos + new Vector2(14, 10), EditorTheme.SmallSize, Neon.Cream);
         }
     }
 
-    bool _moveOnlyObjects;
+    bool MoveOnlyObjects { get; set; }
 
-    /// <summary>The rectangle tool draws an outline: the setting, swapped while Shift is held.</summary>
+    // The rectangle tool draws an outline: the setting, swapped while Shift is held.
     static bool RectOutlineNow => EditorView.RectOutline ^ Input.IsKeyPressed(Key.Shift);
 
     void DrawRegion(float cam)
     {
-        Rect2I? r = _drag is Drag.Rect or Drag.Region && _hover ? DragRect(Cell(MouseWorld)) : _e.Region;
+        Rect2I? r = DragMode is Drag.Rect or Drag.Region && IsHovering ? DragRect(Cell(MouseWorld)) : Host.Region;
         if (r is not { } g) return;
-        if (_drag == Drag.MoveRegion)
+        if (DragMode == Drag.MoveRegion)
         {
-            var d = Cell(MouseWorld) - _dragStart;
+            var d = Cell(MouseWorld) - DragStart;
             DrawMovedRegion(g, d, cam);
             g = new Rect2I(g.Position + d, g.Size);
         }
         var rect = new Rect2(g.Position.X * Tile.Size, g.Position.Y * Tile.Size - cam, g.Size.X * Tile.Size, g.Size.Y * Tile.Size);
-        bool fill = _drag == Drag.Rect;
-        if (fill && _e.CurrentTile != Tile.Empty)
+        bool fill = DragMode == Drag.Rect;
+        if (fill && Host.CurrentTile != Tile.Empty)
         {
             bool outline = RectOutlineNow;
             var local = new Rect2I(0, 0, g.Size.X, g.Size.Y);
             for (int y = 0; y < g.Size.Y; y++)
             for (int x = 0; x < g.Size.X; x++)
                 if (!outline || EditorView.OnRectBorder(local, x, y))
-                    this.Blit(Sprites.Tiles, _e.CurrentTile, rect.Position.X + x * Tile.Size, rect.Position.Y + y * Tile.Size, Drawing.Alpha(0x80));
+                    this.Blit(Sprites.Tiles, Host.CurrentTile, rect.Position.X + x * Tile.Size, rect.Position.Y + y * Tile.Size, Drawing.Alpha(0x80));
         }
-        else if (_drag != Drag.MoveRegion)
+        else if (DragMode != Drag.MoveRegion)
         {
             // mark the objects that belong to the selection
             foreach (var o in Doc.Objects)
@@ -483,11 +502,11 @@ public partial class MapCanvas : Control
         DrawDashedLine(rect.Position + new Vector2(rect.Size.X, 0), rect.End, c, 2 / Z, 6 / Z);
     }
 
-    /// <summary>Preview while dragging a selection: the original place dimmed, the content at its new place.</summary>
+    // Preview while dragging a selection: the original place dimmed, the content at its new place.
     void DrawMovedRegion(Rect2I g, Vector2I d, float cam)
     {
         var from = new Rect2(g.Position.X * Tile.Size, g.Position.Y * Tile.Size - cam, g.Size.X * Tile.Size, g.Size.Y * Tile.Size);
-        if (!_moveOnlyObjects)
+        if (!MoveOnlyObjects)
         {
             DrawRect(from, new Color(0, 0, 0, 0.55f));
             for (int y = 0; y < g.Size.Y; y++)
@@ -507,10 +526,10 @@ public partial class MapCanvas : Control
     {
         var sel = Neon.BlinkOn ? Neon.Gold : Neon.Glow;
         float w = 2 / Z;
-        if (_e.SelectedObject is { } o)
+        if (Host.SelectedObject is { } o)
         {
             DrawRect(new Rect2(o.X - 12, o.Y - 12 - cam, 24, 24), sel, filled: false, width: w);
-            if (_e.SelectedLever is { } lever)
+            if (Host.SelectedLever is { } lever)
             {
                 var from = new Vector2(o.X, o.Y - cam);
                 for (int i = 0; i < lever.Targets.Count; i++)
@@ -518,25 +537,25 @@ public partial class MapCanvas : Control
                     var t = lever.Targets[i];
                     var r = new Rect2(t.X * Tile.Size, t.Y * Tile.Size - cam, Tile.Size, Tile.Size);
                     this.Blit(Sprites.Tiles, t.Tile, r.Position.X, r.Position.Y, Drawing.Alpha(0xB0));
-                    bool current = i == _e.LeverTargetIndex;
+                    bool current = i == Host.LeverTargetIndex;
                     DrawRect(r, current ? sel : Neon.Glow, filled: false, width: current ? w : w / 2);
                     DrawDashedLine(from, r.GetCenter(), new Color(Neon.Gold, 0.8f), 1 / Z, 4);
                 }
             }
         }
-        else if (_e.Selected == EditorView.PlayerSelection)
+        else if (Host.Selected == EditorView.PlayerSelection)
             DrawRect(new Rect2(Doc.PlayerX - 12, Doc.PlayerY - 12 - cam, 24, 24), sel, filled: false, width: w);
     }
 
-    /// <summary>What a left click would do, under the mouse.</summary>
+    // What a left click would do, under the mouse.
     void DrawGhost(float cam)
     {
-        if (!_hover || _drag != Drag.None) return;
+        if (!IsHovering || DragMode != Drag.None) return;
         var world = MouseWorld;
         var cell = Cell(world);
         var r = new Rect2(cell.X * Tile.Size, cell.Y * Tile.Size - cam, Tile.Size, Tile.Size);
         float w = 1 / Z;
-        switch (_e.Pick)
+        switch (Host.Pick)
         {
             case EditorView.PickState.LeverPosition:
                 DrawRect(r, Neon.Gold, filled: false, width: 2 * w);
@@ -560,11 +579,11 @@ public partial class MapCanvas : Control
                 return;
             }
         }
-        if (LineAt(_mouse) != Drag.None) return;
-        switch (_e.CurrentTool)
+        if (LineAt(MousePos) != Drag.None) return;
+        switch (Host.CurrentTool)
         {
             case EditorView.Tool.Brush or EditorView.Tool.Rect or EditorView.Tool.Fill:
-                if (_e.CurrentTile != Tile.Empty) this.Blit(Sprites.Tiles, _e.CurrentTile, r.Position.X, r.Position.Y, Drawing.Alpha(0x90));
+                if (Host.CurrentTile != Tile.Empty) this.Blit(Sprites.Tiles, Host.CurrentTile, r.Position.X, r.Position.Y, Drawing.Alpha(0x90));
                 DrawRect(r, Neon.Cream, filled: false, width: w);
                 break;
             case EditorView.Tool.Eraser:
@@ -574,18 +593,20 @@ public partial class MapCanvas : Control
             case EditorView.Tool.Object:
                 bool ground = Input.IsKeyPressed(Key.Shift);
                 var at = EditorView.SnapObject(world, keepY: ground);
-                int y = ground ? Doc.GroundY(_e.CurrentObject, at.X, at.Y) : at.Y;
-                DrawObject(this, _e.CurrentObject, at.X, y - cam, Drawing.Alpha(0x90));
+                int y = ground ? Doc.GroundY(Host.CurrentObject, at.X, at.Y) : at.Y;
+                DrawObject(this, Host.CurrentObject, at.X, y - cam, Drawing.Alpha(0x90));
                 break;
             case EditorView.Tool.Select:
-                int hit = _e.ObjectAt(world);
+                int hit = Host.ObjectAt(world);
                 if (hit >= 0) DrawRect(new Rect2(Doc.Objects[hit].X - 12, Doc.Objects[hit].Y - 12 - cam, 24, 24), Neon.Cream, filled: false, width: w);
                 else if (hit == EditorView.PlayerSelection) DrawRect(new Rect2(Doc.PlayerX - 12, Doc.PlayerY - 12 - cam, 24, 24), Neon.Cream, filled: false, width: w);
                 break;
         }
     }
 
-    /// <summary>An object's editor picture (first animation frame), centred on (x, y) like in the game.</summary>
+    /// <summary>
+    /// An object's editor picture (first animation frame), centred on (x, y) like in the game.
+    /// </summary>
     public static void DrawObject(CanvasItem c, int id, float x, float y, Color mod, string extra = "", int dir = 1)
     {
         if (y < -40 || y > H + 40) return;

@@ -7,17 +7,17 @@ namespace MeterPorphose.View;
 /// Root node: loads the assets, shows the menu screens and hosts a <see cref="GameView"/> while a level runs.
 /// Command line (after "--"): --level=path, --play=autoplay, --shot=png, --menu=state.
 /// </summary>
-public partial class App : Node2D, IMenuHost
+public sealed partial class App : Node2D, IMenuHost
 {
-    MenuScreen _screen;
-    readonly MainMenuScreen _mainMenu = new();
-    readonly LevelSelectScreen _levelSelect = new();
-    GameView _game;
-    Editor.EditorView _editor;
-    AddLayer _highlights;
-    DrawLayer _crt;
-    string _shotPath;
-    Vector2 _layoutSize;
+    MenuScreen Screen { get; set; }
+    MainMenuScreen MainMenuPage { get; } = new();
+    LevelSelectScreen LevelSelect { get; } = new();
+    GameView Game { get; set; }
+    Editor.EditorView LevelEditor { get; set; }
+    AddLayer Highlights { get; set; }
+    DrawLayer CrtLayer { get; set; }
+    string ShotPath { get; set; }
+    Vector2 LayoutSize { get; set; }
 
     public override void _Ready()
     {
@@ -29,20 +29,20 @@ public partial class App : Node2D, IMenuHost
         Neon.Load();
         ScreenScripts.Load();
         Audio.Init(this);
-        _highlights = new AddLayer { ZIndex = 1 };
-        AddChild(_highlights);
-        _crt = DrawLayer.Create(c => { if (_game == null && !InEditor) Neon.Crt(c); });
-        _crt.ZIndex = 2;
-        AddChild(_crt);
+        Highlights = new AddLayer { ZIndex = 1 };
+        AddChild(Highlights);
+        CrtLayer = DrawLayer.Create(c => { if (Game == null && !InEditor) Neon.Crt(c); });
+        CrtLayer.ZIndex = 2;
+        AddChild(CrtLayer);
 
         string level = null;
         Autoplay play = null;
-        MenuScreen start = _mainMenu; // the original's title screen is left out
+        MenuScreen start = MainMenuPage; // the original's title screen is left out
         string editor = null;
         foreach (var a in OS.GetCmdlineUserArgs())
         {
             if (a.StartsWith("--level=")) level = a["--level=".Length..];
-            if (a.StartsWith("--shot=")) _shotPath = a["--shot=".Length..];
+            if (a.StartsWith("--shot=")) ShotPath = a["--shot=".Length..];
             if (a.StartsWith("--play=")) play = Autoplay.Parse(a["--play=".Length..]);
             if (a.StartsWith("--menu=")) start = ScreenForState(int.Parse(a["--menu=".Length..]));
             if (a.StartsWith("--editor")) editor = a.StartsWith("--editor=") ? a["--editor=".Length..] : "";
@@ -53,20 +53,18 @@ public partial class App : Node2D, IMenuHost
         if (editor != null)
         {
             ShowEditor();
-            if (_shotPath != null) ScreenshotSoon();
+            if (ShotPath != null) ScreenshotSoon();
         }
         else if (level != null || play != null) StartLevel(level ?? "res://levels/demo.pml", play);
         else
         {
             Audio.Music.Play("Menu.mid");
-            if (_shotPath != null) ScreenshotSoon();
+            if (ShotPath != null) ScreenshotSoon();
         }
     }
 
-    /// <summary>
-    /// The window keeps 4:3 and the largest whole-number scale of 640×480 that fits the usable screen area
-    /// (minus room for the title bar); on small screens a fractional scale.
-    /// </summary>
+    // The window keeps 4:3 and the largest whole-number scale of 640×480 that fits the usable screen area
+    // (minus room for the title bar); on small screens a fractional scale.
     void FitWindowToScreen()
     {
         if (Paths.IsWeb || DisplayServer.WindowGetMode() != DisplayServer.WindowMode.Windowed) return;
@@ -79,21 +77,21 @@ public partial class App : Node2D, IMenuHost
         DisplayServer.WindowSetPosition(usable.Position + (usable.Size - size) / 2 + new Vector2I(0, TitleBar / 2));
     }
 
-    /// <summary>Original menu state numbers, for --menu.</summary>
+    // Original menu state numbers, for --menu.
     MenuScreen ScreenForState(int state) => state switch
     {
-        1 => _mainMenu,
+        1 => MainMenuPage,
         5 or 6 => new OptionsScreen(),
-        10 => _levelSelect,
+        10 => LevelSelect,
         >= ScreenScripts.FirstHelpPage and <= ScreenScripts.LastHelpPage => new HelpScreen(state),
         ScreenScripts.Credits => new OriginalScreen(),
-        _ => _mainMenu,
+        _ => MainMenuPage,
     };
 
     async void ScreenshotSoon()
     {
         for (int i = 0; i < 3; i++) await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
-        GetViewport().GetTexture().GetImage().SavePng(_shotPath);
+        GetViewport().GetTexture().GetImage().SavePng(ShotPath);
         GetTree().Quit();
     }
 
@@ -103,42 +101,44 @@ public partial class App : Node2D, IMenuHost
     {
         Audio.Music.Update(delta);
         // the browser canvas is resized after start-up without a reliable SizeChanged signal
-        if (GetViewportRect().Size != _layoutSize) UpdateLayout();
-        if (_game == null && !InEditor) { QueueRedraw(); _crt.QueueRedraw(); } // blinking cursor and hints
+        if (GetViewportRect().Size != LayoutSize) UpdateLayout();
+        if (Game == null && !InEditor) { QueueRedraw(); CrtLayer.QueueRedraw(); } // blinking cursor and hints
     }
 
     // ---------- IMenuHost ----------
 
-    public void Show(MenuScreen screen)
+    void IMenuHost.Show(MenuScreen screen) => Show(screen);
+
+    void Show(MenuScreen screen)
     {
-        _screen = screen;
+        Screen = screen;
         screen.Attach(this);
         screen.OnEnter();
         QueueRedraw();
     }
 
-    public void ShowMainMenu() => Show(_mainMenu);
-    public void ShowLevelSelect() => Show(_levelSelect);
+    public void ShowMainMenu() => Show(MainMenuPage);
+    public void ShowLevelSelect() => Show(LevelSelect);
 
-    bool InEditor => _editor != null && _editor.Visible;
+    bool InEditor => LevelEditor != null && LevelEditor.Visible;
 
     public void ShowEditor()
     {
-        if (_editor == null)
+        if (LevelEditor == null)
         {
-            _editor = new Editor.EditorView();
-            _editor.Closed += () => CallDeferred(nameof(CloseEditor));
-            _editor.PlayRequested += (data, name) => CallDeferred(nameof(TestLevel), data, name);
-            AddChild(_editor);
+            LevelEditor = new Editor.EditorView();
+            LevelEditor.Closed += () => CallDeferred(nameof(CloseEditor));
+            LevelEditor.PlayRequested += (data, name) => CallDeferred(nameof(TestLevel), data, name);
+            AddChild(LevelEditor);
         }
-        _editor.Visible = true;
+        LevelEditor.Visible = true;
         EditorResolution(true);
-        _highlights.Clear();
-        _crt.QueueRedraw();
+        Highlights.Clear();
+        CrtLayer.QueueRedraw();
         QueueRedraw();
     }
 
-    /// <summary>The editor gets 960×720 logical pixels (room for its side panel); the game keeps 640×480.</summary>
+    // The editor gets 960×720 logical pixels (room for its side panel); the game keeps 640×480.
     void EditorResolution(bool on)
     {
         GetTree().Root.ContentScaleSize = on
@@ -147,17 +147,15 @@ public partial class App : Node2D, IMenuHost
         UpdateLayout();
     }
 
-    /// <summary>
-    /// The window may have any shape (stretch aspect "expand"): the 640×480 screen is centred, the editor
-    /// gets the whole area.
-    /// </summary>
+    // The window may have any shape (stretch aspect "expand"): the 640×480 screen is centred, the editor
+    // gets the whole area.
     void UpdateLayout()
     {
-        var vis = _layoutSize = GetViewportRect().Size;
+        var vis = LayoutSize = GetViewportRect().Size;
         if (InEditor)
         {
             Position = Vector2.Zero;
-            _editor.Size = vis;
+            LevelEditor.Size = vis;
         }
         else
         {
@@ -166,10 +164,12 @@ public partial class App : Node2D, IMenuHost
             Drawing.Visible = new Rect2(-off, vis);
         }
         QueueRedraw();
-        _crt?.QueueRedraw();
+        CrtLayer?.QueueRedraw();
     }
 
-    /// <summary>F11 or Alt+Enter: full screen on and off (desktop and browser).</summary>
+    /// <summary>
+    /// F11 or Alt+Enter: full screen on and off (desktop and browser).
+    /// </summary>
     public override void _Input(InputEvent e)
     {
         if (e is not InputEventKey { Pressed: true, Echo: false } k) return;
@@ -181,56 +181,56 @@ public partial class App : Node2D, IMenuHost
 
     void CloseEditor()
     {
-        if (_editor != null) _editor.Visible = false;
+        if (LevelEditor != null) LevelEditor.Visible = false;
         EditorResolution(false);
-        _editor?.QueueFree();
-        _editor = null;
+        LevelEditor?.QueueFree();
+        LevelEditor = null;
         Audio.Play(Sfx.Wooshback);
         ShowMainMenu();
-        _crt.QueueRedraw();
+        CrtLayer.QueueRedraw();
     }
 
-    /// <summary>F9 in the editor: play the edited level; leaving it returns to the editor.</summary>
+    // F9 in the editor: play the edited level; leaving it returns to the editor.
     void TestLevel(byte[] data, string name)
     {
-        _editor.Visible = false;
-        _editor.ProcessMode = ProcessModeEnum.Disabled;
+        LevelEditor.Visible = false;
+        LevelEditor.ProcessMode = ProcessModeEnum.Disabled;
         EditorResolution(false);
-        _game = new GameView(data, name);
-        _game.Exited += _ => CallDeferred(nameof(EndTest));
-        AddChild(_game);
+        Game = new GameView(data, name);
+        Game.Exited += _ => CallDeferred(nameof(EndTest));
+        AddChild(Game);
         Audio.Music.Play("Ritter.mid");
     }
 
     void EndTest()
     {
-        _game?.QueueFree();
-        _game = null;
-        _editor.ProcessMode = ProcessModeEnum.Inherit;
-        _editor.Visible = true;
+        Game?.QueueFree();
+        Game = null;
+        LevelEditor.ProcessMode = ProcessModeEnum.Inherit;
+        LevelEditor.Visible = true;
         EditorResolution(true);
-        _editor.Resume();
+        LevelEditor.Resume();
         Audio.Music.Play("Menu.mid");
     }
-    public void StartLevel(LevelInfo level) => StartLevel(level.Path);
+    void IMenuHost.StartLevel(LevelInfo level) => StartLevel(level.Path);
     public void Quit() => GetTree().CreateTimer(0.4).Timeout += () => GetTree().Quit();
-    public void Highlight(Rect2 r, Color c) => _highlights.Add(r, c);
+    public void Highlight(Rect2 r, Color c) => Highlights.Add(r, c);
 
     void StartLevel(string path, Autoplay play = null)
     {
-        _game = new GameView(path, play, _shotPath);
-        _game.Exited += target => CallDeferred(nameof(EndLevel), target == GameView.ExitTarget.MainMenu);
-        AddChild(_game);
-        _crt.QueueRedraw();
-        _highlights.Clear();
+        Game = new GameView(path, play, ShotPath);
+        Game.Exited += target => CallDeferred(nameof(EndLevel), target == GameView.ExitTarget.MainMenu);
+        AddChild(Game);
+        CrtLayer.QueueRedraw();
+        Highlights.Clear();
         Audio.Music.Play("Ritter.mid");
         QueueRedraw();
     }
 
     void EndLevel(bool toMainMenu)
     {
-        _game?.QueueFree();
-        _game = null;
+        Game?.QueueFree();
+        Game = null;
         if (toMainMenu) ShowMainMenu();
         else ShowLevelSelect();
         Audio.Music.Play("Menu.mid");
@@ -240,18 +240,18 @@ public partial class App : Node2D, IMenuHost
 
     public override void _UnhandledInput(InputEvent e)
     {
-        if (_game != null || InEditor || _screen == null) return;
+        if (Game != null || InEditor || Screen == null) return;
         switch (e)
         {
             case InputEventKey { Pressed: true } k:
-                if (k.Keycode == Key.Escape && !k.Echo) _screen.Escape();
-                else _screen.OnKey(k.Keycode, k.Echo);
+                if (k.Keycode == Key.Escape && !k.Echo) Screen.Escape();
+                else Screen.OnKey(k.Keycode, k.Echo);
                 break;
             case InputEventMouseMotion m:
-                _screen.OnMouseMove(GetLocalMousePosition(), m.ButtonMask.HasFlag(MouseButtonMask.Left));
+                Screen.OnMouseMove(GetLocalMousePosition(), m.ButtonMask.HasFlag(MouseButtonMask.Left));
                 break;
             case InputEventMouseButton { Pressed: true } b:
-                _screen.OnMouseButton(b.ButtonIndex, GetLocalMousePosition());
+                Screen.OnMouseButton(b.ButtonIndex, GetLocalMousePosition());
                 break;
             default:
                 return;
@@ -261,7 +261,7 @@ public partial class App : Node2D, IMenuHost
 
     public override void _Draw()
     {
-        _highlights.Clear();
-        if (_game == null && !InEditor) _screen?.Draw(this);
+        Highlights.Clear();
+        if (Game == null && !InEditor) Screen?.Draw(this);
     }
 }

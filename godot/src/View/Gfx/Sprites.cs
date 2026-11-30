@@ -3,22 +3,18 @@ using MeterPorphose.Sim;
 
 namespace MeterPorphose.View;
 
-/// <summary>Sprite sheet cut into equal patterns with an optional 1 px gap (DelphiX SkipWidth/Height).</summary>
-public sealed class SpriteSheet
+/// <summary>
+/// Sprite sheet cut into equal patterns with an optional 1 px gap (DelphiX SkipWidth/Height).
+/// </summary>
+internal sealed class SpriteSheet(Image img, int w, int h, int skip)
 {
-    public Texture2D Texture { get; }
-    public int W { get; }
-    public int H { get; }
-    readonly int _skip, _cols;
+    public Texture2D Texture { get; } = ImageTexture.CreateFromImage(img);
+    public int W { get; } = w;
+    public int H { get; } = h;
+    int Skip { get; } = skip;
+    int Cols { get; } = (img.GetWidth() + skip) / (w + skip);
 
-    SpriteSheet(Image img, int w, int h, int skip)
-    {
-        Texture = ImageTexture.CreateFromImage(img);
-        W = w; H = h; _skip = skip;
-        _cols = (img.GetWidth() + skip) / (w + skip);
-    }
-
-    public Rect2 Region(int i) => new(i % _cols * (W + _skip), i / _cols * (H + _skip), W, H);
+    public Rect2 Region(int i) => new(i % Cols * (W + Skip), i / Cols * (H + Skip), W, H);
 
     public static SpriteSheet FromImage(Image img, int w, int h, int skip) => new(img, w, h, skip);
     public static SpriteSheet Load(string name, int w, int h, int skip) => new(Sprites.LoadImage(name), w, h, skip);
@@ -28,7 +24,7 @@ public sealed class SpriteSheet
 /// Original graphics: Ritter.pmt (game) and the main form's DXImageList (menu), extracted by
 /// re-work/tools/extract_pmt.py and extract_form.py.
 /// </summary>
-public static class Sprites
+internal static class Sprites
 {
     // Ritter.pmt
     public static SpriteSheet Sky { get; private set; }
@@ -52,7 +48,7 @@ public static class Sprites
     public static SpriteSheet Won { get; private set; }
     public static SpriteSheet Buttons { get; private set; }
 
-    static Image _baseTiles;
+    static Image BaseTilesImage { get; set; }
 
     internal static Image LoadImage(string name)
     {
@@ -62,7 +58,7 @@ public static class Sprites
         return img;
     }
 
-    /// <summary>Additive look with normal blending: alpha = brightest channel, colour divided by it.</summary>
+    // Additive look with normal blending: alpha = brightest channel, colour divided by it.
     static Image Glow(Image img)
     {
         for (int y = 0; y < img.GetHeight(); y++)
@@ -91,21 +87,27 @@ public static class Sprites
         Dialogs = SpriteSheet.Load("Dialogs", 240, 120, 0);
         Won = SpriteSheet.Load("Won", 640, 120, 0);
         Buttons = SpriteSheet.Load("Buttons", 400, 64, 1);
-        _baseTiles = LoadImage("Tiles");
-        Tiles = SpriteSheet.FromImage(_baseTiles, Tile.Size, Tile.Size, 0);
-        TilesImage = _baseTiles;
+        BaseTilesImage = LoadImage("Tiles");
+        Tiles = SpriteSheet.FromImage(BaseTilesImage, Tile.Size, Tile.Size, 0);
+        TilesImage = BaseTilesImage;
     }
 
-    /// <summary>Tile sheet with the level's [Tiles] overrides painted in (like PMTempOV.bmp in the original).</summary>
+    /// <summary>
+    /// Tile sheet with the level's [Tiles] overrides painted in (like PMTempOV.bmp in the original).
+    /// </summary>
     public static void ApplyLevelTiles(Level level) => ApplyCustomTiles(level.CustomTiles);
 
-    /// <summary>The original tile sheet (16 tiles per row), without level overrides.</summary>
-    public static Image BaseTiles => _baseTiles;
+    /// <summary>
+    /// The original tile sheet (16 tiles per row), without level overrides.
+    /// </summary>
+    public static Image BaseTiles => BaseTilesImage;
 
-    /// <summary>Tile sheet with [Tiles] overrides (id → 24×24 "RRGGBB" pixels, column-major, fuchsia = transparent).</summary>
+    /// <summary>
+    /// Tile sheet with [Tiles] overrides (id → 24×24 "RRGGBB" pixels, column-major, fuchsia = transparent).
+    /// </summary>
     public static void ApplyCustomTiles(System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<byte, string>> tiles)
     {
-        var img = (Image)_baseTiles.Duplicate();
+        var img = (Image)BaseTilesImage.Duplicate();
         const int S = Tile.Size;
         foreach (var (id, hex) in tiles)
         {
@@ -123,6 +125,8 @@ public static class Sprites
         TilesImage = img;
     }
 
-    /// <summary>The current tile sheet as an image (with overrides).</summary>
+    /// <summary>
+    /// The current tile sheet as an image (with overrides).
+    /// </summary>
     public static Image TilesImage { get; private set; }
 }

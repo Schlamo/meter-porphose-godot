@@ -5,11 +5,15 @@ using System.Text;
 
 namespace MeterPorphose.Sim;
 
-/// <summary>An object of a level being edited. X/Y are the centre pixel, as in the file.</summary>
-public sealed class DocObject
+/// <summary>
+/// An object of a level being edited. X/Y are the centre pixel, as in the file.
+/// </summary>
+internal sealed class DocObject
 {
-    public int Id, X, Y;
-    public string Extra = "";
+    public int Id { get; set; }
+    public int X { get; set; }
+    public int Y { get; set; }
+    public string Extra { get; set; } = "";
 
     public DocObject Clone() => (DocObject)MemberwiseClone();
 }
@@ -18,25 +22,41 @@ public sealed class DocObject
 /// Editable level (the editor's model). Reads and writes the .pml format of PeterME.exe:
 /// [Info], [Map] with one 48-digit hex line per non-empty row, [Tiles], [Scripts], [Objects] "n=ID|X|Y" (hex) and "nY=extra".
 /// </summary>
-public sealed class LevelDoc
+internal sealed class LevelDoc
 {
     public const int Cols = Level.Cols, Rows = Level.Rows, TimerCount = 11;
-    /// <summary>Lever targets are stored as one hex digit (the original allows 1..F).</summary>
+    /// <summary>
+    /// Lever targets are stored as one hex digit (the original allows 1..F).
+    /// </summary>
     public const int MaxLeverTargets = 15;
 
     public string Version = "Final", Title = "Kartenname", Skill = "Schwierigkeitsgrad", Desc = "Kurze Kartenbeschreibung",
         Theme = "Ritter", Author = "Anonym, email@adresse";
 
-    public int Sky, StarsGoal, LavaSpeed = 1, LavaMode, LavaPos = Rows, LavaScore = 1, LevelTop = Rows - 40, TickMs = 45;
+    public int Sky { get; set; }
+    public int StarsGoal { get; set; }
+    public int LavaSpeed { get; set; } = 1;
+    public int LavaMode { get; set; }
+    public int LavaPos { get; set; } = Rows;
+    public int LavaScore { get; set; } = 1;
+    public int LevelTop { get; set; } = Rows - 40;
+    public int TickMs { get; set; } = 45;
 
-    public int PlayerX = 288, PlayerY = 0x5fc3, PlayerDir, PlayerLife = 4, PlayerId, PlayerVY;
+    public int PlayerX { get; set; } = 288;
+    public int PlayerY { get; set; } = 0x5fc3;
+    public int PlayerDir { get; set; }
+    public int PlayerLife { get; set; } = 4;
+    public int PlayerId { get; set; }
+    public int PlayerVY { get; set; }
 
-    /// <summary>Column-major like <see cref="Level"/>.</summary>
-    public byte[] Map = new byte[Cols * Rows];
-    public string[] RowScripts = Enumerable.Repeat("", Rows).ToArray();
-    public string[] TimerScripts = Enumerable.Repeat("", TimerCount).ToArray();
-    public SortedDictionary<byte, string> CustomTiles = new();
-    public List<DocObject> Objects = new();
+    /// <summary>
+    /// Column-major like <see cref="Level"/>.
+    /// </summary>
+    public byte[] Map { get; set; } = new byte[Cols * Rows];
+    public string[] RowScripts { get; set; } = Enumerable.Repeat("", Rows).ToArray();
+    public string[] TimerScripts { get; set; } = Enumerable.Repeat("", TimerCount).ToArray();
+    public SortedDictionary<byte, string> CustomTiles { get; set; } = [];
+    public List<DocObject> Objects { get; set; } = [];
 
     public byte this[int x, int y]
     {
@@ -44,7 +64,9 @@ public sealed class LevelDoc
         set => Map[x * Rows + y] = value;
     }
 
-    /// <summary>A new level: an empty shaft with ground in the two bottom rows (Peter's default start stands on row 1022).</summary>
+    /// <summary>
+    /// A new level: an empty shaft with ground in the two bottom rows (Peter's default start stands on row 1022).
+    /// </summary>
     public static LevelDoc New()
     {
         var d = new LevelDoc();
@@ -114,7 +136,9 @@ public sealed class LevelDoc
         return d;
     }
 
-    /// <summary>The .pml file: Latin-1, CRLF, same section and key order as PeterME.exe.</summary>
+    /// <summary>
+    /// The .pml file: Latin-1, CRLF, same section and key order as PeterME.exe.
+    /// </summary>
     public byte[] Save()
     {
         var sb = new StringBuilder();
@@ -189,7 +213,9 @@ public sealed class LevelDoc
 
     public static bool IsSolid(byte t) => Tile.IsSolid(t);
 
-    /// <summary>Object counts for the level info: all, stuck in solid tiles, stars.</summary>
+    /// <summary>
+    /// Object counts for the level info: all, stuck in solid tiles, stars.
+    /// </summary>
     public (int All, int Stuck, int Stars) Stats()
     {
         int stuck = 0, stars = 0;
@@ -218,14 +244,18 @@ public sealed class LevelDoc
     }
 }
 
-/// <summary>Lever payload "N|xx|yyy|tt|…" (N ≤ F map tiles to swap) or "x|script".</summary>
-public sealed class LeverData
+/// <summary>
+/// Lever payload "N|xx|yyy|tt|…" (N ≤ F map tiles to swap) or "x|script".
+/// </summary>
+internal sealed class LeverData
 {
     public readonly record struct Target(int X, int Y, byte Tile);
 
-    public List<Target> Targets { get; } = new();
-    /// <summary>Non-null: the lever runs this script instead of swapping tiles.</summary>
-    public string Script;
+    public List<Target> Targets { get; } = [];
+    /// <summary>
+    /// Non-null: the lever runs this script instead of swapping tiles.
+    /// </summary>
+    public string Script { get; set; }
 
     public static LeverData Parse(string extra)
     {

@@ -2,13 +2,19 @@ using Godot;
 
 namespace MeterPorphose.View;
 
-/// <summary>Folders that differ between running from the editor/project and an exported build.</summary>
-public static class Paths
+/// <summary>
+/// Folders that differ between running from the editor/project and an exported build.
+/// </summary>
+internal static class Paths
 {
-    /// <summary>Running as the WebAssembly build in a browser.</summary>
+    /// <summary>
+    /// Running as the WebAssembly build in a browser.
+    /// </summary>
     public static bool IsWeb => OS.HasFeature("web");
 
-    /// <summary>Project folder when run from source, the folder of the .exe when exported.</summary>
+    /// <summary>
+    /// Project folder when run from source, the folder of the .exe when exported.
+    /// </summary>
     public static string GameDir => OS.HasFeature("editor") || !OS.HasFeature("template")
         ? ProjectSettings.GlobalizePath("res://")
         : System.IO.Path.GetDirectoryName(OS.GetExecutablePath());
@@ -31,7 +37,9 @@ public static class Paths
         return target;
     }
 
-    /// <summary>Where the editor saves levels: levels/ next to the game, in the browser user://levels (IndexedDB).</summary>
+    /// <summary>
+    /// Where the editor saves levels: levels/ next to the game, in the browser user://levels (IndexedDB).
+    /// </summary>
     public static string UserLevelDir => IsWeb ? "user://levels" : System.IO.Path.Combine(GameDir, "levels");
 
     static bool IsGodotPath(string p) => p.StartsWith("res://") || p.StartsWith("user://");
@@ -56,7 +64,9 @@ public static class Paths
         f.StoreBuffer(data);
     }
 
-    /// <summary>All .pml files of a folder (disk, res:// or user://).</summary>
+    /// <summary>
+    /// All .pml files of a folder (disk, res:// or user://).
+    /// </summary>
     public static System.Collections.Generic.IEnumerable<string> PmlFiles(string dir)
     {
         if (!IsGodotPath(dir))
@@ -67,7 +77,9 @@ public static class Paths
             f => dir + "/" + f);
     }
 
-    /// <summary>Same folder (string compare after normalising), used to tell own levels from originals.</summary>
+    /// <summary>
+    /// Same folder (string compare after normalising), used to tell own levels from originals.
+    /// </summary>
     public static bool InDir(string path, string dir)
     {
         static string N(string s) => s.Replace("\\", "/").TrimEnd('/').ToLowerInvariant();

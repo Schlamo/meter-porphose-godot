@@ -6,13 +6,18 @@ using MeterPorphose.Sim;
 
 namespace MeterPorphose.View.Editor;
 
-/// <summary>A copied map area (tiles and objects) or a single object; positions relative to the origin.</summary>
-public sealed class Clip
+/// <summary>
+/// A copied map area (tiles and objects) or a single object; positions relative to the origin.
+/// </summary>
+internal sealed class Clip
 {
-    /// <summary>Size in tiles; 0 for an object-only clip.</summary>
-    public int W, H;
-    public byte[] Tiles;
-    public readonly List<DocObject> Objects = new();
+    /// <summary>
+    /// Size in tiles; 0 for an object-only clip.
+    /// </summary>
+    public int W { get; set; }
+    public int H { get; set; }
+    public byte[] Tiles { get; set; }
+    public List<DocObject> Objects { get; } = [];
     public bool HasTiles => Tiles != null;
 }
 
@@ -23,9 +28,11 @@ public sealed class Clip
 /// eraser, select; Ctrl+click picks up), copy and paste of map areas, context menus, draggable ceiling and lava lines,
 /// undo/redo, autosave, a script editor with highlighting and checks, and on the web download/upload of levels.
 /// </summary>
-public partial class EditorView : Control
+internal sealed partial class EditorView : Control
 {
-    /// <summary>Which palette tab is shown.</summary>
+    /// <summary>
+    /// Which palette tab is shown.
+    /// </summary>
     public enum EditMode { Tiles, Objects }
     public enum Tool { Brush, Rect, Fill, Eraser, Select, Object }
     public enum PickState { None, LeverPosition, LeverTile, Paste }
@@ -37,9 +44,13 @@ public partial class EditorView : Control
     /// </summary>
     public const int ScreenW = 960, ScreenH = 720;
 
-    /// <summary>Back to the main menu.</summary>
+    /// <summary>
+    /// Back to the main menu.
+    /// </summary>
     public event Action Closed;
-    /// <summary>Test run: level file contents and a display name.</summary>
+    /// <summary>
+    /// Test run: level file contents and a display name.
+    /// </summary>
     public event Action<byte[], string> PlayRequested;
 
     public LevelDoc Doc { get; private set; }
@@ -49,39 +60,51 @@ public partial class EditorView : Control
     public byte CurrentTile { get; private set; } = 0x91;
     public int CurrentObject { get; private set; } = ObjectId.StarFirst;
     public int Selected { get; private set; } = NoSelection;
-    /// <summary>Selected map area in tiles (select tool), for copy, cut, delete and fill.</summary>
+    /// <summary>
+    /// Selected map area in tiles (select tool), for copy, cut, delete and fill.
+    /// </summary>
     public Rect2I? Region { get; private set; }
-    /// <summary>Top and left edge of the map view in world pixels.</summary>
+    /// <summary>
+    /// Top and left edge of the map view in world pixels.
+    /// </summary>
     public float Camera { get; private set; }
     public float CameraX { get; private set; }
-    public float Zoom => _zoom;
-    public bool ShowBoxes => _showBoxes;
-    public bool ShowGrid => _showGrid;
-    /// <summary>Lever target shown in the target list.</summary>
+    public float Zoom => ZoomLevel;
+    public bool ShowBoxes => BoxesVisible;
+    public bool ShowGrid => GridVisible;
+    /// <summary>
+    /// Lever target shown in the target list.
+    /// </summary>
     public int LeverTargetIndex { get; private set; }
-    /// <summary>Copied area or object (kept while the editor is closed).</summary>
+    /// <summary>
+    /// Copied area or object (kept while the editor is closed).
+    /// </summary>
     public static Clip Clipboard { get; private set; }
 
     // layout and view settings, kept for the session
-    static float _zoom = 1;
-    static bool _showBoxes, _showGrid = true;
-    static float _dockH = 200, _panelW = 310;
+    static float ZoomLevel { get; set; } = 1;
+    static bool BoxesVisible { get; set; }
+    static bool GridVisible { get; set; } = true;
+    static float DockH { get; set; } = 200;
+    static float PanelW { get; set; } = 310;
 
-    string _path;
-    bool _dirty, _autosaveDirty;
-    double _autosaveTimer;
-    Vector2I _pickPosition;
-    int _pickIndex = -1;
-    readonly List<LevelDoc> _undo = new(), _redo = new();
-    /// <summary>Open dialogs, innermost last (a nested dialog must be the child of the open one).</summary>
-    readonly List<Window> _dialogs = new();
-    int OpenDialogs => _dialogs.Count;
-    bool _uploadPending;
+    string FilePath { get; set; }
+    bool Dirty { get; set; }
+    bool AutosaveDirty { get; set; }
+    double AutosaveTimer { get; set; }
+    Vector2I PickPosition { get; set; }
+    int PickIndex { get; set; } = -1;
+    List<LevelDoc> UndoStack { get; } = [];
+    List<LevelDoc> RedoStack { get; } = [];
+    // Open dialogs, innermost last (a nested dialog must be the child of the open one).
+    List<Window> DialogStack { get; } = [];
+    int OpenDialogs => DialogStack.Count;
+    bool UploadPending { get; set; }
 
-    Theme _theme;
-    MapCanvas _map;
-    Palette _palette;
-    MiniMap _mini;
+    Theme UiTheme { get; set; }
+    MapCanvas Map { get; set; }
+    Palette PaletteView { get; set; }
+    MiniMap Mini { get; set; }
 
     public DocObject SelectedObject => Selected >= 0 && Selected < Doc.Objects.Count ? Doc.Objects[Selected] : null;
     public LeverData SelectedLever => SelectedObject is { } o && IsLever(o.Id) ? LeverData.Parse(o.Extra) : null;
@@ -107,39 +130,39 @@ public partial class EditorView : Control
 
     public static string ObjectName(int id) => $"{ObjectCatalog.Get(id).Name} (#{id:X2}, {ObjectGroup(id)})";
 
-    static readonly (Tool Tool, string Name, Key Key, string Tip)[] Tools =
-    {
+    static (Tool Tool, string Name, Key Key, string Tip)[] Tools { get; } =
+    [
         (Tool.Brush, "Pinsel", Key.B, "Teile setzen, ziehen malt"),
         (Tool.Rect, "Rechteck", Key.R, "Rechteck mit dem Teil füllen (ziehen)"),
         (Tool.Fill, "Füllen", Key.F, "Zusammenhängende gleiche Teile ersetzen"),
         (Tool.Eraser, "Radierer", Key.E, "Teile entfernen, ziehen radiert"),
         (Tool.Select, "Auswahl", Key.V, "Objekte wählen und verschieben, Bereich aufziehen (Kopieren/Einfügen); Q hebt jede Auswahl auf"),
         (Tool.Object, "Objekte", Key.O, "Objekte setzen (Umschalt: auf den Boden)"),
-    };
+    ];
 
     // ---------- setup ----------
 
     public override void _Ready()
     {
         Size = new Vector2(ScreenW, ScreenH);
-        _theme = EditorTheme.Create();
-        Theme = _theme;
+        UiTheme = EditorTheme.Create();
+        Theme = UiTheme;
         MouseFilter = MouseFilterEnum.Stop;
 
-        _bg = new ColorRect { Color = EditorTheme.Bg, MouseFilter = MouseFilterEnum.Ignore };
-        AddChild(_bg);
+        Background = new ColorRect { Color = EditorTheme.Bg, MouseFilter = MouseFilterEnum.Ignore };
+        AddChild(Background);
         BuildTopBar();
         BuildToolStrip();
 
-        _map = new MapCanvas(this);
-        _mini = new MiniMap(this);
-        AddChild(_map);
-        AddChild(_mini);
+        Map = new MapCanvas(this);
+        Mini = new MiniMap(this);
+        AddChild(Map);
+        AddChild(Mini);
         BuildDock();
         BuildPanel();
         BuildStatusBar();
-        _dockSplit = Splitter(true, p => { _dockH = Size.Y - 2 * Pad - StatusH - p.Y - SplitW / 2f; Layout(); }, () => { _dockH = 200; Layout(); });
-        _panelSplit = Splitter(false, p => { _panelW = Size.X - 6 - p.X - SplitW / 2f; Layout(); }, () => { _panelW = 310; Layout(); });
+        DockSplit = Splitter(true, p => { DockH = Size.Y - 2 * Pad - StatusH - p.Y - SplitW / 2f; Layout(); }, () => { DockH = 200; Layout(); });
+        PanelSplit = Splitter(false, p => { PanelW = Size.X - 6 - p.X - SplitW / 2f; Layout(); }, () => { PanelW = 310; Layout(); });
         BuildToast();
 
         if (Doc == null) Open(LevelDoc.New(), null);
@@ -157,65 +180,71 @@ public partial class EditorView : Control
     // ---------- layout ----------
 
     const int Pad = 6, TopH = 32, RailW = 58, StatusH = 28, MiniW = 40, SplitW = 8, MinMapH = 160, MinDockH = 90;
-    ColorRect _bg;
-    Control _topBar, _toolStrip, _dockSplit, _panelSplit;
-    Panel _dockCard, _statusCard, _railCard;
-    HBoxContainer _dockHeader, _statusRow;
-    TabContainer _tabs;
+    ColorRect Background { get; set; }
+    Control TopBar { get; set; }
+    Control ToolStrip { get; set; }
+    Control DockSplit { get; set; }
+    Control PanelSplit { get; set; }
+    Panel DockCard { get; set; }
+    Panel StatusCard { get; set; }
+    Panel RailCard { get; set; }
+    HBoxContainer DockHeader { get; set; }
+    HBoxContainer StatusRow { get; set; }
+    TabContainer Tabs { get; set; }
 
-    /// <summary>Places all parts for the current window size, dock height and inspector width.</summary>
+    // Places all parts for the current window size, dock height and inspector width.
     void Layout()
     {
-        if (_tabs == null || _map == null) return;
+        if (Tabs == null || Map == null) return;
         var s = Size;
-        _bg.Size = s;
-        _panelW = Math.Clamp(_panelW, 280, Math.Max(280, s.X - 520));
-        float panelX = s.X - Pad - _panelW;
+        Background.Size = s;
+        PanelW = Math.Clamp(PanelW, 280, Math.Max(280, s.X - 520));
+        float panelX = s.X - Pad - PanelW;
         float bodyY = Pad + TopH + Pad;
         float centerX = Pad + RailW + Pad, centerR = panelX - SplitW;
         float bottom = s.Y - Pad - StatusH - Pad;
-        _dockH = Math.Clamp(_dockH, MinDockH, Math.Max(MinDockH, bottom - bodyY - MinMapH - SplitW));
+        DockH = Math.Clamp(DockH, MinDockH, Math.Max(MinDockH, bottom - bodyY - MinMapH - SplitW));
 
-        _topBar.Position = new Vector2(Pad, Pad);
-        _topBar.Size = new Vector2(s.X - 2 * Pad, TopH);
-        _railCard.Position = new Vector2(Pad, bodyY);
-        _railCard.Size = new Vector2(RailW, bottom - bodyY);
-        _toolStrip.Position = new Vector2(Pad, bodyY + 8);
-        _toolStrip.Size = new Vector2(RailW, 0);
+        TopBar.Position = new Vector2(Pad, Pad);
+        TopBar.Size = new Vector2(s.X - 2 * Pad, TopH);
+        RailCard.Position = new Vector2(Pad, bodyY);
+        RailCard.Size = new Vector2(RailW, bottom - bodyY);
+        ToolStrip.Position = new Vector2(Pad, bodyY + 8);
+        ToolStrip.Size = new Vector2(RailW, 0);
 
-        float mapBottom = bottom - _dockH - SplitW;
-        _map.Position = new Vector2(centerX, bodyY);
-        _map.Size = new Vector2(centerR - centerX - MiniW - Pad, mapBottom - bodyY);
-        _mini.Position = new Vector2(centerR - MiniW, bodyY);
-        _mini.Size = new Vector2(MiniW, mapBottom - bodyY);
-        _dockSplit.Position = new Vector2(centerX, mapBottom);
-        _dockSplit.Size = new Vector2(centerR - centerX, SplitW);
+        float mapBottom = bottom - DockH - SplitW;
+        Map.Position = new Vector2(centerX, bodyY);
+        Map.Size = new Vector2(centerR - centerX - MiniW - Pad, mapBottom - bodyY);
+        Mini.Position = new Vector2(centerR - MiniW, bodyY);
+        Mini.Size = new Vector2(MiniW, mapBottom - bodyY);
+        DockSplit.Position = new Vector2(centerX, mapBottom);
+        DockSplit.Size = new Vector2(centerR - centerX, SplitW);
 
         float dockY = mapBottom + SplitW;
-        _dockCard.Position = new Vector2(centerX, dockY);
-        _dockCard.Size = new Vector2(centerR - centerX, _dockH);
-        _dockHeader.Position = new Vector2(centerX + 6, dockY + 4);
-        _dockHeader.Size = new Vector2(centerR - centerX - 12, 28);
-        _palette.Position = new Vector2(centerX + 4, dockY + 36);
-        _palette.Size = new Vector2(centerR - centerX - 8, _dockH - 40);
+        DockCard.Position = new Vector2(centerX, dockY);
+        DockCard.Size = new Vector2(centerR - centerX, DockH);
+        DockHeader.Position = new Vector2(centerX + 6, dockY + 4);
+        DockHeader.Size = new Vector2(centerR - centerX - 12, 28);
+        PaletteView.Position = new Vector2(centerX + 4, dockY + 36);
+        PaletteView.Size = new Vector2(centerR - centerX - 8, DockH - 40);
 
-        _panelSplit.Position = new Vector2(panelX - SplitW, bodyY);
-        _panelSplit.Size = new Vector2(SplitW, bottom - bodyY);
-        _tabs.Position = new Vector2(panelX, Pad + TopH + Pad);
-        _tabs.Size = new Vector2(_panelW, bottom - (Pad + TopH + Pad));
+        PanelSplit.Position = new Vector2(panelX - SplitW, bodyY);
+        PanelSplit.Size = new Vector2(SplitW, bottom - bodyY);
+        Tabs.Position = new Vector2(panelX, Pad + TopH + Pad);
+        Tabs.Size = new Vector2(PanelW, bottom - (Pad + TopH + Pad));
 
-        _statusCard.Position = new Vector2(Pad, s.Y - Pad - StatusH);
-        _statusCard.Size = new Vector2(s.X - 2 * Pad, StatusH);
-        _statusRow.Position = new Vector2(Pad + 8, s.Y - Pad - StatusH);
-        _statusRow.Size = new Vector2(s.X - 2 * Pad - 16, StatusH);
+        StatusCard.Position = new Vector2(Pad, s.Y - Pad - StatusH);
+        StatusCard.Size = new Vector2(s.X - 2 * Pad, StatusH);
+        StatusRow.Position = new Vector2(Pad + 8, s.Y - Pad - StatusH);
+        StatusRow.Size = new Vector2(s.X - 2 * Pad - 16, StatusH);
 
-        _toast.Position = new Vector2(_map.Position.X + (_map.Size.X - _toast.Size.X) / 2, _map.Position.Y + 10);
-        ApplyZoom(_zoom, null);
-        _dockSplit.QueueRedraw();
-        _panelSplit.QueueRedraw();
+        ToastPanel.Position = new Vector2(Map.Position.X + (Map.Size.X - ToastPanel.Size.X) / 2, Map.Position.Y + 10);
+        ApplyZoom(ZoomLevel, null);
+        DockSplit.QueueRedraw();
+        PanelSplit.QueueRedraw();
     }
 
-    /// <summary>A drag bar; double click resets.</summary>
+    // A drag bar; double click resets.
     Control Splitter(bool horizontal, Action<Vector2> drag, Action reset)
     {
         var c = new Control
@@ -262,10 +291,15 @@ public partial class EditorView : Control
 
     // ---------- top bar, tool strip, status bar ----------
 
-    Label _fileLabel, _status, _hover, _zoomLabel;
-    readonly Dictionary<Tool, Button> _toolButtons = new();
-    Button _undoButton, _redoButton;
-    CheckBox _gridCheck, _boxesCheck;
+    Label FileLabel { get; set; }
+    Label Status { get; set; }
+    Label HoverLabel { get; set; }
+    Label ZoomLabel { get; set; }
+    Dictionary<Tool, Button> ToolButtons { get; } = [];
+    Button UndoButton { get; set; }
+    Button RedoButton { get; set; }
+    CheckBox GridCheck { get; set; }
+    CheckBox BoxesCheck { get; set; }
 
     static Button ToolButton(string text, string tip, Action action)
     {
@@ -274,7 +308,7 @@ public partial class EditorView : Control
         return b;
     }
 
-    /// <summary>A small icon in front of a button's text (or alone).</summary>
+    // A small icon in front of a button's text (or alone).
     static Button WithIcon(Button b, Texture2D icon)
     {
         b.Icon = icon;
@@ -292,22 +326,22 @@ public partial class EditorView : Control
     {
         var bar = new HBoxContainer();
         bar.AddThemeConstantOverride("separation", 4);
-        _topBar = bar;
+        TopBar = bar;
         AddChild(bar);
         Button menu = null;
         menu = ToolButton("Menü", "Neu, Laden, Speichern, Import/Export, Hilfe, Hauptmenü", () => MainMenu(menu));
         WithIcon(menu, EditorIcons.Menu);
         bar.AddChild(menu);
         bar.AddChild(new VSeparator());
-        _undoButton = WithIcon(ToolButton("", "Rückgängig (Strg+Z)", Undo), EditorIcons.Undo);
-        _redoButton = WithIcon(ToolButton("", "Wiederholen (Strg+Y)", Redo), EditorIcons.Redo);
-        _undoButton.CustomMinimumSize = _redoButton.CustomMinimumSize = new Vector2(34, 28);
-        bar.AddChild(_undoButton);
-        bar.AddChild(_redoButton);
+        UndoButton = WithIcon(ToolButton("", "Rückgängig (Strg+Z)", Undo), EditorIcons.Undo);
+        RedoButton = WithIcon(ToolButton("", "Wiederholen (Strg+Y)", Redo), EditorIcons.Redo);
+        UndoButton.CustomMinimumSize = RedoButton.CustomMinimumSize = new Vector2(34, 28);
+        bar.AddChild(UndoButton);
+        bar.AddChild(RedoButton);
         bar.AddChild(new VSeparator());
-        _fileLabel = new Label { ClipText = true, SizeFlagsHorizontal = SizeFlags.ExpandFill, VerticalAlignment = VerticalAlignment.Center };
-        _fileLabel.AddThemeColorOverride("font_color", Neon.Cream);
-        bar.AddChild(_fileLabel);
+        FileLabel = new Label { ClipText = true, SizeFlagsHorizontal = SizeFlags.ExpandFill, VerticalAlignment = VerticalAlignment.Center };
+        FileLabel.AddThemeColorOverride("font_color", Neon.Cream);
+        bar.AddChild(FileLabel);
         var play = ToolButton(" Spielen  ", "Level testen (F9; Umschalt+F9 ab Mausposition)", () => Play(false));
         EditorTheme.Accent(play);
         WithIcon(play, EditorIcons.Play);
@@ -319,11 +353,11 @@ public partial class EditorView : Control
     void BuildToolStrip()
     {
         // tool rail on the left, like in image editors: round icon buttons
-        _railCard = new Panel { MouseFilter = MouseFilterEnum.Ignore };
-        AddChild(_railCard);
+        RailCard = new Panel { MouseFilter = MouseFilterEnum.Ignore };
+        AddChild(RailCard);
         var strip = new VBoxContainer { Alignment = BoxContainer.AlignmentMode.Begin };
         strip.AddThemeConstantOverride("separation", 6);
-        _toolStrip = strip;
+        ToolStrip = strip;
         AddChild(strip);
         var group = new ButtonGroup();
         foreach (var (tool, name, key, tip) in Tools)
@@ -333,24 +367,8 @@ public partial class EditorView : Control
             b.ButtonGroup = group;
             if (tool == Tool.Select) strip.AddChild(new HSeparator());
             strip.AddChild(b);
-            _toolButtons[tool] = b;
+            ToolButtons[tool] = b;
         }
-        strip.AddChild(new HSeparator());
-
-        // snapping of objects to the middle of their tile
-        _snapButton = Fab(EditorIcons.Snap, "Einrasten an/aus (S): Objekte beim Setzen und Ziehen in die Mitte ihres Teils rücken (Alt beim Ziehen: frei)", null);
-        _snapButton.ToggleMode = true;
-        _snapButton.ButtonPressed = _snapOn;
-        _snapButton.Toggled += on => SetSnap(on);
-        strip.AddChild(_snapButton);
-        _snapAxis = Fab(null, "", () =>
-        {
-            _snapAxisMode = _snapAxisMode == SnapMode.Both ? SnapMode.X : _snapAxisMode + 1;
-            UpdateSnapAxis();
-            SetStatus("Einrasten: " + SnapAxisName);
-        }, small: true);
-        strip.AddChild(_snapAxis);
-        UpdateSnapAxis();
     }
 
     static Texture2D ToolIcon(Tool t) => t switch
@@ -363,7 +381,7 @@ public partial class EditorView : Control
         _ => EditorIcons.Objects,
     };
 
-    /// <summary>A round icon button (floating action button style); selected or on: filled with the accent colour.</summary>
+    // A round icon button (floating action button style); selected or on: filled with the accent colour.
     static Button Fab(Texture2D icon, string tip, Action action, bool small = false)
     {
         int size = small ? 34 : 44, pad = small ? 9 : 11;
@@ -389,48 +407,63 @@ public partial class EditorView : Control
         return b;
     }
 
-    Button _snapButton, _snapAxis;
+    CheckBox SnapCheck { get; set; }
+    OptionButton SnapAxis { get; set; }
 
-    string SnapAxisName => _snapAxisMode switch { SnapMode.X => "waagrecht", SnapMode.Y => "senkrecht", _ => "waagrecht und senkrecht" };
+    string SnapAxisName => SnapAxisMode switch { SnapMode.X => "waagrecht", SnapMode.Y => "senkrecht", _ => "waagrecht und senkrecht" };
 
-    void UpdateSnapAxis()
+    // Opt-in snapping of objects to the middle of their tile: checkbox and direction in the status bar.
+    void BuildSnapControls(HBoxContainer row)
     {
-        _snapAxis.Icon = _snapAxisMode switch { SnapMode.X => EditorIcons.SnapX, SnapMode.Y => EditorIcons.SnapY, _ => EditorIcons.SnapBoth };
-        _snapAxis.TooltipText = $"Einrasten: {SnapAxisName} (Klick wechselt)";
-        _snapAxis.Disabled = !_snapOn;
+        SnapCheck = Check("Objekte einrasten", SnapOn);
+        SnapCheck.TooltipText = "Objekte beim Setzen und Ziehen in die Mitte ihres Teils rücken (Taste S; Strg oder Alt beim Ziehen: frei)";
+        SnapCheck.Toggled += SetSnap;
+        row.AddChild(SnapCheck);
+        SnapAxis = new OptionButton { FocusMode = FocusModeEnum.None, TooltipText = "Richtung, in der Objekte einrasten", Disabled = !SnapOn };
+        SnapAxis.AddItem("waagrecht", (int)SnapMode.X);
+        SnapAxis.AddItem("senkrecht", (int)SnapMode.Y);
+        SnapAxis.AddItem("beides", (int)SnapMode.Both);
+        SnapAxis.Selected = SnapAxisMode - SnapMode.X;
+        SnapAxis.ItemSelected += i =>
+        {
+            SnapAxisMode = SnapMode.X + (int)i;
+            SetStatus("Einrasten: " + SnapAxisName);
+        };
+        row.AddChild(SnapAxis);
     }
 
     void SetSnap(bool on)
     {
-        _snapOn = on;
-        _snapButton.SetPressedNoSignal(on);
-        UpdateSnapAxis();
+        SnapOn = on;
+        SnapCheck.SetPressedNoSignal(on);
+        SnapAxis.Disabled = !on;
         SetStatus(on ? $"Einrasten an: Objekte rücken in die Mitte ihres Teils ({SnapAxisName})." : "Einrasten aus: Objekte werden pixelgenau gesetzt.");
     }
 
     void BuildStatusBar()
     {
-        _statusCard = new Panel { MouseFilter = MouseFilterEnum.Ignore };
-        AddChild(_statusCard);
+        StatusCard = new Panel { MouseFilter = MouseFilterEnum.Ignore };
+        AddChild(StatusCard);
         var row = new HBoxContainer();
         row.AddThemeConstantOverride("separation", 6);
-        _statusRow = row;
+        StatusRow = row;
         AddChild(row);
-        _status = new Label { ClipText = true, SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsStretchRatio = 1.2f, VerticalAlignment = VerticalAlignment.Center };
-        _status.AddThemeColorOverride("font_color", Neon.Cream);
-        _hover = new Label { ClipText = true, SizeFlagsHorizontal = SizeFlags.ExpandFill, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center };
-        _hover.AddThemeColorOverride("font_color", Neon.Hint);
-        row.AddChild(_status);
-        row.AddChild(_hover);
+        Status = new Label { ClipText = true, SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsStretchRatio = 1.2f, VerticalAlignment = VerticalAlignment.Center };
+        Status.AddThemeColorOverride("font_color", Neon.Cream);
+        HoverLabel = new Label { ClipText = true, SizeFlagsHorizontal = SizeFlags.ExpandFill, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center };
+        HoverLabel.AddThemeColorOverride("font_color", Neon.Hint);
+        row.AddChild(Status);
+        row.AddChild(HoverLabel);
         row.AddChild(new VSeparator());
-        _gridCheck = Check("Raster", _showGrid);
-        _gridCheck.TooltipText = "Raster anzeigen (Strg+G)";
-        _gridCheck.Toggled += on => { _showGrid = on; _map.QueueRedraw(); };
-        _boxesCheck = Check("Kontrollboxen", _showBoxes);
-        _boxesCheck.TooltipText = "Kollisionsboxen der Objekte anzeigen (Strg+B)";
-        _boxesCheck.Toggled += on => { _showBoxes = on; _map.QueueRedraw(); };
-        row.AddChild(_gridCheck);
-        row.AddChild(_boxesCheck);
+        GridCheck = Check("Raster", GridVisible);
+        GridCheck.TooltipText = "Raster anzeigen (Strg+G)";
+        GridCheck.Toggled += on => { GridVisible = on; Map.QueueRedraw(); };
+        BoxesCheck = Check("Kontrollboxen", BoxesVisible);
+        BoxesCheck.TooltipText = "Kollisionsboxen der Objekte anzeigen (Strg+B)";
+        BoxesCheck.Toggled += on => { BoxesVisible = on; Map.QueueRedraw(); };
+        row.AddChild(GridCheck);
+        row.AddChild(BoxesCheck);
+        BuildSnapControls(row);
         row.AddChild(new VSeparator());
         Button Small(string t, string tip, Action a)
         {
@@ -440,85 +473,89 @@ public partial class EditorView : Control
             return b;
         }
         row.AddChild(Small("-", "Verkleinern (-, Strg+Mausrad)", () => StepZoom(-1, null)));
-        _zoomLabel = new Label { CustomMinimumSize = new Vector2(48, 0), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
-        row.AddChild(_zoomLabel);
+        ZoomLabel = new Label { CustomMinimumSize = new Vector2(48, 0), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+        row.AddChild(ZoomLabel);
         row.AddChild(Small("+", "Vergrößern (+, Strg+Mausrad)", () => StepZoom(1, null)));
         row.AddChild(Small("Einpassen", "Kartenbreite einpassen", FitZoom));
     }
 
     // ---------- toast ----------
 
-    PanelContainer _toast;
-    Label _toastLabel;
-    Tween _toastTween;
+    PanelContainer ToastPanel { get; set; }
+    Label ToastLabel { get; set; }
+    Tween ToastTween { get; set; }
 
     void BuildToast()
     {
-        _toast = new PanelContainer { MouseFilter = MouseFilterEnum.Ignore, Visible = false, ZIndex = 5 };
+        ToastPanel = new PanelContainer { MouseFilter = MouseFilterEnum.Ignore, Visible = false, ZIndex = 5 };
         var style = EditorTheme.Box(new Color(0.11f, 0.04f, 0.02f, 0.95f), Neon.Glow, 1, 14, 6, 8);
-        _toast.AddThemeStyleboxOverride("panel", style);
-        _toastLabel = new Label { HorizontalAlignment = HorizontalAlignment.Center };
-        _toastLabel.AddThemeColorOverride("font_color", Neon.Cream);
-        _toast.AddChild(_toastLabel);
-        AddChild(_toast);
+        ToastPanel.AddThemeStyleboxOverride("panel", style);
+        ToastLabel = new Label { HorizontalAlignment = HorizontalAlignment.Center };
+        ToastLabel.AddThemeColorOverride("font_color", Neon.Cream);
+        ToastPanel.AddChild(ToastLabel);
+        AddChild(ToastPanel);
     }
 
-    /// <summary>A short notice over the map (saved, copied, errors), also shown in the status bar.</summary>
+    /// <summary>
+    /// A short notice over the map (saved, copied, errors), also shown in the status bar.
+    /// </summary>
     public void Toast(string text)
     {
         SetStatus(text);
-        if (_toast == null) return;
-        _toastTween?.Kill();
-        _toastLabel.Text = text;
-        _toast.Visible = true;
-        _toast.Modulate = Colors.White;
-        _toast.ResetSize();
-        _toast.Position = new Vector2(_map.Position.X + (_map.Size.X - _toast.Size.X) / 2, _map.Position.Y + 10);
-        _toastTween = CreateTween();
-        _toastTween.TweenInterval(1.6);
-        _toastTween.TweenProperty(_toast, "modulate:a", 0f, 0.5);
-        _toastTween.TweenCallback(Callable.From(() => _toast.Visible = false));
+        if (ToastPanel == null) return;
+        ToastTween?.Kill();
+        ToastLabel.Text = text;
+        ToastPanel.Visible = true;
+        ToastPanel.Modulate = Colors.White;
+        ToastPanel.ResetSize();
+        ToastPanel.Position = new Vector2(Map.Position.X + (Map.Size.X - ToastPanel.Size.X) / 2, Map.Position.Y + 10);
+        ToastTween = CreateTween();
+        ToastTween.TweenInterval(1.6);
+        ToastTween.TweenProperty(ToastPanel, "modulate:a", 0f, 0.5);
+        ToastTween.TweenCallback(Callable.From(() => ToastPanel.Visible = false));
     }
 
     // ---------- zoom ----------
 
-    static readonly float[] ZoomSteps = { 0.5f, 0.67f, 0.75f, 1f, 1.25f, 1.5f, 2f, 2.5f, 3f, 4f };
+    static float[] ZoomSteps { get; } = [0.5f, 0.67f, 0.75f, 1f, 1.25f, 1.5f, 2f, 2.5f, 3f, 4f];
 
     void StepZoom(int dir, Vector2? anchor)
     {
-        int i = Array.FindIndex(ZoomSteps, z => z >= _zoom - 0.001f);
+        int i = Array.FindIndex(ZoomSteps, z => z >= ZoomLevel - 0.001f);
         if (i < 0) i = ZoomSteps.Length - 1;
-        if (dir < 0 && ZoomSteps[i] >= _zoom - 0.001f) i--;
-        else if (dir > 0 && ZoomSteps[i] <= _zoom + 0.001f) i++;
+        if (dir < 0 && ZoomSteps[i] >= ZoomLevel - 0.001f) i--;
+        else if (dir > 0 && ZoomSteps[i] <= ZoomLevel + 0.001f) i++;
         ApplyZoom(ZoomSteps[Math.Clamp(i, 0, ZoomSteps.Length - 1)], anchor);
     }
 
     public void ApplyZoomStep(int dir, Vector2 anchor) => StepZoom(dir, anchor);
 
-    void FitZoom() => ApplyZoom(Math.Max(0.5f, _map.Size.X / MapCanvas.W), null);
+    void FitZoom() => ApplyZoom(Math.Max(0.5f, Map.Size.X / MapCanvas.W), null);
 
-    /// <summary>Sets the zoom, keeping the world point under <paramref name="anchor"/> (map coordinates) in place.</summary>
+    /// <summary>
+    /// Sets the zoom, keeping the world point under <paramref name="anchor"/> (map coordinates) in place.
+    /// </summary>
     public void ApplyZoom(float z, Vector2? anchor)
     {
         z = Math.Clamp(z, 0.5f, 4f);
-        var a = anchor ?? new Vector2(_map.Size.X / 2, _map.Size.Y / 2);
-        var world = _map.ToWorld(a);
-        _zoom = z;
-        MapCanvas.H = (int)Math.Ceiling(_map.Size.Y / z);
-        var after = _map.ToWorld(a);
+        var a = anchor ?? new Vector2(Map.Size.X / 2, Map.Size.Y / 2);
+        var world = Map.ToWorld(a);
+        ZoomLevel = z;
+        MapCanvas.H = (int)Math.Ceiling(Map.Size.Y / z);
+        var after = Map.ToWorld(a);
         CameraX += world.X - after.X;
         ScrollTo(Camera + world.Y - after.Y);
-        if (_zoomLabel != null) _zoomLabel.Text = Mathf.RoundToInt(z * 100) + " %";
-        _mini.QueueRedraw();
+        if (ZoomLabel != null) ZoomLabel.Text = Mathf.RoundToInt(z * 100) + " %";
+        Mini.QueueRedraw();
     }
 
     public void ScrollTo(float top)
     {
         Camera = Mathf.Round(Math.Clamp(top, 0, Math.Max(0, Level.HeightPx - MapCanvas.H)));
-        float maxX = Math.Max(0, MapCanvas.W - (_map?.Size.X ?? MapCanvas.W) / _zoom);
+        float maxX = Math.Max(0, MapCanvas.W - (Map?.Size.X ?? MapCanvas.W) / ZoomLevel);
         CameraX = Math.Clamp(CameraX, 0, maxX);
-        _map?.QueueRedraw();
-        _mini?.QueueRedraw();
+        Map?.QueueRedraw();
+        Mini?.QueueRedraw();
     }
 
     public void ScrollBy(float d) => ScrollTo(Camera + d);
@@ -531,11 +568,13 @@ public partial class EditorView : Control
 
     // ---------- status ----------
 
-    public void SetStatus(string s) { if (_status != null) _status.Text = s; }
+    public void SetStatus(string s) { if (Status != null) Status.Text = s; }
 
-    public void HoverText(string s) { if (_hover != null) _hover.Text = s ?? ""; }
+    public void HoverText(string s) { if (HoverLabel != null) HoverLabel.Text = s ?? ""; }
 
-    /// <summary>Hover info for a map position (null: mouse left the map).</summary>
+    /// <summary>
+    /// Hover info for a map position (null: mouse left the map).
+    /// </summary>
     public void Hover(Vector2I? world)
     {
         if (world is not { } w) { HoverText(null); return; }
@@ -555,13 +594,13 @@ public partial class EditorView : Control
 
     void Autosave()
     {
-        _autosaveDirty = false;
+        AutosaveDirty = false;
         try
         {
             using var f = FileAccess.Open(AutosaveFile, FileAccess.ModeFlags.Write);
             f?.StoreBuffer(Doc.Save());
             using var m = FileAccess.Open(AutosaveMeta, FileAccess.ModeFlags.Write);
-            m?.StoreString(_path ?? "");
+            m?.StoreString(FilePath ?? "");
         }
         catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException)
         {
@@ -575,7 +614,7 @@ public partial class EditorView : Control
         if (FileAccess.FileExists(AutosaveMeta)) DirAccess.RemoveAbsolute(AutosaveMeta);
     }
 
-    /// <summary>After a crash or a closed tab: offer the automatically saved level.</summary>
+    // After a crash or a closed tab: offer the automatically saved level.
     void OfferRecovery()
     {
         if (!FileAccess.FileExists(AutosaveFile)) return;
@@ -590,7 +629,7 @@ public partial class EditorView : Control
         dlg.Confirmed += () =>
         {
             Open(doc, path.Length > 0 ? path : null);
-            _dirty = true;
+            Dirty = true;
             UpdateFileLabel();
             Toast("Wiederhergestellt – bitte speichern.");
         };
@@ -634,7 +673,7 @@ public partial class EditorView : Control
                 else DeleteSelected();
                 break;
             case Key.Q when !k.Echo: ResetSelection(); break;
-            case Key.S when !k.Echo: SetSnap(!_snapOn); break;
+            case Key.S when !k.Echo: SetSnap(!SnapOn); break;
             case Key.Escape when !k.Echo:
                 if (Pick != PickState.None) CancelPick();
                 else if (Region != null) SetRegion(null);
@@ -653,7 +692,7 @@ public partial class EditorView : Control
         if (handled) GetViewport().SetInputAsHandled();
     }
 
-    /// <summary>Q: nothing selected, nothing to paste, select tool (clicks no longer change the map).</summary>
+    // Q: nothing selected, nothing to paste, select tool (clicks no longer change the map).
     void ResetSelection()
     {
         if (Pick != PickState.None) CancelPick(quiet: true);
@@ -677,7 +716,7 @@ public partial class EditorView : Control
         SelectionMoved();
     }
 
-    /// <summary>Ctrl shortcuts: the original's menus (Datei / Anderes) plus undo, clipboard and view.</summary>
+    // Ctrl shortcuts: the original's menus (Datei / Anderes) plus undo, clipboard and view.
     bool Shortcut(InputEventKey k)
     {
         switch (k.Keycode)
@@ -686,13 +725,13 @@ public partial class EditorView : Control
             case Key.O: FileAction(FileItem.Open); break;
             case Key.S: FileAction(k.ShiftPressed ? FileItem.SaveAs : FileItem.Save); break;
             case Key.Q: FileAction(FileItem.Back); break;
-            case Key.I: ShowTab(TabLevel); FocusField(_titleEdit); break;
-            case Key.A: ShowTab(TabLevel); FocusField(_authorEdit); break;
+            case Key.I: ShowTab(TabLevel); FocusField(TitleEdit); break;
+            case Key.A: ShowTab(TabLevel); FocusField(AuthorEdit); break;
             case Key.Z when k.ShiftPressed: Redo(); break;
             case Key.Z: Undo(); break;
             case Key.Y: Redo(); break;
-            case Key.B: _boxesCheck.ButtonPressed = !_boxesCheck.ButtonPressed; break;
-            case Key.G: _gridCheck.ButtonPressed = !_gridCheck.ButtonPressed; break;
+            case Key.B: BoxesCheck.ButtonPressed = !BoxesCheck.ButtonPressed; break;
+            case Key.G: GridCheck.ButtonPressed = !GridCheck.ButtonPressed; break;
             case Key.X when k.ShiftPressed: EditTimer(10); break;
             case Key.C: Copy(); break;
             case Key.X: Cut(); break;
@@ -710,21 +749,21 @@ public partial class EditorView : Control
     public override void _Process(double delta)
     {
         if (!Visible) return;
-        _map.QueueRedraw();
-        _palette.QueueRedraw(); // blinking selection
-        if (_uploadPending && WebFiles.PollUpload() is { } up)
+        Map.QueueRedraw();
+        PaletteView.QueueRedraw(); // blinking selection
+        if (UploadPending && WebFiles.PollUpload() is { } up)
         {
-            _uploadPending = false;
+            UploadPending = false;
             TryOpenBytes(up.Data, null, up.Name);
         }
-        _autosaveTimer += delta;
-        if (_autosaveTimer >= 20)
+        AutosaveTimer += delta;
+        if (AutosaveTimer >= 20)
         {
-            _autosaveTimer = 0;
-            if (_dirty && _autosaveDirty) Autosave();
+            AutosaveTimer = 0;
+            if (Dirty && AutosaveDirty) Autosave();
         }
-        _undoButton.Disabled = _undo.Count == 0;
-        _redoButton.Disabled = _redo.Count == 0;
+        UndoButton.Disabled = UndoStack.Count == 0;
+        RedoButton.Disabled = RedoStack.Count == 0;
     }
 
     // ---------- document ----------
@@ -733,17 +772,17 @@ public partial class EditorView : Control
     {
         GetViewport()?.GuiReleaseFocus(); // commit a field of the old level first
         Doc = doc;
-        _path = path;
-        _dirty = false;
-        _undo.Clear();
-        _redo.Clear();
+        FilePath = path;
+        Dirty = false;
+        UndoStack.Clear();
+        RedoStack.Clear();
         Pick = PickState.None;
         Selected = NoSelection;
         Region = null;
         Sprites.ApplyCustomTiles(doc.CustomTiles);
         ScrollTo(doc.PlayerY - MapCanvas.H / 2f);
-        _mini?.InvalidateColors();
-        _palette?.Rebuild();
+        Mini?.InvalidateColors();
+        PaletteView?.Rebuild();
         RefreshAll();
     }
 
@@ -757,44 +796,46 @@ public partial class EditorView : Control
 
     void UpdateFileLabel()
     {
-        if (_fileLabel == null) return;
-        var name = _path == null ? "Neues Level" : System.IO.Path.GetFileName(_path);
-        _fileLabel.Text = (_dirty ? "* " : "") + name + (Doc != null ? "  ·  " + Doc.Title : "");
-        _fileLabel.AddThemeColorOverride("font_color", _dirty ? Neon.Gold : Neon.Cream);
-        _fileLabel.TooltipText = _dirty ? "Ungespeicherte Änderungen" : "Gespeichert";
+        if (FileLabel == null) return;
+        var name = FilePath == null ? "Neues Level" : System.IO.Path.GetFileName(FilePath);
+        FileLabel.Text = (Dirty ? "* " : "") + name + (Doc != null ? "  ·  " + Doc.Title : "");
+        FileLabel.AddThemeColorOverride("font_color", Dirty ? Neon.Gold : Neon.Cream);
+        FileLabel.TooltipText = Dirty ? "Ungespeicherte Änderungen" : "Gespeichert";
     }
 
-    /// <summary>Remembers the state before a change (for undo) and marks the level as changed.</summary>
+    /// <summary>
+    /// Remembers the state before a change (for undo) and marks the level as changed.
+    /// </summary>
     public void Checkpoint()
     {
-        _undo.Add(Doc.Clone());
-        if (_undo.Count > 200) _undo.RemoveAt(0);
-        _redo.Clear();
+        UndoStack.Add(Doc.Clone());
+        if (UndoStack.Count > 200) UndoStack.RemoveAt(0);
+        RedoStack.Clear();
         MarkDirty();
     }
 
     void MarkDirty()
     {
-        bool was = _dirty;
-        _dirty = _autosaveDirty = true;
+        bool was = Dirty;
+        Dirty = AutosaveDirty = true;
         if (!was) UpdateFileLabel();
     }
 
     void Undo()
     {
-        if (_undo.Count == 0) { SetStatus("Nichts rückgängig zu machen."); return; }
-        _redo.Add(Doc);
-        Restore(_undo[^1]);
-        _undo.RemoveAt(_undo.Count - 1);
+        if (UndoStack.Count == 0) { SetStatus("Nichts rückgängig zu machen."); return; }
+        RedoStack.Add(Doc);
+        Restore(UndoStack[^1]);
+        UndoStack.RemoveAt(UndoStack.Count - 1);
         SetStatus("Rückgängig gemacht.");
     }
 
     void Redo()
     {
-        if (_redo.Count == 0) { SetStatus("Nichts zu wiederholen."); return; }
-        _undo.Add(Doc);
-        Restore(_redo[^1]);
-        _redo.RemoveAt(_redo.Count - 1);
+        if (RedoStack.Count == 0) { SetStatus("Nichts zu wiederholen."); return; }
+        UndoStack.Add(Doc);
+        Restore(RedoStack[^1]);
+        RedoStack.RemoveAt(RedoStack.Count - 1);
         SetStatus("Wiederholt.");
     }
 
@@ -802,12 +843,12 @@ public partial class EditorView : Control
     {
         GetViewport().GuiReleaseFocus();
         Doc = d;
-        _dirty = _autosaveDirty = true;
+        Dirty = AutosaveDirty = true;
         if (Selected >= Doc.Objects.Count) Selected = NoSelection;
         Pick = PickState.None;
         Sprites.ApplyCustomTiles(Doc.CustomTiles);
-        _mini.InvalidateColors();
-        _palette.Rebuild();
+        Mini.InvalidateColors();
+        PaletteView.Rebuild();
         RefreshAll();
     }
 
@@ -817,7 +858,7 @@ public partial class EditorView : Control
     {
         if (Pick is PickState.LeverPosition or PickState.LeverTile or PickState.Paste) CancelPick(quiet: true);
         CurrentTool = t;
-        foreach (var (tool, b) in _toolButtons) b.SetPressedNoSignal(tool == t);
+        foreach (var (tool, b) in ToolButtons) b.SetPressedNoSignal(tool == t);
         if (t != Tool.Select) Region = null;
         if (IsTileTool(t)) { ShowPaletteTab(EditMode.Tiles); Selected = NoSelection; }
         else if (t == Tool.Object) ShowPaletteTab(EditMode.Objects);
@@ -828,9 +869,9 @@ public partial class EditorView : Control
     public void ShowPaletteTab(EditMode m)
     {
         Mode = m;
-        _tabTiles?.SetPressedNoSignal(m == EditMode.Tiles);
-        _tabObjects?.SetPressedNoSignal(m == EditMode.Objects);
-        _palette?.Rebuild();
+        TabTiles?.SetPressedNoSignal(m == EditMode.Tiles);
+        TabObjects?.SetPressedNoSignal(m == EditMode.Objects);
+        PaletteView?.Rebuild();
     }
 
     // ---------- tiles ----------
@@ -840,16 +881,23 @@ public partial class EditorView : Control
         if (!Level.InBounds(cell.X, cell.Y) || Doc[cell.X, cell.Y] == tile) return;
         Doc[cell.X, cell.Y] = tile;
         MarkDirty();
-        _mini.Invalidate();
+        Mini.Invalidate();
     }
 
-    /// <summary>Fills a rectangle of tiles (rectangle tool, area fill).</summary>
-    /// <summary>Rectangle tool: only the outline instead of a filled rectangle (Shift while dragging swaps).</summary>
+    /// <summary>
+    /// Rectangle tool: only the outline instead of a filled rectangle (Shift while dragging swaps).
+    /// </summary>
     public static bool RectOutline { get; set; }
 
+    /// <summary>
+    /// Whether the cell (<paramref name="x"/>, <paramref name="y"/>) lies on the edge of <paramref name="r"/>.
+    /// </summary>
     public static bool OnRectBorder(Rect2I r, int x, int y) =>
         x == r.Position.X || y == r.Position.Y || x == r.End.X - 1 || y == r.End.Y - 1;
 
+    /// <summary>
+    /// Fills a rectangle of tiles (rectangle tool, area fill), or only its outline.
+    /// </summary>
     public void FillRect(Rect2I r, byte tile, bool outline = false)
     {
         Checkpoint();
@@ -859,7 +907,9 @@ public partial class EditorView : Control
         SetStatus($"{r.Size.X}×{r.Size.Y} {(outline ? "Rahmen" : "Teile")} gesetzt.");
     }
 
-    /// <summary>Flood fill: replaces the connected tiles equal to the one at <paramref name="start"/>.</summary>
+    /// <summary>
+    /// Flood fill: replaces the connected tiles equal to the one at <paramref name="start"/>.
+    /// </summary>
     public void FloodFill(Vector2I start, byte tile)
     {
         if (!Level.InBounds(start.X, start.Y)) return;
@@ -880,7 +930,7 @@ public partial class EditorView : Control
             stack.Push(c + Vector2I.Up);
             stack.Push(c + Vector2I.Down);
         }
-        _mini.Invalidate();
+        Mini.Invalidate();
         SetStatus($"{n} Teile ersetzt.");
     }
 
@@ -888,7 +938,7 @@ public partial class EditorView : Control
     {
         CurrentTile = tile;
         ShowPaletteTab(EditMode.Tiles);
-        _palette.Reveal();
+        PaletteView.Reveal();
         RefreshProps();
         SetStatus("Aufgenommen: " + TileName(tile));
     }
@@ -910,41 +960,6 @@ public partial class EditorView : Control
         SetStatus("Ausgewählt: " + ObjectName(id));
     }
 
-    public void EditTilePixels(byte id)
-    {
-        var painter = new TilePainter();
-        painter.LoadFrom(Sprites.TilesImage, id);
-        var picker = new ColorPickerButton { Color = Colors.White, CustomMinimumSize = new Vector2(96, 28), EditAlpha = false };
-        picker.ColorChanged += c => painter.Brush = c;
-        painter.ColorPicked += c => { if (c != TilePainter.Transparent) picker.Color = c; };
-        var transparent = new Button { Text = "Transparent" };
-        transparent.Pressed += () => painter.Brush = TilePainter.Transparent;
-        var original = new Button { Text = "Original laden", TooltipText = "Das Teil aus dem Thema laden" };
-        original.Pressed += () => painter.LoadFrom(Sprites.BaseTiles, id);
-        var tools = new VBoxContainer();
-        tools.AddThemeConstantOverride("separation", 6);
-        tools.AddChild(new Label { Text = "Farbe" });
-        tools.AddChild(picker);
-        tools.AddChild(transparent);
-        tools.AddChild(original);
-        tools.AddChild(Hint("Links malen, rechts Farbe aufnehmen."));
-        var row = new HBoxContainer();
-        row.AddThemeConstantOverride("separation", 12);
-        row.AddChild(painter);
-        row.AddChild(tools);
-        var dlg = Dialog($"Kartenteil #{id:X2} bearbeiten", row, "Übernehmen");
-        dlg.Confirmed += () =>
-        {
-            Checkpoint();
-            var hex = painter.ToHex();
-            if (IsOriginal(id, hex)) Doc.CustomTiles.Remove(id);
-            else Doc.CustomTiles[id] = hex;
-            AppliedCustomTiles();
-            Toast(Doc.CustomTiles.ContainsKey(id) ? $"Kartenteil #{id:X2} geändert." : $"Kartenteil #{id:X2} ist wieder original.");
-        };
-        dlg.PopupCentered();
-    }
-
     public void ResetTile(byte id)
     {
         if (!Doc.CustomTiles.ContainsKey(id)) return;
@@ -957,27 +972,20 @@ public partial class EditorView : Control
     void AppliedCustomTiles()
     {
         Sprites.ApplyCustomTiles(Doc.CustomTiles);
-        _mini.InvalidateColors();
-        _palette.Rebuild();
+        Mini.InvalidateColors();
+        PaletteView.Rebuild();
         RefreshProps();
-    }
-
-    static bool IsOriginal(byte id, string hex)
-    {
-        var p = new TilePainter();
-        p.LoadFrom(Sprites.BaseTiles, id);
-        bool same = p.ToHex() == hex;
-        p.Free();
-        return same;
     }
 
     // ---------- level lines ----------
 
-    /// <summary>The ceiling or the lava start was dragged on the map.</summary>
+    /// <summary>
+    /// The ceiling or the lava start was dragged on the map.
+    /// </summary>
     public void LevelLinesChanged()
     {
         MarkDirty();
-        _mini.QueueRedraw();
+        Mini.QueueRedraw();
         RefreshLevel();
     }
 
@@ -986,11 +994,13 @@ public partial class EditorView : Control
 
     // ---------- objects ----------
 
-    /// <summary>Snapping of objects to the middle of their tile (status bar), kept for the session.</summary>
+    /// <summary>
+    /// Snapping of objects to the middle of their tile (opt-in checkbox in the status bar), kept for the session.
+    /// </summary>
     public enum SnapMode { Off, X, Y, Both }
-    static bool _snapOn = true;
-    static SnapMode _snapAxisMode = SnapMode.Both;
-    static SnapMode CurrentSnap => _snapOn ? _snapAxisMode : SnapMode.Off;
+    static bool SnapOn { get; set; }
+    static SnapMode SnapAxisMode { get; set; } = SnapMode.Both;
+    static SnapMode CurrentSnap => SnapOn ? SnapAxisMode : SnapMode.Off;
 
     /// <summary>
     /// The position snapped to the middle of its tile in x and/or y (setting in the status bar);
@@ -1000,14 +1010,14 @@ public partial class EditorView : Control
 
     static Vector2I SnapObject(Vector2I p, SnapMode mode, bool keepY)
     {
-        if (mode == SnapMode.Off || Input.IsKeyPressed(Key.Alt)) return p;
+        if (mode == SnapMode.Off || Input.IsKeyPressed(Key.Alt) || Input.IsKeyPressed(Key.Ctrl)) return p; // held while dragging: free
         const int half = Tile.Size / 2;
         int x = mode is SnapMode.X or SnapMode.Both ? p.X / Tile.Size * Tile.Size + half : p.X;
         int y = !keepY && mode is SnapMode.Y or SnapMode.Both ? p.Y / Tile.Size * Tile.Size + half : p.Y;
         return new Vector2I(Math.Clamp(x, 0, Level.WidthPx - 1), Math.Clamp(y, 0, Level.HeightPx - 1));
     }
 
-    /// <summary>Context menu: centres the selected object in its tile (both axes).</summary>
+    // Context menu: centres the selected object in its tile (both axes).
     void SnapSelected()
     {
         Checkpoint();
@@ -1043,7 +1053,9 @@ public partial class EditorView : Control
         Select(Doc.Objects.Count - 1);
     }
 
-    /// <summary>Topmost object under a world pixel: Peter first, then the objects from the last drawn.</summary>
+    /// <summary>
+    /// Topmost object under a world pixel: Peter first, then the objects from the last drawn.
+    /// </summary>
     public int ObjectAt(Vector2I w)
     {
         static bool Hit(int x, int y, Vector2I p) => p.X >= x - 12 && p.X < x + 12 && p.Y >= y - 12 && p.Y < y + 12;
@@ -1091,13 +1103,15 @@ public partial class EditorView : Control
         SelectionMoved();
     }
 
-    /// <summary>The selected object moved on the map: update the position fields.</summary>
+    /// <summary>
+    /// The selected object moved on the map: update the position fields.
+    /// </summary>
     public void SelectionMoved()
     {
         MarkDirty();
-        if (_xSpin == null || !IsInstanceValid(_xSpin)) return;
-        if (SelectedObject is { } o) { _xSpin.SetValueNoSignal(o.X); _ySpin.SetValueNoSignal(o.Y); }
-        else if (Selected == PlayerSelection) { _xSpin.SetValueNoSignal(Doc.PlayerX); _ySpin.SetValueNoSignal(Doc.PlayerY); }
+        if (XSpin == null || !IsInstanceValid(XSpin)) return;
+        if (SelectedObject is { } o) { XSpin.SetValueNoSignal(o.X); YSpin.SetValueNoSignal(o.Y); }
+        else if (Selected == PlayerSelection) { XSpin.SetValueNoSignal(Doc.PlayerX); YSpin.SetValueNoSignal(Doc.PlayerY); }
     }
 
     // ---------- area selection and clipboard ----------
@@ -1163,7 +1177,7 @@ public partial class EditorView : Control
         }
     }
 
-    /// <summary>Deletes the tiles and objects in the selected area.</summary>
+    // Deletes the tiles and objects in the selected area.
     void ClearRegion()
     {
         if (Region is not { } r) return;
@@ -1173,7 +1187,7 @@ public partial class EditorView : Control
             Doc[x, y] = Tile.Empty;
         int n = Doc.Objects.RemoveAll(o => InRegion(r, o));
         Selected = NoSelection;
-        _mini.Invalidate();
+        Mini.Invalidate();
         SetStatus($"Bereich geleert ({n} Objekte gelöscht).");
         RefreshProps();
         UpdateStats();
@@ -1203,7 +1217,7 @@ public partial class EditorView : Control
             for (int y = 0; y < r.Size.Y; y++)
             for (int x = 0; x < r.Size.X; x++)
                 Doc[to.Position.X + x, to.Position.Y + y] = clip.Tiles[y * r.Size.X + x];
-            _mini.Invalidate();
+            Mini.Invalidate();
         }
         foreach (var o in moved)
         {
@@ -1235,7 +1249,9 @@ public partial class EditorView : Control
         RefreshProps();
     }
 
-    /// <summary>Paste anchor: the tile under the mouse for areas, the pixel for single objects.</summary>
+    /// <summary>
+    /// Paste anchor: the tile under the mouse for areas, the pixel for single objects.
+    /// </summary>
     public static Vector2I PasteOrigin(Vector2I world) =>
         Clipboard is { HasTiles: true } ? new Vector2I(world.X / Tile.Size * Tile.Size, world.Y / Tile.Size * Tile.Size) : SnapObject(world);
 
@@ -1251,7 +1267,7 @@ public partial class EditorView : Control
             for (int y = 0; y < clip.H; y++)
             for (int x = 0; x < clip.W; x++)
                 if (Level.InBounds(cx + x, cy + y)) Doc[cx + x, cy + y] = clip.Tiles[y * clip.W + x];
-            _mini.Invalidate();
+            Mini.Invalidate();
         }
         foreach (var o in clip.Objects)
         {
@@ -1266,7 +1282,7 @@ public partial class EditorView : Control
             if (clip.HasTiles)
             {
                 CurrentTool = Tool.Select;
-                foreach (var (tool, b) in _toolButtons) b.SetPressedNoSignal(tool == Tool.Select);
+                foreach (var (tool, b) in ToolButtons) b.SetPressedNoSignal(tool == Tool.Select);
                 Region = new Rect2I(origin.X / Tile.Size, origin.Y / Tile.Size, clip.W, clip.H);
             }
             else if (clip.Objects.Count == 1) Selected = Doc.Objects.Count - 1;
@@ -1286,7 +1302,7 @@ public partial class EditorView : Control
             Toast($"Hebel können maximal {LevelDoc.MaxLeverTargets} Ziele haben.");
             return;
         }
-        _pickIndex = index;
+        PickIndex = index;
         if (index < 0)
         {
             Pick = PickState.LeverPosition;
@@ -1303,11 +1319,11 @@ public partial class EditorView : Control
 
     public void SetLeverPosition(Vector2I cell)
     {
-        _pickPosition = cell;
+        PickPosition = cell;
         Pick = PickState.LeverTile;
         CurrentTile = Doc[cell.X, cell.Y];
         ShowPaletteTab(EditMode.Tiles);
-        _palette.Reveal();
+        PaletteView.Reveal();
         SetStatus("Wähle unten das Zielteil aus (das Teil, das der Hebel dorthin setzt).");
         RefreshProps();
     }
@@ -1319,17 +1335,17 @@ public partial class EditorView : Control
         if (o == null || lever == null) { CancelPick(); return; }
         Checkpoint();
         lever.Script = null;
-        if (_pickIndex >= 0 && _pickIndex < lever.Targets.Count)
-            lever.Targets[_pickIndex] = lever.Targets[_pickIndex] with { Tile = tile };
+        if (PickIndex >= 0 && PickIndex < lever.Targets.Count)
+            lever.Targets[PickIndex] = lever.Targets[PickIndex] with { Tile = tile };
         else
         {
-            lever.Targets.Add(new LeverData.Target(_pickPosition.X, _pickPosition.Y, tile));
-            _pickIndex = lever.Targets.Count - 1;
+            lever.Targets.Add(new LeverData.Target(PickPosition.X, PickPosition.Y, tile));
+            PickIndex = lever.Targets.Count - 1;
         }
         o.Extra = lever.ToString();
-        LeverTargetIndex = _pickIndex;
+        LeverTargetIndex = PickIndex;
         Pick = PickState.None;
-        SetStatus($"Hebelziel {_pickIndex + 1}: Spalte {lever.Targets[_pickIndex].X}, Zeile {lever.Targets[_pickIndex].Y} » #{tile:X2}");
+        SetStatus($"Hebelziel {PickIndex + 1}: Spalte {lever.Targets[PickIndex].X}, Zeile {lever.Targets[PickIndex].Y} » #{tile:X2}");
         if (CurrentTool == Tool.Object || CurrentTool == Tool.Select) ShowPaletteTab(CurrentTool == Tool.Object ? EditMode.Objects : Mode);
         RefreshProps();
     }
@@ -1340,7 +1356,7 @@ public partial class EditorView : Control
     {
         Pick = PickState.None;
         if (!quiet) SetStatus("Abgebrochen.");
-        _palette?.Rebuild();
+        PaletteView?.Rebuild();
         RefreshProps();
     }
 
@@ -1377,7 +1393,7 @@ public partial class EditorView : Control
 
     // ---------- object options (inspector and context menu) ----------
 
-    /// <summary>Enemy flags "x|y": jumps over gaps | uses doors and special tiles.</summary>
+    // Enemy flags "x|y": jumps over gaps | uses doors and special tiles.
     static (bool Jumps, bool Special) EnemyFlags(DocObject o)
     {
         var parts = o.Extra.Split('|');
@@ -1391,7 +1407,7 @@ public partial class EditorView : Control
         RefreshProps();
     }
 
-    /// <summary>Collectible "x" or "x|Name": affected by gravity | prisoner name / fortune cookie text.</summary>
+    // Collectible "x" or "x|Name": affected by gravity | prisoner name / fortune cookie text.
     static (bool Falls, string Name) CollectibleData(DocObject o)
     {
         int bar = o.Extra.IndexOf('|');
@@ -1425,14 +1441,14 @@ public partial class EditorView : Control
     {
         if (fromMouse)
         {
-            if (!_map.Hovered) { SetStatus("Für „Ab Mausposition spielen“ die Maus über die Karte halten."); return; }
-            PlayFrom(_map.MouseWorld);
+            if (!Map.Hovered) { SetStatus("Für „Ab Mausposition spielen“ die Maus über die Karte halten."); return; }
+            PlayFrom(Map.MouseWorld);
             return;
         }
         PlayRequested?.Invoke(Doc.Save(), PlayName);
     }
 
-    string PlayName => _path != null ? System.IO.Path.GetFileName(_path) : "editor.pml";
+    string PlayName => FilePath != null ? System.IO.Path.GetFileName(FilePath) : "editor.pml";
 
     public void PlayFrom(Vector2I w)
     {
@@ -1442,12 +1458,14 @@ public partial class EditorView : Control
         PlayRequested?.Invoke(doc.Save(), PlayName);
     }
 
-    /// <summary>Back from a test run: the game replaced the tile sheet with its own.</summary>
+    /// <summary>
+    /// Back from a test run: the game replaced the tile sheet with its own.
+    /// </summary>
     public void Resume()
     {
         Sprites.ApplyCustomTiles(Doc.CustomTiles);
-        _mini.InvalidateColors();
-        _map.QueueRedraw();
-        _palette.Rebuild();
+        Mini.InvalidateColors();
+        Map.QueueRedraw();
+        PaletteView.Rebuild();
     }
 }

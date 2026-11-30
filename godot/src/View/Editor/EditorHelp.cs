@@ -1,7 +1,9 @@
 namespace MeterPorphose.View.Editor;
 
-/// <summary>Help texts of the editor (controls as in the original's Editing.txt, PMScript in short).</summary>
-public static class EditorHelp
+/// <summary>
+/// Help texts of the editor (controls as in the original's Editing.txt, PMScript in short).
+/// </summary>
+internal static class EditorHelp
 {
     public const string Controls = """
         WERKZEUGE (Leiste links neben der Karte, Taste in Klammern)
@@ -13,8 +15,8 @@ public static class EditorHelp
           Q: alles abwählen und zur Auswahl wechseln (Klicks ändern dann nichts mehr)
           Objekte (O): gewähltes Objekt setzen, Umschalt+Klick setzt es auf den Boden
             (eine Meter-Form setzt den Spielerstart)
-          Einrasten (unten in der Werkzeugleiste, Taste S): Objekte rücken in die Mitte ihres
-            Teils – waagrecht, senkrecht oder beides; Alt beim Ziehen hält sie frei. Rechtsklick » „Im Teil zentrieren“.
+          „Objekte einrasten“ (Häkchen in der Statusleiste, Taste S): Objekte rücken in die Mitte ihres
+            Teils – waagrecht, senkrecht oder beides; Strg oder Alt beim Ziehen hält sie frei. Rechtsklick » „Im Teil zentrieren“.
 
         AUFNEHMEN: Strg + Linksklick (auch Mittelklick oder Alt + Klick)
           Nimmt auf, was unter der Maus ist: das Teil, oder mit Objekte/Auswahl das Objekt
@@ -24,7 +26,7 @@ public static class EditorHelp
           Auf ein Objekt: Menü mit Eigenschaften, Boden, Duplizieren, Kopieren, Löschen, Verhalten,
             bei Hebeln Ziele und Skript, beim Spielerstart Form und Blickrichtung
           Auf ein Teil: aufnehmen, füllen, Zeilenskript, einfügen, Leveldecke/Lava/Spieler hierher
-          In der Leiste: Teil auswählen, Pixel bearbeiten, Original wiederherstellen
+          In der Leiste: Teil auswählen, geändertes Teil wiederherstellen
 
         BEREICHE UND ZWISCHENABLAGE
           Strg+C kopieren, Strg+X ausschneiden, Strg+V einfügen (Klick setzt, Umschalt+Klick mehrmals),

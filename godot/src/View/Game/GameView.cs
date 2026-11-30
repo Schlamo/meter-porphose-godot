@@ -9,82 +9,90 @@ namespace MeterPorphose.View;
 /// uncapped and interpolates between ticks. Phases follow PeterM.exe: 100 playing, 0x68 pause, 0x65 lost,
 /// 0x66 won, 0x67 score summary; the Escape menu is an addition of the port.
 /// </summary>
-public partial class GameView : Node2D
+internal sealed partial class GameView : Node2D
 {
     enum Phase { Playing, Paused, Menu, Lost, Won, Summary }
 
     public enum ExitTarget { LevelSelect, MainMenu }
 
-    /// <summary>Raised when the player leaves the level.</summary>
+    /// <summary>
+    /// Raised when the player leaves the level.
+    /// </summary>
     public event Action<ExitTarget> Exited;
 
-    readonly string _levelPath, _shotPath;
-    /// <summary>Level file contents when started from the editor (test run: no hiscores).</summary>
-    readonly byte[] _data;
-    readonly bool _test;
-    readonly Autoplay _autoplay;
-    readonly PauseMenu _menu = new();
-    AddLayer _highlights;
+    string LevelPath { get; }
+    string ShotPath { get; }
+    // Level file contents when started from the editor (test run: no hiscores).
+    byte[] Data { get; }
+    bool IsTestRun { get; }
+    Autoplay AutoplayScript { get; }
+    PauseMenu PauseOverlay { get; } = new();
+    AddLayer Highlights { get; set; }
 
-    World _world;
-    WorldRenderer _renderer;
-    ParticleSystem _particles;
-    DrawLayer[] _layers;
-    HudOverlay _hud;
-    Phase _phase, _phaseBeforeMenu;
-    double _accMs;
-    InputState _latched;
-    /// <summary>Original 0xf2c: 1..32; dialogs fade with |16 − t|.</summary>
-    int _pulse = 1;
-    WonSummary _summary;
-    bool _shotDone;
+    World GameWorld { get; set; }
+    WorldRenderer Renderer { get; set; }
+    ParticleSystem Particles { get; set; }
+    DrawLayer[] Layers { get; set; }
+    HudOverlay Hud { get; set; }
+    Phase CurrentPhase { get; set; }
+    Phase PhaseBeforeMenu { get; set; }
+    double AccMs { get; set; }
+    InputState Latched { get; set; }
+    // Original 0xf2c: 1..32; dialogs fade with |16 − t|.
+    int Pulse { get; set; } = 1;
+    WonSummary LastSummary { get; set; }
+    bool ShotDone { get; set; }
 
-    /// <summary>Bonus breakdown captured the moment the level is won.</summary>
+    /// <summary>
+    /// Bonus breakdown captured the moment the level is won.
+    /// </summary>
     /// <param name="LavaFreeze">Null when the level has no lava scoring.</param>
     readonly record struct WonSummary(int Life, int Keys, int Stars, int Ammo, int Bombs, int? LavaFreeze, int LavaDistance);
 
-    string LevelFile => System.IO.Path.GetFileName(_levelPath);
+    string LevelFile => System.IO.Path.GetFileName(LevelPath);
 
     public GameView() { } // required by Godot
 
     public GameView(string levelPath, Autoplay autoplay = null, string shotPath = null)
     {
-        _levelPath = levelPath;
-        _autoplay = autoplay;
-        _shotPath = shotPath;
+        LevelPath = levelPath;
+        AutoplayScript = autoplay;
+        ShotPath = shotPath;
     }
 
-    /// <summary>Test run of an edited level; leaving it returns to the editor.</summary>
+    /// <summary>
+    /// Test run of an edited level; leaving it returns to the editor.
+    /// </summary>
     public GameView(byte[] data, string name)
     {
-        _data = data;
-        _levelPath = name;
-        _test = true;
-        _menu.MenuLabel = "EDITOR";
+        Data = data;
+        LevelPath = name;
+        IsTestRun = true;
+        PauseOverlay.MenuLabel = "EDITOR";
     }
 
     public override void _Ready()
     {
-        _menu.Changed += () => { if (_world != null) _world.Options = CurrentOptions(); };
+        PauseOverlay.Changed += () => { if (GameWorld != null) GameWorld.Options = CurrentOptions(); };
         // Draw order of the original: scene, effects (normal, additive, subtractive), lava, HUD.
-        _layers = new[]
+        Layers = new[]
         {
             DrawLayer.Create(DrawScene),
-            DrawLayer.Create(c => { if (Playfield) _particles.Draw(c, Blend.Mix, _renderer.Camera, Settings.Current.ShowTexts); }),
-            DrawLayer.Create(c => { if (Playfield) { _renderer.DrawAdditive(c); _particles.Draw(c, Blend.Add, _renderer.Camera, true); } }, Blend.Add),
-            DrawLayer.Create(c => { if (Playfield) { _renderer.DrawSubtractive(c); _particles.Draw(c, Blend.Sub, _renderer.Camera, true); } }, Blend.Sub),
-            DrawLayer.Create(c => { if (Playfield) _renderer.DrawLava(c); }),
+            DrawLayer.Create(c => { if (Playfield) Particles.Draw(c, Blend.Mix, Renderer.Camera, Settings.Current.ShowTexts); }),
+            DrawLayer.Create(c => { if (Playfield) { Renderer.DrawAdditive(c); Particles.Draw(c, Blend.Add, Renderer.Camera, true); } }, Blend.Add),
+            DrawLayer.Create(c => { if (Playfield) { Renderer.DrawSubtractive(c); Particles.Draw(c, Blend.Sub, Renderer.Camera, true); } }, Blend.Sub),
+            DrawLayer.Create(c => { if (Playfield) Renderer.DrawLava(c); }),
             DrawLayer.Create(DrawHud),
         };
         // the playing field (all layers but the HUD) sits centred between two margins
-        for (int i = 0; i < _layers.Length - 1; i++) _layers[i].Position = new Vector2(HudOverlay.FieldX, 0);
-        foreach (var layer in _layers) AddChild(layer);
-        _highlights = new AddLayer { ZIndex = 1 };
-        AddChild(_highlights);
+        for (int i = 0; i < Layers.Length - 1; i++) Layers[i].Position = new Vector2(HudOverlay.FieldX, 0);
+        foreach (var layer in Layers) AddChild(layer);
+        Highlights = new AddLayer { ZIndex = 1 };
+        AddChild(Highlights);
         LoadLevel();
     }
 
-    bool Playfield => _phase != Phase.Summary;
+    bool Playfield => CurrentPhase != Phase.Summary;
 
     static SimOptions CurrentOptions()
     {
@@ -94,23 +102,21 @@ public partial class GameView : Node2D
 
     void LoadLevel()
     {
-        var bytes = _data ?? Paths.ReadBytes(_levelPath);
+        var bytes = Data ?? Paths.ReadBytes(LevelPath);
         var level = Level.Load(bytes);
         Sprites.ApplyLevelTiles(level);
-        _world = new World(level, (int)Time.GetTicksMsec(), CurrentOptions());
-        _world.SoundPlayed += Audio.Play;
-        _renderer = new WorldRenderer(_world);
-        _particles = new ParticleSystem(_world);
-        _hud = new HudOverlay(_world);
-        _phase = Phase.Playing;
-        _accMs = 0;
+        GameWorld = new World(level, (int)Time.GetTicksMsec(), CurrentOptions());
+        GameWorld.SoundPlayed += Audio.Play;
+        Renderer = new WorldRenderer(GameWorld);
+        Particles = new ParticleSystem(GameWorld);
+        Hud = new HudOverlay(GameWorld);
+        CurrentPhase = Phase.Playing;
+        AccMs = 0;
     }
 
-    /// <summary>
-    /// Classic: Up jumps, Space attacks and pulls levers, Down uses doors and plates.
-    /// Modern (option): Space jumps too, the left mouse button attacks, the right mouse button uses everything
-    /// interactive (levers, doors, plates). Up stays a jump key in both; it also steers up while swimming or flying.
-    /// </summary>
+    // Classic: Up jumps, Space attacks and pulls levers, Down uses doors and plates.
+    // Modern (option): Space jumps too, the left mouse button attacks, the right mouse button uses everything
+    // interactive (levers, doors, plates). Up stays a jump key in both; it also steers up while swimming or flying.
     static InputState PollKeys()
     {
         bool modern = Settings.Current.ModernControls;
@@ -132,12 +138,12 @@ public partial class GameView : Node2D
 
     public override void _UnhandledInput(InputEvent e)
     {
-        if (_phase == Phase.Menu) { MenuInput(e); return; }
+        if (CurrentPhase == Phase.Menu) { MenuInput(e); return; }
         if (e is not InputEventKey { Pressed: true, Echo: false } k) return;
         GetViewport().SetInputAsHandled();
         var key = k.Keycode;
 
-        switch (_phase)
+        switch (CurrentPhase)
         {
             case Phase.Summary: // any key → level list
                 Leave(Sfx.Woosh, ExitTarget.LevelSelect);
@@ -146,8 +152,8 @@ public partial class GameView : Node2D
                 Restart();
                 return;
             case Phase.Won when key is Key.Enter or Key.KpEnter:
-                if (!_test) Settings.Current.SubmitScore(LevelFile, _world.Status.Score);
-                _phase = Phase.Summary;
+                if (!IsTestRun) Settings.Current.SubmitScore(LevelFile, GameWorld.Status.Score);
+                CurrentPhase = Phase.Summary;
                 Audio.Play(Sfx.Woosh);
                 return;
         }
@@ -155,8 +161,8 @@ public partial class GameView : Node2D
         switch (key)
         {
             case Key.Escape: OpenMenu(); break;
-            case Key.P when _phase is Phase.Playing or Phase.Paused:
-                _phase = _phase == Phase.Playing ? Phase.Paused : Phase.Playing;
+            case Key.P when CurrentPhase is Phase.Playing or Phase.Paused:
+                CurrentPhase = CurrentPhase == Phase.Playing ? Phase.Paused : Phase.Playing;
                 break;
             case Key.R: LoadLevel(); break;
         }
@@ -166,14 +172,14 @@ public partial class GameView : Node2D
     {
         var result = e switch
         {
-            InputEventKey { Pressed: true } k => _menu.OnKey(k.Keycode),
-            InputEventMouseButton { Pressed: true } b => _menu.OnMouseButton(b.ButtonIndex, GetLocalMousePosition()),
+            InputEventKey { Pressed: true } k => PauseOverlay.OnKey(k.Keycode),
+            InputEventMouseButton { Pressed: true } b => PauseOverlay.OnMouseButton(b.ButtonIndex, GetLocalMousePosition()),
             InputEventMouseMotion m => Move(m.ButtonMask.HasFlag(MouseButtonMask.Left)),
             _ => PauseMenu.Result.None,
         };
         GetViewport().SetInputAsHandled();
 
-        PauseMenu.Result Move(bool held) { _menu.OnMouseMove(GetLocalMousePosition(), held); return PauseMenu.Result.None; }
+        PauseMenu.Result Move(bool held) { PauseOverlay.OnMouseMove(GetLocalMousePosition(), held); return PauseMenu.Result.None; }
 
         switch (result)
         {
@@ -185,16 +191,16 @@ public partial class GameView : Node2D
 
     void OpenMenu()
     {
-        _phaseBeforeMenu = _phase;
-        _phase = Phase.Menu;
-        _menu.Open();
+        PhaseBeforeMenu = CurrentPhase;
+        CurrentPhase = Phase.Menu;
+        PauseOverlay.Open();
         Audio.Play(Sfx.Woosh);
     }
 
     void CloseMenu()
     {
         Settings.Current.Save();
-        _phase = _phaseBeforeMenu;
+        CurrentPhase = PhaseBeforeMenu;
         Audio.Play(Sfx.Wooshback);
     }
 
@@ -215,53 +221,53 @@ public partial class GameView : Node2D
     public override void _Process(double delta)
     {
         // Latch key presses between ticks so short taps are never lost.
-        _latched |= PollKeys();
+        Latched |= PollKeys();
 
-        int tick = _world.Level.TickMs;
-        _accMs += Math.Min(delta * 1000.0, 250.0);
-        while (_accMs >= tick)
+        int tick = GameWorld.Level.TickMs;
+        AccMs += Math.Min(delta * 1000.0, 250.0);
+        while (AccMs >= tick)
         {
-            _accMs -= tick;
-            if (++_pulse == 33) _pulse = 1;
-            if (_phase is Phase.Paused or Phase.Menu or Phase.Summary) continue;
+            AccMs -= tick;
+            if (++Pulse == 33) Pulse = 1;
+            if (CurrentPhase is Phase.Paused or Phase.Menu or Phase.Summary) continue;
             Step();
         }
-        if (_phase is Phase.Paused or Phase.Menu) _accMs = 0;
-        else if (_phase != Phase.Summary) _particles.Update((float)(Math.Min(delta * 1000.0, 250.0) / tick));
-        foreach (var layer in _layers) layer.QueueRedraw();
+        if (CurrentPhase is Phase.Paused or Phase.Menu) AccMs = 0;
+        else if (CurrentPhase != Phase.Summary) Particles.Update((float)(Math.Min(delta * 1000.0, 250.0) / tick));
+        foreach (var layer in Layers) layer.QueueRedraw();
     }
 
     void Step()
     {
-        if (_autoplay != null)
+        if (AutoplayScript != null)
         {
-            if (_autoplay.Next(out var scripted)) _world.Tick(scripted);
-            else if (!_shotDone) { _shotDone = true; CallDeferred(nameof(TakeScreenshot)); }
+            if (AutoplayScript.Next(out var scripted)) GameWorld.Tick(scripted);
+            else if (!ShotDone) { ShotDone = true; CallDeferred(nameof(TakeScreenshot)); }
         }
         else
         {
-            _world.Tick(_latched);
-            _latched = PollKeys();
+            GameWorld.Tick(Latched);
+            Latched = PollKeys();
         }
 
-        if (_phase != Phase.Playing) return;
-        if (_world.State == GameState.Dead) _phase = Phase.Lost;
-        else if (_world.State == GameState.Won)
+        if (CurrentPhase != Phase.Playing) return;
+        if (GameWorld.State == GameState.Dead) CurrentPhase = Phase.Lost;
+        else if (GameWorld.State == GameState.Won)
         {
-            _phase = Phase.Won;
-            var s = _world.Status;
-            _summary = new WonSummary(_world.Player.Life, s.Keys, s.Stars - _world.Level.StarsGoal, s.Ammo, s.Bombs,
-                _world.Level.LavaScore == 1 ? _world.Lava.Freeze : null, _world.Lava.Position - _world.TopPx);
+            CurrentPhase = Phase.Won;
+            var s = GameWorld.Status;
+            LastSummary = new WonSummary(GameWorld.Player.Life, s.Keys, s.Stars - GameWorld.Level.StarsGoal, s.Ammo, s.Bombs,
+                GameWorld.Level.LavaScore == 1 ? GameWorld.Lava.Freeze : null, GameWorld.Lava.Position - GameWorld.TopPx);
         }
     }
 
     async void TakeScreenshot()
     {
         await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
-        var p = _world.Player;
-        var s = _world.Status;
-        GD.Print($"STATE {_world.State} player=({p.X},{p.Y}) id={p.Id} life={p.Life} stars={s.Stars} keys={s.Keys} lava={_world.Lava.Position} frame={_world.Frame} action={p.Action}");
-        if (_shotPath != null) GetViewport().GetTexture().GetImage().SavePng(_shotPath);
+        var p = GameWorld.Player;
+        var s = GameWorld.Status;
+        GD.Print($"STATE {GameWorld.State} player=({p.X},{p.Y}) id={p.Id} life={p.Life} stars={s.Stars} keys={s.Keys} lava={GameWorld.Lava.Position} frame={GameWorld.Frame} action={p.Action}");
+        if (ShotPath != null) GetViewport().GetTexture().GetImage().SavePng(ShotPath);
         GetTree().Quit();
     }
 
@@ -272,34 +278,34 @@ public partial class GameView : Node2D
     void DrawScene(CanvasItem c)
     {
         if (!Playfield) return;
-        bool frozen = _phase is Phase.Paused or Phase.Menu;
-        _renderer.T = frozen ? 0 : (float)(_accMs / _world.Level.TickMs);
-        _renderer.UpdateCamera();
-        _renderer.DrawScene(c);
+        bool frozen = CurrentPhase is Phase.Paused or Phase.Menu;
+        Renderer.T = frozen ? 0 : (float)(AccMs / GameWorld.Level.TickMs);
+        Renderer.UpdateCamera();
+        Renderer.DrawScene(c);
     }
 
     void DrawHud(CanvasItem c)
     {
-        _highlights.Clear();
-        if (_phase == Phase.Summary) { DrawSummary(c); return; }
-        _hud.CameraTop = _renderer.Camera;
-        _hud.Draw(c, Settings.Current.ShowStatus);
+        Highlights.Clear();
+        if (CurrentPhase == Phase.Summary) { DrawSummary(c); return; }
+        Hud.CameraTop = Renderer.Camera;
+        Hud.Draw(c, Settings.Current.ShowStatus);
 
         // everything below is laid out on the 576 px field
         c.DrawSetTransform(new Vector2(HudOverlay.FieldX, 0));
         DrawDialogs(c);
-        var scripts = _world.Scripts;
+        var scripts = GameWorld.Scripts;
         if (scripts.MessageAlpha > 0) // form 0x33c/0x340
             c.Text(scripts.Message, (WorldRenderer.ViewW - Drawing.TextWidth(scripts.Message)) / 2f, 0xe6, scripts.MessageAlpha);
         c.DrawSetTransform(Vector2.Zero);
-        if (_phase == Phase.Menu) _menu.Draw(c, _world.Level.Title, _world.Status.Score);
+        if (CurrentPhase == Phase.Menu) PauseOverlay.Draw(c, GameWorld.Level.Title, GameWorld.Status.Score);
     }
 
     void DrawDialogs(CanvasItem c)
     {
         const float Field = WorldRenderer.ViewW;
-        var outcome = _phase == Phase.Menu ? _phaseBeforeMenu : _phase;
-        if (outcome is Phase.Lost or Phase.Won && _phase != Phase.Menu)
+        var outcome = CurrentPhase == Phase.Menu ? PhaseBeforeMenu : CurrentPhase;
+        if (outcome is Phase.Lost or Phase.Won && CurrentPhase != Phase.Menu)
         {
             bool lost = outcome == Phase.Lost;
             var box = new Rect2(118, 150, 340, 150);
@@ -311,13 +317,13 @@ public partial class GameView : Node2D
                 Neon.Center(c, Neon.Label, "VERSUCH ES NOCHMAL", box.Position.X, box.Size.X, box.Position.Y + 68, 10, Neon.Text);
             else
             {
-                Neon.Center(c, Neon.Label, $"{_world.Status.Score} PUNKTE", box.Position.X, box.Size.X, box.Position.Y + 64, 14, Neon.Gold);
-                if (!_test && _world.Status.Score > Settings.Current.Hiscore(LevelFile) && Neon.BlinkOn)
+                Neon.Center(c, Neon.Label, $"{GameWorld.Status.Score} PUNKTE", box.Position.X, box.Size.X, box.Position.Y + 64, 14, Neon.Gold);
+                if (!IsTestRun && GameWorld.Status.Score > Settings.Current.Hiscore(LevelFile) && Neon.BlinkOn)
                     Neon.Center(c, Neon.Label, "NEUER HISCORE!", box.Position.X, box.Size.X, box.Position.Y + 86, 10, Neon.Cream);
             }
             Neon.Center(c, Neon.Label, lost ? "ENTER NOCHMAL · ESC MENÜ" : "ENTER WEITER", box.Position.X, box.Size.X, box.End.Y - 26, 9, Neon.Hint);
         }
-        if (_phase == Phase.Paused)
+        if (CurrentPhase == Phase.Paused)
         {
             var box = new Rect2(178, 170, 220, 90);
             Neon.PanelBox(c, box);
@@ -326,12 +332,12 @@ public partial class GameView : Node2D
         }
     }
 
-    /// <summary>State 0x67: the bonus breakdown after a won level.</summary>
+    // State 0x67: the bonus breakdown after a won level.
     void DrawSummary(CanvasItem c)
     {
         Neon.MenuBackdrop(c, 0.7f);
         Neon.GlowText(c, "GESCHAFFT!", 0, Drawing.ScreenW, 30, 40);
-        var b = _summary;
+        var b = LastSummary;
         var rows = new System.Collections.Generic.List<(string, string)>
         {
             ("LEBENSENERGIE  x5", b.Life.ToString()),
@@ -356,7 +362,7 @@ public partial class GameView : Node2D
         float totalY = panel.End.Y - 44;
         c.DrawRect(new Rect2(panel.Position.X + 20, totalY - 8, panel.Size.X - 40, 2), Neon.PanelLine);
         Neon.Draw(c, Neon.Title, "GESAMT", panel.Position.X + 20, totalY, 22, Neon.Gold);
-        Neon.Right(c, Neon.Title, _world.Status.Score + " PUNKTE", panel.End.X - 20, totalY, 22, Neon.Gold);
+        Neon.Right(c, Neon.Title, GameWorld.Status.Score + " PUNKTE", panel.End.X - 20, totalY, 22, Neon.Gold);
         if (Neon.BlinkOn) Neon.Center(c, Neon.Label, "TASTE DRÜCKEN", 0, Drawing.ScreenW, 418, 12, Neon.Gold);
         Neon.LavaStripe(c);
         Neon.Crt(c);

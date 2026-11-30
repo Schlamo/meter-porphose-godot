@@ -5,17 +5,22 @@ using Godot;
 
 namespace MeterPorphose.View;
 
-/// <summary>State 10: scrollable level list with four cards and a scroll bar.</summary>
-public sealed class LevelSelectScreen : MenuScreen
+/// <summary>
+/// State 10: scrollable level list with four cards and a scroll bar.
+/// </summary>
+internal sealed class LevelSelectScreen : MenuScreen
 {
     const int Visible = 4, ListX = 40, ListW = 548, ListTop = 78, CardH = 78, CardGap = 10;
     const int BarX = 604, BarW = 10;
     const int ListH = Visible * CardH + (Visible - 1) * CardGap;
 
-    List<LevelInfo> _levels = new();
-    int _selected, _top;
+    List<LevelInfo> LevelList { get; set; } = [];
+    int SelectedIndex { get; set; }
+    int Top { get; set; }
 
-    /// <summary>Levels next to the game (levels/) and in the original game folder.</summary>
+    /// <summary>
+    /// Levels next to the game (levels/) and in the original game folder.
+    /// </summary>
     public static IEnumerable<string> LevelDirs()
     {
         if (Paths.IsWeb) { yield return "res://levels"; yield return Paths.UserLevelDir; yield break; } // bundled + own
@@ -26,8 +31,8 @@ public sealed class LevelSelectScreen : MenuScreen
 
     public override void OnEnter()
     {
-        _levels = LevelInfo.Scan(LevelDirs());
-        _selected = Math.Clamp(_selected, 0, Math.Max(0, _levels.Count - 1));
+        LevelList = LevelInfo.Scan(LevelDirs());
+        SelectedIndex = Math.Clamp(SelectedIndex, 0, Math.Max(0, LevelList.Count - 1));
     }
 
     static Rect2 CardRect(int slot) => new(ListX, ListTop + slot * (CardH + CardGap), ListW, CardH);
@@ -37,18 +42,18 @@ public sealed class LevelSelectScreen : MenuScreen
         Neon.MenuBackdrop(c, 0.62f);
         Neon.GlowText(c, "LEVEL WÄHLEN", 0, Drawing.ScreenW, 22, 34, shadow: 3);
 
-        for (int i = 0; i < Math.Min(Visible, _levels.Count - _top); i++)
-            DrawCard(c, _levels[_top + i], CardRect(i), _top + i == _selected);
-        if (_levels.Count == 0)
+        for (int i = 0; i < Math.Min(Visible, LevelList.Count - Top); i++)
+            DrawCard(c, LevelList[Top + i], CardRect(i), Top + i == SelectedIndex);
+        if (LevelList.Count == 0)
             Neon.Center(c, Neon.Label, "KEINE LEVEL GEFUNDEN", 0, Drawing.ScreenW, 200, 14, Neon.Text);
 
         // scroll bar
         c.DrawRect(new Rect2(BarX, ListTop, BarW, ListH), new Color(0.16f, 0.07f, 0.03f));
         Neon.Outline(c, new Rect2(BarX, ListTop, BarW, ListH), Neon.PanelLineDim, 1);
-        if (_levels.Count > 1)
+        if (LevelList.Count > 1)
         {
-            float thumbH = Math.Max(24, ListH * Math.Min(1f, Visible / (float)_levels.Count));
-            float y = ListTop + (ListH - thumbH) * _selected / (_levels.Count - 1);
+            float thumbH = Math.Max(24, ListH * Math.Min(1f, Visible / (float)LevelList.Count));
+            float y = ListTop + (ListH - thumbH) * SelectedIndex / (LevelList.Count - 1);
             c.DrawRect(new Rect2(BarX, y, BarW, thumbH), Neon.Glow);
         }
 
@@ -89,26 +94,26 @@ public sealed class LevelSelectScreen : MenuScreen
         else if (IsNext(key)) Move(1);
     }
 
-    void Move(int d) => Select(_selected + d);
+    void Move(int d) => Select(SelectedIndex + d);
 
     void Select(int i)
     {
-        _selected = Math.Clamp(i, 0, Math.Max(0, _levels.Count - 1));
-        if (_selected < _top) _top = _selected;
-        if (_selected > _top + Visible - 1) _top = _selected - (Visible - 1);
+        SelectedIndex = Math.Clamp(i, 0, Math.Max(0, LevelList.Count - 1));
+        if (SelectedIndex < Top) Top = SelectedIndex;
+        if (SelectedIndex > Top + Visible - 1) Top = SelectedIndex - (Visible - 1);
     }
 
     void StartSelected()
     {
-        if (_levels.Count == 0) return;
+        if (LevelList.Count == 0) return;
         Audio.Play(Sim.Sfx.Woosh);
-        Host.StartLevel(_levels[_selected]);
+        Host.StartLevel(LevelList[SelectedIndex]);
     }
 
     int? CardAt(Vector2 p)
     {
         for (int slot = 0; slot < Visible; slot++)
-            if (CardRect(slot).HasPoint(p) && _top + slot < _levels.Count) return _top + slot;
+            if (CardRect(slot).HasPoint(p) && Top + slot < LevelList.Count) return Top + slot;
         return null;
     }
 
@@ -116,13 +121,13 @@ public sealed class LevelSelectScreen : MenuScreen
 
     void ScrollTo(float y)
     {
-        if (_levels.Count > 0) Select((int)Math.Round(Math.Clamp((y - ListTop) / ListH, 0, 1) * (_levels.Count - 1)));
+        if (LevelList.Count > 0) Select((int)Math.Round(Math.Clamp((y - ListTop) / ListH, 0, 1) * (LevelList.Count - 1)));
     }
 
     public override void OnMouseMove(Vector2 pos, bool leftHeld)
     {
         if (OnScrollBar(pos) && leftHeld) ScrollTo(pos.Y);
-        else if (CardAt(pos) is { } i) _selected = i;
+        else if (CardAt(pos) is { } i) SelectedIndex = i;
     }
 
     public override void OnMouseButton(MouseButton button, Vector2 pos)
@@ -133,7 +138,7 @@ public sealed class LevelSelectScreen : MenuScreen
             case MouseButton.WheelUp: Move(-1); break;
             case MouseButton.WheelDown: Move(1); break;
             case MouseButton.Left when OnScrollBar(pos): ScrollTo(pos.Y); break;
-            case MouseButton.Left when CardAt(pos) is { } i: _selected = i; StartSelected(); break;
+            case MouseButton.Left when CardAt(pos) is { } i: SelectedIndex = i; StartSelected(); break;
         }
     }
 }

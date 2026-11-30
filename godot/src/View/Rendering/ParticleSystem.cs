@@ -5,7 +5,7 @@ using MeterPorphose.Sim;
 
 namespace MeterPorphose.View;
 
-public enum Blend { Mix, Add, Sub }
+internal enum Blend { Mix, Add, Sub }
 
 /// <summary>
 /// Data-driven description of one particle kind. Values come from the original's effect update and draw
@@ -17,7 +17,7 @@ public enum Blend { Mix, Add, Sub }
 /// <param name="Alpha">Opacity 0..1 for a given age in ticks.</param>
 /// <param name="Gravity">Added to the vertical speed per tick (px/tick²).</param>
 /// <param name="Spin">Drawn rotated around its centre; the angle follows the x position like the original.</param>
-public sealed record ParticleStyle(
+internal sealed record ParticleStyle(
     float Lifetime, Blend Blend, Func<float, int> Frame, Func<float, float> Alpha,
     float Gravity = 0, bool Spin = false);
 
@@ -26,22 +26,27 @@ public sealed record ParticleStyle(
 /// particles (<see cref="World.ParticleSpawned"/>); they live and fade here, in world coordinates, and are
 /// batched into one draw layer per blend mode.
 /// </summary>
-public sealed class ParticleSystem
+internal sealed class ParticleSystem
 {
     struct Particle
     {
-        public int Kind;
-        public float X, Y, VX, VY, Age, Alpha0;
-        public string Text;
+        public int Kind { get; set; }
+        public float X { get; set; }
+        public float Y { get; set; }
+        public float VX { get; set; }
+        public float VY { get; set; }
+        public float Age { get; set; }
+        public float Alpha0 { get; set; }
+        public string Text { get; set; }
     }
 
     const int Capacity = 4096;
-    /// <summary>Freed prisoners fly up until they are this far above their start.</summary>
+    // Freed prisoners fly up until they are this far above their start.
     const float PrisonerFlight = 1200;
 
     static float Fade(float age, float perTick, float max = 255) => Mathf.Clamp((max - age * perTick) / 255f, 0, 1);
 
-    static readonly Dictionary<int, ParticleStyle> Styles = new()
+    static Dictionary<int, ParticleStyle> Styles { get; } = new()
     {
         [EffectId.Smoke] = new(8, Blend.Add, a => Math.Clamp((int)a - 1, 0, 6), _ => 0x80 / 255f),
         [EffectId.Flame] = new(8, Blend.Add, a => Math.Clamp((int)a + 6, 7, 13), _ => 0xA0 / 255f),
@@ -62,48 +67,48 @@ public sealed class ParticleSystem
         [EffectId.Sparkle] = new(10, Blend.Add, _ => 0x30, a => Fade(a, 25)),
     };
 
-    readonly Particle[] _items = new Particle[Capacity];
-    int _count;
-    readonly World _world;
-    readonly Random _rng = new();
+    Particle[] Items { get; } = new Particle[Capacity];
+    int Count { get; set; }
+    World GameWorld { get; }
+    Random Rng { get; } = new();
 
     public ParticleSystem(World world)
     {
-        _world = world;
+        GameWorld = world;
         world.ParticleSpawned += Add;
     }
 
-    public void Clear() => _count = 0;
+    public void Clear() => Count = 0;
 
     void Add(ParticleSpawn s)
     {
         if (!Styles.ContainsKey(s.Kind)) return;
-        if (_count == Capacity) _count--; // drop the newest rather than grow without bound
-        _items[_count++] = new Particle
+        if (Count == Capacity) Count--; // drop the newest rather than grow without bound
+        Items[Count++] = new Particle
         {
             Kind = s.Kind, X = s.X, Y = s.Y, VX = s.VX, VY = s.VY, Text = s.Text,
-            Alpha0 = s.Kind == EffectId.Bubble ? (100 + _rng.Next(29)) / 255f : 1,
+            Alpha0 = s.Kind == EffectId.Bubble ? (100 + Rng.Next(29)) / 255f : 1,
         };
     }
 
     /// <param name="ticks">Elapsed time in simulation ticks (fractional).</param>
     public void Update(float ticks)
     {
-        for (int i = 0; i < _count; i++)
+        for (int i = 0; i < Count; i++)
         {
-            ref var p = ref _items[i];
+            ref var p = ref Items[i];
             var style = Styles[p.Kind];
             p.Age += ticks;
             switch (p.Kind)
             {
                 case EffectId.Bubble:
                     p.Y -= ticks;
-                    if (_rng.NextDouble() < ticks / 4) p.X += _rng.Next(3) - 1;
-                    if (!_world.IsWaterAt((int)p.X, (int)p.Y)) p.Age = float.MaxValue;
+                    if (Rng.NextDouble() < ticks / 4) p.X += Rng.Next(3) - 1;
+                    if (!GameWorld.IsWaterAt((int)p.X, (int)p.Y)) p.Age = float.MaxValue;
                     break;
                 case EffectId.LavaBubble:
                     p.X += p.VX * ticks;
-                    p.Y = _world.Lava.Position - 12;
+                    p.Y = GameWorld.Lava.Position - 12;
                     break;
                 default:
                     p.VY += style.Gravity * ticks;
@@ -113,17 +118,19 @@ public sealed class ParticleSystem
             }
             bool gone = p.Age >= style.Lifetime ||
                         (p.Kind == EffectId.FreedPrisoner && p.Age * -p.VY > PrisonerFlight);
-            if (gone) _items[i--] = _items[--_count];
+            if (gone) Items[i--] = Items[--Count];
         }
     }
 
-    /// <summary>Draws all particles of one blend mode; <paramref name="cam"/> is the camera's top row.</summary>
+    /// <summary>
+    /// Draws all particles of one blend mode; <paramref name="cam"/> is the camera's top row.
+    /// </summary>
     public void Draw(CanvasItem c, Blend blend, float cam, bool showTexts)
     {
         var fx = Sprites.Effects;
-        for (int i = 0; i < _count; i++)
+        for (int i = 0; i < Count; i++)
         {
-            ref var p = ref _items[i];
+            ref var p = ref Items[i];
             var style = Styles[p.Kind];
             if (style.Blend != blend) continue;
             float x = Mathf.Round(p.X), y = Mathf.Round(p.Y - cam);
@@ -164,8 +171,10 @@ public sealed class ParticleSystem
     }
 }
 
-/// <summary>A canvas layer that draws through a callback, optionally with a blend material.</summary>
-public partial class DrawLayer : Node2D
+/// <summary>
+/// A canvas layer that draws through a callback, optionally with a blend material.
+/// </summary>
+internal sealed partial class DrawLayer : Node2D
 {
     public Action<CanvasItem> OnDraw { get; init; }
 

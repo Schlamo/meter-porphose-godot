@@ -1,15 +1,19 @@
 namespace MeterPorphose.Sim;
 
-/// <summary>Per-type object data (original layout: 9 ints per type).</summary>
+/// <summary>
+/// Per-type object data (original layout: 9 ints per type).
+/// </summary>
 /// <param name="L">Hitbox left offset relative to the position (negative).</param>
 /// <param name="T">Hitbox top offset relative to the position (negative).</param>
-public sealed record ObjectDef(string Name, int Life, int L, int T, int W, int H, int Speed, int JumpX, int JumpY);
+internal sealed record ObjectDef(string Name, int Life, int L, int T, int W, int H, int Speed, int JumpX, int JumpY);
 
-/// <summary>All object types, loaded once from data/objects.ini.</summary>
-public static class ObjectCatalog
+/// <summary>
+/// All object types, loaded once from data/objects.ini.
+/// </summary>
+internal static class ObjectCatalog
 {
     public const int Count = 0x54;
-    static readonly ObjectDef[] Defs = new ObjectDef[Count];
+    static ObjectDef[] Defs { get; } = new ObjectDef[Count];
 
     public static ObjectDef Get(int id) => id is >= 0 and < Count ? Defs[id] : Defs[0];
 
