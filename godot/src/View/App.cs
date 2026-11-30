@@ -58,7 +58,7 @@ public sealed partial class App : Node2D, IMenuHost
         else if (level != null || play != null) StartLevel(level ?? "res://levels/demo.pml", play);
         else
         {
-            Audio.Music.Play("Menu.mid");
+            Audio.Music.Play("Menu");
             if (ShotPath != null) ScreenshotSoon();
         }
     }
@@ -99,7 +99,6 @@ public sealed partial class App : Node2D, IMenuHost
 
     public override void _Process(double delta)
     {
-        Audio.Music.Update(delta);
         // the browser canvas is resized after start-up without a reliable SizeChanged signal
         if (GetViewportRect().Size != LayoutSize) UpdateLayout();
         if (Game == null && !InEditor) { QueueRedraw(); CrtLayer.QueueRedraw(); } // blinking cursor and hints
@@ -199,7 +198,7 @@ public sealed partial class App : Node2D, IMenuHost
         Game = new GameView(data, name);
         Game.Exited += _ => CallDeferred(nameof(EndTest));
         AddChild(Game);
-        Audio.Music.Play("Ritter.mid");
+        Audio.Music.Play("Ritter");
     }
 
     void EndTest()
@@ -210,7 +209,7 @@ public sealed partial class App : Node2D, IMenuHost
         LevelEditor.Visible = true;
         EditorResolution(true);
         LevelEditor.Resume();
-        Audio.Music.Play("Menu.mid");
+        Audio.Music.Play("Menu");
     }
     void IMenuHost.StartLevel(LevelInfo level) => StartLevel(level.Path);
     public void Quit() => GetTree().CreateTimer(0.4).Timeout += () => GetTree().Quit();
@@ -223,7 +222,7 @@ public sealed partial class App : Node2D, IMenuHost
         AddChild(Game);
         CrtLayer.QueueRedraw();
         Highlights.Clear();
-        Audio.Music.Play("Ritter.mid");
+        Audio.Music.Play("Ritter");
         QueueRedraw();
     }
 
@@ -233,7 +232,7 @@ public sealed partial class App : Node2D, IMenuHost
         Game = null;
         if (toMainMenu) ShowMainMenu();
         else ShowLevelSelect();
-        Audio.Music.Play("Menu.mid");
+        Audio.Music.Play("Menu");
     }
 
     // ---------- input and drawing ----------

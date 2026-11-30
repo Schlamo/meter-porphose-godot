@@ -20,24 +20,6 @@ internal static class Paths
         : System.IO.Path.GetDirectoryName(OS.GetExecutablePath());
 
     /// <summary>
-    /// A real file on disk for a res:// path (needed by APIs outside Godot, such as MCI).
-    /// Inside an exported .pck the file is copied to user://cache first.
-    /// </summary>
-    public static string RealFile(string resPath)
-    {
-        var direct = ProjectSettings.GlobalizePath(resPath);
-        if (System.IO.File.Exists(direct)) return direct;
-        if (!FileAccess.FileExists(resPath)) return null;
-        var target = ProjectSettings.GlobalizePath("user://cache/" + resPath["res://".Length..]);
-        if (!System.IO.File.Exists(target))
-        {
-            System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(target)!);
-            System.IO.File.WriteAllBytes(target, FileAccess.GetFileAsBytes(resPath));
-        }
-        return target;
-    }
-
-    /// <summary>
     /// Where the editor saves levels: levels/ next to the game, in the browser user://levels (IndexedDB).
     /// </summary>
     public static string UserLevelDir => IsWeb ? "user://levels" : System.IO.Path.Combine(GameDir, "levels");

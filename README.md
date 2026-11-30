@@ -1,28 +1,75 @@
 # Meter Porphose
 
-A reverse-engineered port of the 2001 game **Peter Morphose** ([petermorphose.de](http://www.petermorphose.de))
-to **Godot 4.7 (C#)** and **WebAssembly**.
+**Meter Porphose** is a port of **Peter Morphose**, a German platformer released as freeware in 2001
+([petermorphose.de](http://www.petermorphose.de)), to **Godot 4.7 (C#)**, running in the browser via **WebAssembly**.
 
-The game rules were recovered from the original `PeterM.exe` and re-implemented from scratch; graphics, sounds and
-levels are extracted from the original game files.
+The original only runs on Windows and is long out of maintenance. This port brings it back in any modern browser:
+same levels, same graphics and sounds, same rules, plus a modern menu and a fully reworked level editor.
 
-## Contents
+## The game
 
-| Folder | What it is |
+You play Meter, who has to climb a tower while lava rises from below. On the way up you collect stars, keys and
+treasures, free prisoners, pull levers and avoid (or fight) enemies. Special items transform Meter for a while:
+
+| Form | Ability |
 | --- | --- |
-| `godot/` | The game and the level editor (Godot 4.7.1 .NET project); `godot/levels` holds the original levels |
-| [`wasm/`](wasm/README.md) | The browser build (2dog): host page, pre-rendered music, build and serve scripts |
+| Panzermeter | Strikes enemies with a sword and breaks blockers |
+| Bogenmeter | Shoots arrows |
+| Glutmeter | Burns everything he touches, goes out in water |
+| Sprengmeter | Throws bombs |
+
+Boots, wings, hourglasses and frost crystals help against the lava. A level is won by reaching the top with
+enough stars.
+
+**Controls:** arrow keys or WASD to move and jump, Space for the form's action (or to pull a lever),
+P to pause, Esc for the menu.
+
+## What this port is
+
+- **Reverse engineered.** The game rules were recovered from the original `PeterM.exe` (decompiled and analysed
+  function by function) and re-implemented from scratch in C#: physics, enemy behaviour, lava, scripts and
+  scoring follow the original.
+- **Original content.** Graphics, sounds, music and all 17 original levels come from the original game files.
+  The MIDI songs are pre-rendered to OGG with the Windows GS sound bank, so they sound as they did back then.
+- **Modern additions.**
+  - A one-page options menu, reachable at any time during the game.
+  - Separate volume sliders for music and sound effects.
+  - Quality and effect settings.
+  - A level editor with tile and object palettes, rectangle and fill tools, copy and paste, undo, context
+    menus, tooltips for every object, a script editor and autosave.
+- **Browser first.** It runs entirely client-side; own levels are stored in the browser and can be
+  downloaded and uploaded as `.pml` files.
+
+The game and editor texts are German, like the original.
+
+## Project layout
+
+| Path | What it is |
+| --- | --- |
+| `godot/` | The game and level editor (Godot 4.7.1 .NET project, the single source) |
+| `godot/levels/` | The original levels plus test levels |
+| `godot/assets/` | Original graphics, sounds and pre-rendered music; fonts |
+| `wasm/` | The browser build ([details](wasm/README.md)) |
 
 ## Building
+
+Requirements: Windows, the .NET SDK and PowerShell. The browser build fetches its own .NET 10 SDK with the
+`wasm-tools` workload on first run.
 
 ```powershell
 wasm\build.ps1   # mirrors godot/ into wasm/game and publishes the browser build
 wasm\serve.ps1   # serves it on http://localhost:8080
 ```
 
-For quick compile checks, `dotnet build` in `godot/` works too.
+The result in `wasm/game/MeterPorphose.web/AppBundle/` is a set of static files (about 25 MB compressed) that
+runs on any web server. For quick compile checks, `dotnet build` in `godot/` is enough.
 
 ## Credits
 
-Peter Morphose is by Julian Raschke and contributors ([petermorphose.de](http://www.petermorphose.de)).
-This port is an unofficial fan project.
+- **Peter Morphose** by Julian Raschke and contributors; the original levels are by their respective authors.
+- Fonts: [Pixelify Sans](https://github.com/eifetx/Pixelify-Sans) and VT323, both under the SIL Open Font License
+  (license texts in `godot/assets/fonts/`).
+- Editor icons: [Lucide](https://lucide.dev) (ISC license).
+- Browser runtime: [2dog](https://2dog.dev).
+
+This is an unofficial fan project.
