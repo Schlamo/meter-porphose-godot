@@ -18,7 +18,7 @@ $env:DOTNET_ROOT = $sdk
 $env:PATH = "$sdk;$env:PATH"
 $env:DOTNET_MULTILEVEL_LOOKUP = '0'
 $env:DOTNET_CLI_TELEMETRY_OPTOUT = '1'
-if (-not ((dotnet workload list) -match 'wasm-tools')) { dotnet workload install wasm-tools }
+if ($env:CI -or -not ((dotnet workload list) -match '^\s*wasm-tools\s')) { dotnet workload install wasm-tools }
 
 if (-not $NoSync) {
     $keep = 'MeterPorphose.csproj', 'MeterPorphose.sln*', 'MeterPorphose.slnx', 'export_presets.cfg', 'global.json',
