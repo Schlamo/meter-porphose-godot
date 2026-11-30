@@ -1,0 +1,2 @@
+# Level files (.pml) are INI data, not Promela
+*.pml linguist-language=INI linguist-detectable=false

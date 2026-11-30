@@ -22,11 +22,10 @@ if (-not ((dotnet workload list) -match 'wasm-tools')) { dotnet workload install
 
 if (-not $NoSync) {
     $keep = 'MeterPorphose.csproj', 'MeterPorphose.sln*', 'MeterPorphose.slnx', 'export_presets.cfg', 'global.json',
-            'Directory.Build.props', 'Directory.Build.targets', 'make_demo.js'
-    robocopy "$root\godot" $game /MIR /XD "$root\godot\.godot" "$root\godot\build" "$root\godot\tests" "$game\.godot" "$game\MeterPorphose.web" "$game\assets\music" /XF @keep /XF *.ogg *.ogg.import /NFL /NDL /NJH /NJS /NP | Out-Null
+            'Directory.Build.props', 'Directory.Build.targets'
+    robocopy "$root\godot" $game /MIR /XD "$root\godot\.godot" "$game\.godot" "$game\MeterPorphose.web" "$game\assets\music" /XF @keep /XF *.ogg *.ogg.import /NFL /NDL /NJH /NJS /NP | Out-Null
     if ($LASTEXITCODE -ge 8) { throw "robocopy failed ($LASTEXITCODE)" }
-    # the original levels and the pre-rendered music go into the .pck
-    Copy-Item "$root\Peter Morphose\*.pml" "$game\levels\" -Force
+    # the pre-rendered music goes into the .pck
     New-Item -ItemType Directory -Force "$game\assets\music" | Out-Null
     Copy-Item "$here\music\*.ogg" "$game\assets\music\" -Force
 }

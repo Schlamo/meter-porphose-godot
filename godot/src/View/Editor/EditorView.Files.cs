@@ -297,7 +297,7 @@ internal sealed partial class EditorView
         fd.FileSelected += p =>
         {
             TryOpenBytes(System.IO.File.ReadAllBytes(p), p, System.IO.Path.GetFileName(p));
-            Exported = !Paths.InDir(p, System.IO.Path.GetFullPath(System.IO.Path.Combine(Paths.GameDir, "..", "Peter Morphose")));
+            Exported = true;
             fd.QueueFree();
         };
         fd.Canceled += fd.QueueFree;

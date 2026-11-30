@@ -1,7 +1,7 @@
 # Meter Porphose – notes for Claude
 
 Godot 4.7 C# port of Peter Morphose (2001). `godot/` is the game and level editor, `wasm/` the browser build
-(2dog, `wasm\build.ps1`, `wasm\serve.ps1`), `re-work/` the reverse-engineering notes (FINDINGS.md) and asset extraction tools, `Peter Morphose/` the original.
+(2dog, `wasm\build.ps1`, `wasm\serve.ps1`). The browser version is the only one that matters; keep only what it needs.
 
 ## C# code style
 
@@ -39,3 +39,4 @@ Use the most recent C# the SDK offers (`<LangVersion>latest</LangVersion>`) and 
 - Godot is in `C:\Tools\Godot 4.7.1`.
 - Build the desktop project with `dotnet build` in `godot/`, the browser version with `wasm\build.ps1`.
 - Commit or push only when asked; the GitHub repository must be private.
+- Keep the READMEs up to date: whenever something they describe changes, update them in the same step.

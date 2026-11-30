@@ -1,7 +1,7 @@
 namespace MeterPorphose.Sim;
 
 /// <summary>
-/// Tile ids and tile classes as decoded from PeterM.exe (see re-work/FINDINGS.md).
+/// Tile ids and tile classes as decoded from PeterM.exe.
 /// </summary>
 internal static class Tile
 {

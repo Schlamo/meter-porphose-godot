@@ -21,8 +21,7 @@ internal sealed class SpriteSheet(Image img, int w, int h, int skip)
 }
 
 /// <summary>
-/// Original graphics: Ritter.pmt (game) and the main form's DXImageList (menu), extracted by
-/// re-work/tools/extract_pmt.py and extract_form.py.
+/// Original graphics: Ritter.pmt (game) and the main form's DXImageList (menu), extracted to assets/orig.
 /// </summary>
 internal static class Sprites
 {

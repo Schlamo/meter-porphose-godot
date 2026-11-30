@@ -1,32 +1,33 @@
-# Meter Porphose im Browser (WebAssembly)
+# Meter Porphose in the browser (WebAssembly)
 
-Godot 4.7 kann C#-Projekte offiziell nicht fürs Web exportieren. Diese Version nutzt deshalb
-[2dog](https://2dog.dev): Godot (4.7.2) und unser C#-Code laufen zusammen als .NET-`browser-wasm`-Build.
+Godot 4.7 cannot officially export C# projects to the web. This version therefore uses
+[2dog](https://2dog.dev): Godot (4.7.2) and our C# code run together as a .NET `browser-wasm` build.
 
-## Bauen und starten
+## Build and run
 
 ```powershell
-.\build.ps1   # spiegelt ../godot nach game/, packt Level + Musik dazu, dotnet publish
+.\build.ps1   # mirrors ../godot into game/, adds the music, runs dotnet publish
 .\serve.ps1   # http://localhost:8080
 ```
 
-Ergebnis: `game/MeterPorphose.web/AppBundle/` – statische Dateien, laufen auf jedem Webserver
-(~25 MB komprimiert, `.br`/`.gz` liegen daneben).
+Output: `game/MeterPorphose.web/AppBundle/` – static files that run on any web server
+(~25 MB compressed, `.br`/`.gz` files sit next to them).
 
-`build.ps1` nutzt ein eigenes .NET-10-SDK mit `wasm-tools` in `C:\Tools\dotnet-wasm`
-(ohne Adminrechte installiert; fehlt es, wird es automatisch geholt).
+`build.ps1` uses its own .NET 10 SDK with `wasm-tools` in `C:\Tools\dotnet-wasm`
+(installed without admin rights; fetched automatically if missing).
 
-## Aufbau
+## Structure
 
-- `../godot` bleibt die einzige Quelle. `game/` ist eine Spiegelung davon, außer den Dateien, die
-  2dog für den Web-Host angepasst hat: `MeterPorphose.csproj` (net10.0, 2dog.godotsharp),
-  `MeterPorphose.slnx`, `export_presets.cfg` (Preset „Web“), `global.json`, `Directory.Build.*`
-  und der Host `game/MeterPorphose.web/` (Ladeseite in `wwwroot/index.html`).
-- Level: die Original-`.pml` aus `../Peter Morphose` landen in `res://levels` im `.pck`.
-- Musik: Windows-MCI gibt es im Browser nicht. `music/*.ogg` sind die beiden MIDI-Songs, vorab mit
-  der Windows-GS-Klangbank (gm.dls, spessasynth) gerendert – klingt wie im Original unter Windows.
-- Web-Weichen im Spielcode (`Paths.IsWeb`): Level aus `res://`, Musik als OGG, kein „Beenden“,
-  keine Fenstergrößen-Anpassung. Optionen und Highscores speichert Godot in `user://` (IndexedDB).
-- Leveleditor (Hauptmenü → LEVELEDITOR): eigene Level speichert er im Browser unter `user://levels`
-  (IndexedDB); sie erscheinen in der Levelliste. „Datei → Level herunterladen/hochladen“ tauscht
-  `.pml`-Dateien mit dem Rechner aus (JavaScriptBridge).
+- `../godot` stays the single source. `game/` is a mirror of it, except for the files 2dog adapted
+  for the web host: `MeterPorphose.csproj` (net10.0, 2dog.godotsharp), `MeterPorphose.slnx`,
+  `export_presets.cfg` (preset "Web"), `global.json`, `Directory.Build.*` and the host
+  `game/MeterPorphose.web/` (loading page in `wwwroot/index.html`).
+- Levels: the original `.pml` files and our own test levels live in `../godot/levels` and end up as
+  `res://levels` in the `.pck`.
+- Music: Windows MCI does not exist in the browser. `music/*.ogg` are the two MIDI songs, pre-rendered
+  with the Windows GS sound bank (gm.dls, spessasynth), so they sound like the original on Windows.
+- Web switches in the game code (`Paths.IsWeb`): levels from `res://`, music as OGG, no "Quit",
+  no window resizing. Godot stores options and hiscores in `user://` (IndexedDB).
+- Level editor (main menu → LEVELEDITOR): own levels are saved in the browser under `user://levels`
+  (IndexedDB) and appear in the level list. The menu entries "Import (hochladen)" and "Export (herunterladen)" exchange `.pml`
+  files with the computer (JavaScriptBridge).

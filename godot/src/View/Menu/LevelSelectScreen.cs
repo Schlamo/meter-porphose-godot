@@ -19,14 +19,12 @@ internal sealed class LevelSelectScreen : MenuScreen
     int Top { get; set; }
 
     /// <summary>
-    /// Levels next to the game (levels/) and in the original game folder.
+    /// Bundled levels (levels/) and the player's own.
     /// </summary>
     public static IEnumerable<string> LevelDirs()
     {
         if (Paths.IsWeb) { yield return "res://levels"; yield return Paths.UserLevelDir; yield break; } // bundled + own
-        var root = Paths.GameDir;
-        yield return Path.Combine(root, "levels");
-        yield return Path.GetFullPath(Path.Combine(root, "..", "Peter Morphose"));
+        yield return Path.Combine(Paths.GameDir, "levels");
     }
 
     public override void OnEnter()

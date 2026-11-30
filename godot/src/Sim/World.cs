@@ -40,7 +40,7 @@ internal sealed record SimOptions(int EffectsPercent = 100, bool Blood = false, 
 
 /// <summary>
 /// Deterministic per-tick simulation of one level. All rules are integer and ported from PeterM.exe
-/// (reference: re-work/FINDINGS.md). The world only coordinates;
+/// The world only coordinates;
 /// the rules live in the systems below.
 /// </summary>
 internal sealed class World

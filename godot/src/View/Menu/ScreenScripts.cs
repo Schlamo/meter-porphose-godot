@@ -7,7 +7,7 @@ namespace MeterPorphose.View;
 
 /// <summary>
 /// Help pages and credits as lists of draw calls, converted from the decompiled original
-/// (re-work/tools/menu_screens.py → assets/orig/screens.json).
+/// (assets/orig/screens.json).
 /// </summary>
 internal static class ScreenScripts
 {
