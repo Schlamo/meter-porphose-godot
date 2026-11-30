@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Linq;
 using Godot;
 using MeterPorphose.Sim;
+using static MeterPorphose.Localization;
 
 namespace MeterPorphose.View.Editor;
 
@@ -82,10 +83,10 @@ internal static class ScriptLint
         else
         {
             int open = line.IndexOf('(');
-            if (open < 0) { Error("Erwartet: ziel(bedingung):befehl, z. B. " + target + "(always):message Hallo"); return; }
+            if (open < 0) { Error(string.Format(Tr("Erwartet: ziel(bedingung):befehl, z. B. {0}(always):message Hallo"), target)); return; }
             var t = line[..open];
-            if (!Targets.Contains(t)) { Error($"Unbekanntes Ziel „{t}“ (do, player oder lava)."); return; }
-            if (target == "do" && t != "do") Warn($"Hier läuft nur do(…); „{t}“ gilt für Zeilenskripte.");
+            if (!Targets.Contains(t)) { Error(string.Format(Tr("Unbekanntes Ziel „{0}“ (do, player oder lava)."), t)); return; }
+            if (target == "do" && t != "do") Warn(string.Format(Tr("Hier läuft nur do(…); „{0}“ gilt für Zeilenskripte."), t));
             if (target != "do" && t == "do") Warn("In Zeilenskripten laufen nur player(…) und lava(…).");
             int close = line.IndexOf(')', open);
             if (close < 0) { Error("Die Klammer ) fehlt."); return; }
@@ -98,9 +99,9 @@ internal static class ScriptLint
                     {
                         var c = conds.Substring(k * 10, 9);
                         if (k > 0 && conds[k * 10 - 1] != '&') Error("Mehrere Bedingungen werden mit & verbunden.");
-                        if ("=!<>{}\"'".IndexOf(c[4]) < 0) Error($"Unbekannter Vergleich „{c[4]}“ in „{c}“ (= ! < > {{ }} \" ').");
-                        if (!IsValue(c[..4])) Warn($"„{c[..4]}“ ist kein Wert (4 Hex-Ziffern oder Variable).");
-                        if (!IsValue(c[5..])) Warn($"„{c[5..]}“ ist kein Wert (4 Hex-Ziffern oder Variable).");
+                        if ("=!<>{}\"'".IndexOf(c[4]) < 0) Error(string.Format(Tr("Unbekannter Vergleich „{0}“ in „{1}“ (= ! < > {{ }} \" ')."), c[4], c));
+                        if (!IsValue(c[..4])) Warn(string.Format(Tr("„{0}“ ist kein Wert (4 Hex-Ziffern oder Variable)."), c[..4]));
+                        if (!IsValue(c[5..])) Warn(string.Format(Tr("„{0}“ ist kein Wert (4 Hex-Ziffern oder Variable)."), c[5..]));
                     }
             }
             if (close + 1 >= line.Length || line[close + 1] != ':') { Error("Nach der Bedingung folgt ein Doppelpunkt: …):befehl"); return; }
@@ -111,19 +112,19 @@ internal static class ScriptLint
         if (known.Name == null)
         {
             var word = cmd.Split(' ')[0];
-            Error($"Unbekannter Befehl „{word}“.");
+            Error(string.Format(Tr("Unbekannter Befehl „{0}“."), word));
             return;
         }
-        if (cmd.Length < known.MinLength) Error($"Zu kurz für {known.Name.Trim()}: {known.Usage} (Werte vierstellig hexadezimal).");
+        if (cmd.Length < known.MinLength) Error(string.Format(Tr("Zu kurz für {0}: {1} (Werte vierstellig hexadezimal)."), known.Name.Trim(), known.Usage));
         switch (known.Name)
         {
             case "set " or "add " or "mul " or "div " when cmd.Length >= 13:
-                if (!IsVariable(cmd.Substring(4, 4))) Warn($"„{cmd.Substring(4, 4)}“ ist keine Variable.");
-                if (!IsValue(cmd[9..].Trim())) Warn($"„{cmd[9..].Trim()}“ ist kein Wert (z. B. 0010 oder -0010).");
+                if (!IsVariable(cmd.Substring(4, 4))) Warn(string.Format(Tr("„{0}“ ist keine Variable."), cmd.Substring(4, 4)));
+                if (!IsValue(cmd[9..].Trim())) Warn(string.Format(Tr("„{0}“ ist kein Wert (z. B. 0010 oder -0010)."), cmd[9..].Trim()));
                 break;
             case "sound ":
                 var s = cmd[6..].Trim();
-                if (!Sounds.Contains(s)) Warn($"Unbekannter Sound „{s}“.");
+                if (!Sounds.Contains(s)) Warn(string.Format(Tr("Unbekannter Sound „{0}“."), s));
                 break;
         }
     }
@@ -169,7 +170,7 @@ internal sealed partial class EditorView
             Text = script.Replace("\\", "\n"),
             SizeFlagsVertical = SizeFlags.ExpandFill,
             GuttersDrawLineNumbers = true,
-            PlaceholderText = target + "(always):message Hallo Welt!",
+            PlaceholderText = target + Tr("(always):message Hallo Welt!"),
             SyntaxHighlighter = ScriptLint.Highlighter(),
             CodeCompletionEnabled = false,
             ScrollFitContentHeight = false,
@@ -178,7 +179,7 @@ internal sealed partial class EditorView
         var issues = new RichTextLabel { FitContent = true, BbcodeEnabled = true, CustomMinimumSize = new Vector2(0, 22), ScrollActive = false };
         issues.AddThemeFontSizeOverride("normal_font_size", EditorTheme.SmallSize);
         left.AddChild(issues);
-        left.AddChild(Hint($"Eine Anweisung pro Zeile: {target}(bedingung):befehl parameter. Eine Zeile mit _ am Anfang läuft nur, wenn die vorige Bedingung zutraf."));
+        left.AddChild(Hint(string.Format(Tr("Eine Anweisung pro Zeile: {0}(bedingung):befehl parameter. Eine Zeile mit _ am Anfang läuft nur, wenn die vorige Bedingung zutraf."), target)));
 
         void Lint()
         {
@@ -188,8 +189,8 @@ internal sealed partial class EditorView
                 edit.SetLineBackgroundColor(g.Key, g.Any(f => f.Error) ? new Color(0.8f, 0.1f, 0.05f, 0.28f) : new Color(0.9f, 0.6f, 0.1f, 0.18f));
             if (found.Count == 0) { issues.Text = "[color=#7fd17f]Keine Fehler gefunden.[/color]"; return; }
             issues.Text = string.Join("\n", found.Take(6).Select(f =>
-                $"[color={(f.Error ? "#ff7a5c" : "#ffd23c")}]Zeile {f.Line + 1}:[/color] {f.Text.Replace("[", "[lb]")}"))
-                + (found.Count > 6 ? $"\n… und {found.Count - 6} weitere" : "");
+                $"[color={(f.Error ? "#ff7a5c" : "#ffd23c")}]{string.Format(Tr("Zeile {0}"), f.Line + 1)}:[/color] {f.Text.Replace("[", "[lb]")}"))
+                + (found.Count > 6 ? "\n" + string.Format(Tr("… und {0} weitere"), found.Count - 6) : "");
         }
         edit.TextChanged += Lint;
         Lint();

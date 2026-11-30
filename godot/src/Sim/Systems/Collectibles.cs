@@ -1,4 +1,5 @@
 using System;
+using static MeterPorphose.Localization;
 
 namespace MeterPorphose.Sim;
 
@@ -79,7 +80,7 @@ internal sealed class Collectibles(World world)
                 world.Play(Sfx.StarCollect);
                 Status.Score += 2;
                 Status.Stars++;
-                Fx.TextAtPlayer("Nr. " + Status.Stars, item);
+                Fx.TextAtPlayer(string.Format(Tr("Nr. {0}"), Status.Stars), item);
                 Sparkle(item, 2);
                 return true;
             case >= ObjectId.TreasureFirst and <= ObjectId.TreasureLast:
@@ -96,7 +97,7 @@ internal sealed class Collectibles(World world)
                 return true;
             case ObjectId.TurboBoots or ObjectId.JumpBoots or ObjectId.Wings:
                 world.Play(Sfx.Morph);
-                Fx.TextAtPlayer(item.Def.Name + "!", item, slow: true);
+                Fx.TextAtPlayer(Tr(item.Def.Name) + "!", item, slow: true);
                 if (item.Id == ObjectId.TurboBoots) Status.TurboTime = 330;
                 else if (item.Id == ObjectId.JumpBoots) Status.JumpTime = 330;
                 else Status.FlyTime = 88;
@@ -142,7 +143,7 @@ internal sealed class Collectibles(World world)
                 int form = item.Id - ObjectId.MorpherFirst + 1;
                 if (p.Id == form) return false;
                 world.Moves.Morph(form);
-                Fx.TextAtPlayer(p.Def.Name + "!", item, slow: true);
+                Fx.TextAtPlayer(Tr(p.Def.Name) + "!", item, slow: true);
                 Sparkle(item, 5);
                 return true;
             }

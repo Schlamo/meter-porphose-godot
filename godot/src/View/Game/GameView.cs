@@ -1,6 +1,7 @@
 using System;
 using Godot;
 using MeterPorphose.Sim;
+using static MeterPorphose.Localization;
 
 namespace MeterPorphose.View;
 
@@ -318,7 +319,7 @@ internal sealed partial class GameView : Node2D
                 Neon.Center(c, Neon.Label, "VERSUCH ES NOCHMAL", box.Position.X, box.Size.X, box.Position.Y + 68, 10, Neon.Text);
             else
             {
-                Neon.Center(c, Neon.Label, $"{GameWorld.Status.Score} PUNKTE", box.Position.X, box.Size.X, box.Position.Y + 64, 14, Neon.Gold);
+                Neon.Center(c, Neon.Label, string.Format(Tr("{0} PUNKTE"), GameWorld.Status.Score), box.Position.X, box.Size.X, box.Position.Y + 64, 14, Neon.Gold);
                 if (!IsTestRun && GameWorld.Status.Score > Settings.Current.Hiscore(LevelFile) && Neon.BlinkOn)
                     Neon.Center(c, Neon.Label, "NEUER HISCORE!", box.Position.X, box.Size.X, box.Position.Y + 86, 10, Neon.Cream);
             }
@@ -349,8 +350,8 @@ internal sealed partial class GameView : Node2D
         };
         if (b.LavaFreeze is { } freeze)
         {
-            rows.Add(("LAVA-EINFRIERZEIT  x1", freeze + " BILDER"));
-            rows.Add(("ABSTAND ZUR LAVA  x0,1", b.LavaDistance + " PIXEL"));
+            rows.Add(("LAVA-EINFRIERZEIT  x1", string.Format(Tr("{0} BILDER"), freeze)));
+            rows.Add(("ABSTAND ZUR LAVA  x0,1", string.Format(Tr("{0} PIXEL"), b.LavaDistance)));
         }
         var panel = new Rect2(80, 100, 480, 26 + rows.Count * 26 + 56);
         Neon.PanelBox(c, panel);
@@ -363,7 +364,7 @@ internal sealed partial class GameView : Node2D
         float totalY = panel.End.Y - 44;
         c.DrawRect(new Rect2(panel.Position.X + 20, totalY - 8, panel.Size.X - 40, 2), Neon.PanelLine);
         Neon.Draw(c, Neon.Title, "GESAMT", panel.Position.X + 20, totalY, 22, Neon.Gold);
-        Neon.Right(c, Neon.Title, GameWorld.Status.Score + " PUNKTE", panel.End.X - 20, totalY, 22, Neon.Gold);
+        Neon.Right(c, Neon.Title, string.Format(Tr("{0} PUNKTE"), GameWorld.Status.Score), panel.End.X - 20, totalY, 22, Neon.Gold);
         if (Neon.BlinkOn) Neon.Center(c, Neon.Label, "TASTE DRÜCKEN", 0, Drawing.ScreenW, 418, 12, Neon.Gold);
         Neon.LavaStripe(c);
         Neon.Crt(c);

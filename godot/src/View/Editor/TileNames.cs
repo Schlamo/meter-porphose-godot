@@ -1,4 +1,5 @@
 using MeterPorphose.Sim;
+using static MeterPorphose.Localization;
 
 namespace MeterPorphose.View.Editor;
 
@@ -10,7 +11,9 @@ internal static class TileNames
 {
     static string[] Names { get; } = Build();
 
-    public static string Get(byte id) => Names[id];
+    public static string Get(byte id) => id is >= Tile.MorphPlateFirst and <= Tile.MorphPlateLast
+        ? Tr("Verwandlungsplatte: ") + Tr(ObjectCatalog.Get(id - Tile.MorphPlateFirst + 1).Name)
+        : Tr(Names[id]);
 
     static string[] Build()
     {

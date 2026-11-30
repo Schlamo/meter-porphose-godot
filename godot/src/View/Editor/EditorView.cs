@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using MeterPorphose.Sim;
+using static MeterPorphose.Localization;
 
 namespace MeterPorphose.View.Editor;
 
@@ -117,7 +118,7 @@ internal sealed partial class EditorView : Control
     // ---------- names ----------
 
     public static string TileName(byte id) =>
-        $"{TileNames.Get(id)} · #{id:X2} · {(Tile.IsSolid(id) ? "fest" : id >= 0xE0 ? "Spezialteil" : "Hintergrund")}";
+        $"{TileNames.Get(id)} · #{id:X2} · {Localization.Tr(Tile.IsSolid(id) ? "fest" : id >= 0xE0 ? "Spezialteil" : "Hintergrund")}";
 
     public static string ObjectGroup(int id) => id switch
     {
@@ -128,7 +129,7 @@ internal sealed partial class EditorView : Control
         _ => "Effekte",
     };
 
-    public static string ObjectName(int id) => $"{ObjectCatalog.Get(id).Name} (#{id:X2}, {ObjectGroup(id)})";
+    public static string ObjectName(int id) => $"{Localization.Tr(ObjectCatalog.Get(id).Name)} (#{id:X2}, {Localization.Tr(ObjectGroup(id))})";
 
     static (Tool Tool, string Name, Key Key, string Tip)[] Tools { get; } =
     [
@@ -362,7 +363,7 @@ internal sealed partial class EditorView : Control
         var group = new ButtonGroup();
         foreach (var (tool, name, key, tip) in Tools)
         {
-            var b = Fab(ToolIcon(tool), $"{name} ({key}): {tip}", () => SetTool(tool));
+            var b = Fab(ToolIcon(tool), $"{Tr(name)} ({key}): {Tr(tip)}", () => SetTool(tool));
             b.ToggleMode = true;
             b.ButtonGroup = group;
             if (tool == Tool.Select) strip.AddChild(new HSeparator());
@@ -427,7 +428,7 @@ internal sealed partial class EditorView : Control
         SnapAxis.ItemSelected += i =>
         {
             SnapAxisMode = SnapMode.X + (int)i;
-            SetStatus("Einrasten: " + SnapAxisName);
+            SetStatus(string.Format(Tr("Einrasten: {0}"), Tr(SnapAxisName)));
         };
         row.AddChild(SnapAxis);
     }
@@ -437,7 +438,7 @@ internal sealed partial class EditorView : Control
         SnapOn = on;
         SnapCheck.SetPressedNoSignal(on);
         SnapAxis.Disabled = !on;
-        SetStatus(on ? $"Einrasten an: Objekte rücken in die Mitte ihres Teils ({SnapAxisName})." : "Einrasten aus: Objekte werden pixelgenau gesetzt.");
+        SetStatus(on ? string.Format(Tr("Einrasten an: Objekte rücken in die Mitte ihres Teils ({0})."), Tr(SnapAxisName)) : Tr("Einrasten aus: Objekte werden pixelgenau gesetzt."));
     }
 
     void BuildStatusBar()
@@ -579,12 +580,12 @@ internal sealed partial class EditorView : Control
     {
         if (world is not { } w) { HoverText(null); return; }
         int tx = w.X / Tile.Size, ty = w.Y / Tile.Size;
-        var s = $"Zeile {ty}, Spalte {tx} · {w.X:X3}|{w.Y:X4} · {TileName(Doc[tx, ty])}";
+        var s = string.Format(Tr("Zeile {0}, Spalte {1}"), ty, tx) + $" · {w.X:X3}|{w.Y:X4} · {TileName(Doc[tx, ty])}";
         int obj = ObjectAt(w);
-        if (obj >= 0) s = ObjectCatalog.Get(Doc.Objects[obj].Id).Name + " · " + s;
-        else if (obj == PlayerSelection) s = "Spielerstart · " + s;
+        if (obj >= 0) s = Tr(ObjectCatalog.Get(Doc.Objects[obj].Id).Name) + " · " + s;
+        else if (obj == PlayerSelection) s = Tr("Spielerstart") + " · " + s;
         var script = Doc.RowScripts[ty];
-        if (script.Length > 0) s = "Skript · " + s;
+        if (script.Length > 0) s = Tr("Skript") + " · " + s;
         HoverText(s);
     }
 
@@ -624,7 +625,7 @@ internal sealed partial class EditorView : Control
         try { doc = LevelDoc.Load(data); }
         catch (Exception ex) when (ex is System.IO.IOException or FormatException or ArgumentException) { ClearAutosave(); return; }
         var name = path.Length > 0 ? System.IO.Path.GetFileName(path) : "ein neues Level";
-        var dlg = Dialog("Wiederherstellen", new Label { Text = $"Es gibt ungespeicherte Änderungen an {name} („{doc.Title}“).\nWiederherstellen?" }, "Wiederherstellen");
+        var dlg = Dialog("Wiederherstellen", new Label { Text = string.Format(Tr("Es gibt ungespeicherte Änderungen an {0} („{1}“).\nWiederherstellen?"), name, doc.Title) }, "Wiederherstellen");
         ((ConfirmationDialog)dlg).CancelButtonText = "Verwerfen";
         dlg.Confirmed += () =>
         {
@@ -863,7 +864,7 @@ internal sealed partial class EditorView : Control
         if (IsTileTool(t)) { ShowPaletteTab(EditMode.Tiles); Selected = NoSelection; }
         else if (t == Tool.Object) ShowPaletteTab(EditMode.Objects);
         RefreshProps();
-        SetStatus(Tools.First(x => x.Tool == t) is var info ? $"{info.Name}: {info.Tip}" : "");
+        SetStatus(Tools.First(x => x.Tool == t) is var info ? $"{Tr(info.Name)}: {Tr(info.Tip)}" : "");
     }
 
     public void ShowPaletteTab(EditMode m)
@@ -904,7 +905,7 @@ internal sealed partial class EditorView : Control
         for (int y = r.Position.Y; y < r.End.Y; y++)
         for (int x = r.Position.X; x < r.End.X; x++)
             if (!outline || OnRectBorder(r, x, y)) SetTile(new Vector2I(x, y), tile);
-        SetStatus($"{r.Size.X}×{r.Size.Y} {(outline ? "Rahmen" : "Teile")} gesetzt.");
+        SetStatus(string.Format(Tr(outline ? "{0}×{1} Rahmen gesetzt." : "{0}×{1} Teile gesetzt."), r.Size.X, r.Size.Y));
     }
 
     /// <summary>
@@ -931,7 +932,7 @@ internal sealed partial class EditorView : Control
             stack.Push(c + Vector2I.Down);
         }
         Mini.Invalidate();
-        SetStatus($"{n} Teile ersetzt.");
+        SetStatus(string.Format(Tr("{0} Teile ersetzt."), n));
     }
 
     public void PickTile(byte tile)
@@ -940,7 +941,7 @@ internal sealed partial class EditorView : Control
         ShowPaletteTab(EditMode.Tiles);
         PaletteView.Reveal();
         RefreshProps();
-        SetStatus("Aufgenommen: " + TileName(tile));
+        SetStatus(string.Format(Tr("Aufgenommen: {0}"), TileName(tile)));
     }
 
     public void PaletteTile(byte tile)
@@ -949,7 +950,7 @@ internal sealed partial class EditorView : Control
         CurrentTile = tile;
         if (!IsTileTool(CurrentTool) || CurrentTool == Tool.Eraser) SetTool(Tool.Brush);
         RefreshProps();
-        SetStatus("Ausgewählt: " + TileName(tile));
+        SetStatus(string.Format(Tr("Ausgewählt: {0}"), TileName(tile)));
     }
 
     public void PaletteObject(int id)
@@ -957,7 +958,7 @@ internal sealed partial class EditorView : Control
         CurrentObject = id;
         if (CurrentTool != Tool.Object) SetTool(Tool.Object);
         else RefreshProps();
-        SetStatus("Ausgewählt: " + ObjectName(id));
+        SetStatus(string.Format(Tr("Ausgewählt: {0}"), ObjectName(id)));
     }
 
     public void ResetTile(byte id)
@@ -966,7 +967,7 @@ internal sealed partial class EditorView : Control
         Checkpoint();
         Doc.CustomTiles.Remove(id);
         AppliedCustomTiles();
-        Toast($"Kartenteil #{id:X2} ist wieder original.");
+        Toast(string.Format(Tr("Kartenteil #{0:X2} ist wieder original."), id));
     }
 
     void AppliedCustomTiles()
@@ -989,8 +990,8 @@ internal sealed partial class EditorView : Control
         RefreshLevel();
     }
 
-    public void SetCeiling(int row) { Checkpoint(); Doc.LevelTop = Math.Clamp(row, 0, Level.Rows - 1); LevelLinesChanged(); SetStatus($"Leveldecke: Zeile {Doc.LevelTop}"); }
-    public void SetLavaStart(int row) { Checkpoint(); Doc.LavaPos = Math.Clamp(row, 0, Level.Rows); LevelLinesChanged(); SetStatus($"Lava-Start: Zeile {Doc.LavaPos}"); }
+    public void SetCeiling(int row) { Checkpoint(); Doc.LevelTop = Math.Clamp(row, 0, Level.Rows - 1); LevelLinesChanged(); SetStatus(string.Format(Tr("Leveldecke: Zeile {0}"), Doc.LevelTop)); }
+    public void SetLavaStart(int row) { Checkpoint(); Doc.LavaPos = Math.Clamp(row, 0, Level.Rows); LevelLinesChanged(); SetStatus(string.Format(Tr("Lava-Start: Zeile {0}"), Doc.LavaPos)); }
 
     // ---------- objects ----------
 
@@ -1075,8 +1076,8 @@ internal sealed partial class EditorView : Control
         if (Pick != PickState.None && Pick != PickState.Paste) Pick = PickState.None;
         if (index != NoSelection) ShowTab(TabSelection);
         RefreshProps();
-        if (SelectedObject is { } o) SetStatus($"Objekt {Selected}: " + ObjectName(o.Id));
-        else if (index == PlayerSelection) SetStatus("Spielerstart: " + ObjectName(Doc.PlayerId));
+        if (SelectedObject is { } o) SetStatus(string.Format(Tr("Objekt {0}: {1}"), Selected, ObjectName(o.Id)));
+        else if (index == PlayerSelection) SetStatus(string.Format(Tr("Spielerstart: {0}"), ObjectName(Doc.PlayerId)));
     }
 
     public void DeleteAt(Vector2I world)
@@ -1090,7 +1091,7 @@ internal sealed partial class EditorView : Control
         if (SelectedObject is not { } o) return;
         Checkpoint();
         Doc.Objects.RemoveAt(Selected);
-        SetStatus(ObjectCatalog.Get(o.Id).Name + " gelöscht.");
+        SetStatus(string.Format(Tr("{0} gelöscht."), Tr(ObjectCatalog.Get(o.Id).Name)));
         Select(NoSelection);
         UpdateStats();
     }
@@ -1121,7 +1122,7 @@ internal sealed partial class EditorView : Control
         Region = r is { } v && v.Size.X > 0 && v.Size.Y > 0 ? v : null;
         if (Region != null) { Selected = NoSelection; ShowTab(TabSelection); }
         RefreshProps();
-        if (Region is { } g) SetStatus($"Bereich {g.Size.X}×{g.Size.Y} ab Spalte {g.Position.X}, Zeile {g.Position.Y} · Strg+C kopiert, Entf leert");
+        if (Region is { } g) SetStatus(string.Format(Tr("Bereich {0}×{1} ab Spalte {2}, Zeile {3} · Strg+C kopiert, Entf leert"), g.Size.X, g.Size.Y, g.Position.X, g.Position.Y));
     }
 
     public static bool InRegion(Rect2I r, DocObject o) =>
@@ -1148,7 +1149,7 @@ internal sealed partial class EditorView : Control
         if (Region is { } r)
         {
             Clipboard = CopyRegion(r);
-            Toast($"Bereich kopiert ({r.Size.X}×{r.Size.Y}, {Clipboard.Objects.Count} Objekte).");
+            Toast(string.Format(Tr("Bereich kopiert ({0}×{1}, {2} Objekte)."), r.Size.X, r.Size.Y, Clipboard.Objects.Count));
         }
         else if (SelectedObject is { } o)
         {
@@ -1157,7 +1158,7 @@ internal sealed partial class EditorView : Control
             c.X = c.Y = 0;
             clip.Objects.Add(c);
             Clipboard = clip;
-            Toast(ObjectCatalog.Get(o.Id).Name + " kopiert.");
+            Toast(string.Format(Tr("{0} kopiert."), Tr(ObjectCatalog.Get(o.Id).Name)));
         }
         else SetStatus("Zum Kopieren ein Objekt wählen oder mit der Auswahl (V) einen Bereich aufziehen.");
     }
@@ -1188,7 +1189,7 @@ internal sealed partial class EditorView : Control
         int n = Doc.Objects.RemoveAll(o => InRegion(r, o));
         Selected = NoSelection;
         Mini.Invalidate();
-        SetStatus($"Bereich geleert ({n} Objekte gelöscht).");
+        SetStatus(string.Format(Tr("Bereich geleert ({0} Objekte gelöscht)."), n));
         RefreshProps();
         UpdateStats();
     }
@@ -1226,8 +1227,8 @@ internal sealed partial class EditorView : Control
         }
         Region = to;
         RefreshProps();
-        var what = onlyObjects ? $"{moved.Count} Objekte" : $"Bereich mit {moved.Count} Objekten";
-        SetStatus($"{what} verschoben ({d.X} Spalten, {d.Y} Zeilen).");
+        SetStatus(string.Format(Tr(onlyObjects ? "{0} Objekte verschoben ({1} Spalten, {2} Zeilen)." : "Bereich mit {0} Objekten verschoben ({1} Spalten, {2} Zeilen)."),
+            moved.Count, d.X, d.Y));
     }
 
     void Duplicate()
@@ -1238,7 +1239,7 @@ internal sealed partial class EditorView : Control
         c.X = Math.Min(Level.WidthPx - 1, c.X + Tile.Size);
         Doc.Objects.Add(c);
         Select(Doc.Objects.Count - 1);
-        SetStatus("Dupliziert: " + ObjectCatalog.Get(c.Id).Name);
+        SetStatus(string.Format(Tr("Dupliziert: {0}"), Tr(ObjectCatalog.Get(c.Id).Name)));
     }
 
     void StartPaste()
@@ -1299,7 +1300,7 @@ internal sealed partial class EditorView : Control
         if (SelectedLever is not { } lever) return;
         if (index < 0 && lever.Targets.Count >= LevelDoc.MaxLeverTargets)
         {
-            Toast($"Hebel können maximal {LevelDoc.MaxLeverTargets} Ziele haben.");
+            Toast(string.Format(Tr("Hebel können maximal {0} Ziele haben."), LevelDoc.MaxLeverTargets));
             return;
         }
         PickIndex = index;
@@ -1345,7 +1346,7 @@ internal sealed partial class EditorView : Control
         o.Extra = lever.ToString();
         LeverTargetIndex = PickIndex;
         Pick = PickState.None;
-        SetStatus($"Hebelziel {PickIndex + 1}: Spalte {lever.Targets[PickIndex].X}, Zeile {lever.Targets[PickIndex].Y} » #{tile:X2}");
+        SetStatus(string.Format(Tr("Hebelziel {0}: Spalte {1}, Zeile {2}"), PickIndex + 1, lever.Targets[PickIndex].X, lever.Targets[PickIndex].Y) + $" » #{tile:X2}");
         if (CurrentTool == Tool.Object || CurrentTool == Tool.Select) ShowPaletteTab(CurrentTool == Tool.Object ? EditMode.Objects : Mode);
         RefreshProps();
     }

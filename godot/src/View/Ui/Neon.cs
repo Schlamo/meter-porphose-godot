@@ -1,5 +1,6 @@
 using System;
 using Godot;
+using static MeterPorphose.Localization;
 
 namespace MeterPorphose.View;
 
@@ -76,13 +77,15 @@ internal static class Neon
 
     public static float Height(Font f, int size) => f.GetHeight(Scale(f, size));
 
-    public static float Width(Font f, string s, int size) => RawWidth(f, s, Scale(f, size));
+    public static float Width(Font f, string s, int size) => RawWidth(f, Tr(s), Scale(f, size));
 
     static float RawWidth(Font f, string s, int px) => f.GetStringSize(s, HorizontalAlignment.Left, -1, px).X;
 
     // Pixel size and text that fit into maxWidth (≤ 0: no limit).
+    // Texts are translated here, so every caller draws in the current language.
     static (int Px, string Text) Fit(Font f, string s, int size, float maxWidth)
     {
+        s = Tr(s);
         int px = Scale(f, size);
         if (maxWidth <= 0 || RawWidth(f, s, px) <= maxWidth) return (px, s);
         int min = (int)Math.Ceiling(px * 0.75);
@@ -129,6 +132,7 @@ internal static class Neon
     /// </summary>
     public static void GlowText(CanvasItem c, string s, float x, float w, float y, int size, Color? color = null, int shadow = 4)
     {
+        s = Tr(s);
         float tx = x + (w - Width(Title, s, size)) / 2;
         var halo = new Color(Glow, 0.22f);
         for (int r = 3; r >= 1; r--)
@@ -173,8 +177,9 @@ internal static class Neon
             c.DrawRect(r, dim ? new Color(Panel, 0.6f) : Panel);
             Outline(c, r, dim ? PanelLineDim : PanelLine, 2);
         }
-        var font = big || selected ? Title : Label;
-        int size = big ? 22 : selected ? 18 : 14;
+        // highlighted buttons keep their font, only the colours change
+        var font = big ? Title : Label;
+        int size = big ? 22 : 14;
         var color = selected ? Ink : dim ? Muted : Text;
         float ty = r.Position.Y + (r.Size.Y - Height(font, size)) / 2;
         if (trailing == null) Center(c, font, text, r.Position.X, r.Size.X, ty, size, color);

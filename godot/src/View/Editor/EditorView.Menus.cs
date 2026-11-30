@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Godot;
 using MeterPorphose.Sim;
+using static MeterPorphose.Localization;
 
 namespace MeterPorphose.View.Editor;
 
@@ -140,7 +141,7 @@ internal sealed partial class EditorView
     void ObjectMenu(DocObject o)
     {
         var m = new MenuBuilder(UiTheme);
-        m.Header($"{ObjectCatalog.Get(o.Id).Name}  #{o.Id:X2}");
+        m.Header($"{Tr(ObjectCatalog.Get(o.Id).Name)}  #{o.Id:X2}");
         m.Item("Eigenschaften …", () => ShowTab(TabSelection));
         m.Item("Auf den Boden setzen", ToGround);
         m.Item("Im Teil zentrieren", SnapSelected);
@@ -162,12 +163,12 @@ internal sealed partial class EditorView
             m.Header("Einsammelbar");
             m.Check("Durch Schwerkraft beeinflusst", falls, on => SetCollectibleData(o, on, name));
             if (IsNamed(o.Id))
-                m.Item(o.Id == ObjectId.Prisoner ? $"Name ändern … ({(name.Length > 0 ? name : "Carolin")})" : "Text ändern …", () => AskName(o));
+                m.Item(o.Id == ObjectId.Prisoner ? string.Format(Tr("Name ändern … ({0})"), name.Length > 0 ? name : "Carolin") : Tr("Text ändern …"), () => AskName(o));
         }
         else if (IsLever(o.Id))
         {
             var lever = LeverData.Parse(o.Extra);
-            m.Header(lever.Script != null ? "Hebel (Skript)" : $"Hebel ({lever.Targets.Count}/{LevelDoc.MaxLeverTargets} Ziele)");
+            m.Header(lever.Script != null ? Tr("Hebel (Skript)") : string.Format(Tr("Hebel ({0}/{1} Ziele)"), lever.Targets.Count, LevelDoc.MaxLeverTargets));
             if (lever.Script == null)
                 m.Item("+ Ziel hinzufügen …", () => StartLeverTarget(-1), disabled: lever.Targets.Count >= LevelDoc.MaxLeverTargets);
             m.Item(lever.Script != null ? "Skript bearbeiten …" : "Stattdessen Skript …", EditLeverScript);
@@ -191,7 +192,7 @@ internal sealed partial class EditorView
         for (int i = 0; i <= ObjectId.BlastPeter; i++)
         {
             int id = i;
-            form.Radio(ObjectCatalog.Get(i).Name, Doc.PlayerId == i, () => { Checkpoint(); Doc.PlayerId = id; RefreshProps(); });
+            form.Radio(Tr(ObjectCatalog.Get(i).Name), Doc.PlayerId == i, () => { Checkpoint(); Doc.PlayerId = id; RefreshProps(); });
         }
         var dir = m.Sub("Blickrichtung", UiTheme);
         dir.Radio("links", Doc.PlayerDir == 0, () => { Checkpoint(); Doc.PlayerDir = 0; RefreshProps(); });
@@ -206,10 +207,10 @@ internal sealed partial class EditorView
         int cx = world.X / Tile.Size, cy = world.Y / Tile.Size;
         byte tile = Doc[cx, cy];
         var m = new MenuBuilder(UiTheme);
-        m.Header($"Zeile {cy}, Spalte {cx}  ·  #{tile:X2}");
-        m.Item($"Teil #{tile:X2} aufnehmen", () => PickTile(tile));
+        m.Header(string.Format(Tr("Zeile {0}, Spalte {1}"), cy, cx) + $"  ·  #{tile:X2}");
+        m.Item(string.Format(Tr("Teil #{0:X2} aufnehmen"), tile), () => PickTile(tile));
         m.Item("Zusammenhängende Teile füllen", () => FloodFill(new Vector2I(cx, cy), CurrentTile));
-        m.Item(Doc.RowScripts[cy].Length > 0 ? $"Zeilenskript (Zeile {cy}) bearbeiten …" : $"Zeilenskript (Zeile {cy}) anlegen …", () => EditRowScript(cy));
+        m.Item(string.Format(Tr(Doc.RowScripts[cy].Length > 0 ? "Zeilenskript (Zeile {0}) bearbeiten …" : "Zeilenskript (Zeile {0}) anlegen …"), cy), () => EditRowScript(cy));
         if (Clipboard != null) m.Item("Hier einfügen", () => PasteAt(world, false), Ctrl(Key.V));
         if (Region is { } r && r.HasPoint(new Vector2I(cx, cy)))
         {
@@ -217,7 +218,7 @@ internal sealed partial class EditorView
             m.Item("Kopieren", Copy, Ctrl(Key.C));
             m.Item("Ausschneiden", Cut, Ctrl(Key.X));
             m.Item("Leeren", ClearRegion, Key.Delete);
-            m.Item($"Mit #{CurrentTile:X2} füllen", () => FillRect(r, CurrentTile));
+            m.Item(string.Format(Tr("Mit #{0:X2} füllen"), CurrentTile), () => FillRect(r, CurrentTile));
         }
         m.Header("Level");
         m.Item("Leveldecke hierher", () => SetCeiling(cy));

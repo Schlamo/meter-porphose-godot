@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using Godot;
+using static MeterPorphose.Localization;
 
 namespace MeterPorphose.View;
 
@@ -17,6 +18,11 @@ internal sealed class LevelSelectScreen : MenuScreen
     List<LevelInfo> LevelList { get; set; } = [];
     int SelectedIndex { get; set; }
     int Top { get; set; }
+    // The mouse only takes over the selection once it really moves: after keyboard navigation or scrolling,
+    // a small jitter must not snap the selection back to the card under the pointer.
+    Vector2 MouseAnchor { get; set; }
+    bool MouseIdle { get; set; } = true;
+    const float MouseThreshold = 6;
 
     /// <summary>
     /// Bundled levels (levels/) and the player's own.
@@ -78,15 +84,16 @@ internal sealed class LevelSelectScreen : MenuScreen
 
         Neon.Draw(c, Neon.Title, l.Title, x, y + 6, 18, main, r.Size.X - 28 - 100);
         int hs = Settings.Current.Hiscore(l.File);
-        Neon.Right(c, Neon.Label, hs < 0 ? "NEU" : hs + " PKT", right, y + 10, 11, selected ? Neon.Ink : Neon.Gold);
+        Neon.Right(c, Neon.Label, hs < 0 ? "NEU" : string.Format(Tr("{0} PKT"), hs), right, y + 10, 11, selected ? Neon.Ink : Neon.Gold);
         Neon.Draw(c, Neon.Body, l.Desc, x, y + 31, 12, sub, r.Size.X - 28);
-        Neon.Draw(c, Neon.Label, l.Goal.ToUpperInvariant(), x, y + 54, 8, faint, (r.Size.X - 28) * 0.6f);
-        var info = (l.Skill.Length > 0 ? l.Skill + " · " : "") + l.Theme;
+        Neon.Draw(c, Neon.Label, l.Goal.ToUpper(), x, y + 54, 8, faint, (r.Size.X - 28) * 0.6f);
+        var info = (l.Skill.Length > 0 ? Tr(l.Skill) + " · " : "") + Tr(l.Theme);
         Neon.Right(c, Neon.Label, info.ToUpperInvariant(), right, y + 54, 8, faint, (r.Size.X - 28) * 0.37f);
     }
 
     public override void OnKey(Key key, bool echo)
     {
+        MouseIdle = true;
         if (IsConfirm(key) && !echo) StartSelected();
         else if (IsPrev(key)) Move(-1);
         else if (IsNext(key)) Move(1);
@@ -117,6 +124,16 @@ internal sealed class LevelSelectScreen : MenuScreen
 
     static bool OnScrollBar(Vector2 p) => p.X >= BarX - 4 && p.X < BarX + BarW + 8 && p.Y >= ListTop && p.Y < ListTop + ListH;
 
+    // Mouse wheel: scrolls the list itself; the selection stays on the card under the pointer (or in view).
+    void Scroll(int d, Vector2 pos)
+    {
+        Top = Math.Clamp(Top + d, 0, Math.Max(0, LevelList.Count - Visible));
+        if (CardAt(pos) is { } i) SelectedIndex = i;
+        else SelectedIndex = Math.Clamp(SelectedIndex, Top, Math.Min(LevelList.Count - 1, Top + Visible - 1));
+        MouseAnchor = pos;
+        MouseIdle = true;
+    }
+
     void ScrollTo(float y)
     {
         if (LevelList.Count > 0) Select((int)Math.Round(Math.Clamp((y - ListTop) / ListH, 0, 1) * (LevelList.Count - 1)));
@@ -124,8 +141,11 @@ internal sealed class LevelSelectScreen : MenuScreen
 
     public override void OnMouseMove(Vector2 pos, bool leftHeld)
     {
-        if (OnScrollBar(pos) && leftHeld) ScrollTo(pos.Y);
-        else if (CardAt(pos) is { } i) SelectedIndex = i;
+        if (OnScrollBar(pos) && leftHeld) { ScrollTo(pos.Y); return; }
+        if (MouseIdle && pos.DistanceTo(MouseAnchor) < MouseThreshold) return;
+        MouseIdle = false;
+        MouseAnchor = pos;
+        if (CardAt(pos) is { } i) SelectedIndex = i;
     }
 
     public override void OnMouseButton(MouseButton button, Vector2 pos)
@@ -133,8 +153,8 @@ internal sealed class LevelSelectScreen : MenuScreen
         switch (button)
         {
             case MouseButton.Right: Back(); break;
-            case MouseButton.WheelUp: Move(-1); break;
-            case MouseButton.WheelDown: Move(1); break;
+            case MouseButton.WheelUp: Scroll(-1, pos); break;
+            case MouseButton.WheelDown: Scroll(1, pos); break;
             case MouseButton.Left when OnScrollBar(pos): ScrollTo(pos.Y); break;
             case MouseButton.Left when CardAt(pos) is { } i: SelectedIndex = i; StartSelected(); break;
         }

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Text;
 using Godot;
 using MeterPorphose.Sim;
+using static MeterPorphose.Localization;
 
 namespace MeterPorphose.View;
 
@@ -44,6 +45,10 @@ internal sealed class Settings
     /// 0..100.
     /// </summary>
     public int SoundVolume { get; set; } = 60;
+    /// <summary>
+    /// Locale of all texts ("de" or "en"); the system language until the player picks one.
+    /// </summary>
+    public string Locale { get; set; } = Localization.SystemLocale;
 
     /// <summary>
     /// Raised after a volume changed, so the audio can follow immediately.
@@ -71,6 +76,8 @@ internal sealed class Settings
         if (ini.Int("Options", "Version", 1) < 2) s.OldJumping = false;
         s.MusicVolume = Math.Clamp(ini.Int("Options", "MusicVolume", s.MusicVolume), 0, 100);
         s.SoundVolume = Math.Clamp(ini.Int("Options", "SoundVolume", s.SoundVolume), 0, 100);
+        var language = ini.Str("Options", "Language", "");
+        if (language is "de" or "en") s.Locale = language;
         foreach (var (k, v) in ini.Section("Hiscore"))
             if (int.TryParse(v.Trim(), out int n)) s.Hiscores[k] = n;
         return s;
@@ -82,7 +89,7 @@ internal sealed class Settings
         var sb = new StringBuilder("[Options]\n");
         sb.Append($"Music={B(Music)}\nShowStatus={B(ShowStatus)}\nShowTexts={B(ShowTexts)}\nEffects={Effects}\nQuality={Quality}\n");
         sb.Append($"Blood={B(Blood)}\nOldJumping={B(OldJumping)}\nIHateFuchsia={B(IHateFuchsia)}\n");
-        sb.Append($"ModernControls={B(ModernControls)}\n");
+        sb.Append($"ModernControls={B(ModernControls)}\nLanguage={Locale}\n");
         sb.Append($"MusicVolume={MusicVolume}\nSoundVolume={SoundVolume}\nVersion=2\n\n[Hiscore]\n");
         foreach (var (k, v) in Hiscores) sb.Append($"{k}={v}\n");
         using var f = FileAccess.Open(FilePath, FileAccess.ModeFlags.Write);

@@ -1,5 +1,6 @@
 using Godot;
 using MeterPorphose.Sim;
+using static MeterPorphose.Localization;
 
 namespace MeterPorphose.View;
 
@@ -24,6 +25,7 @@ public sealed partial class App : Node2D, IMenuHost
         FitWindowToScreen();
         RenderingServer.SetDefaultClearColor(Color.FromHtml("#0c0402"));
         GetViewport().SizeChanged += UpdateLayout;
+        TranslationServer.SetLocale(Settings.Current.Locale);
         ObjectCatalog.Load(Ini.FromBytes(FileAccess.GetFileAsBytes("res://data/objects.ini")));
         Sprites.Load();
         Neon.Load();

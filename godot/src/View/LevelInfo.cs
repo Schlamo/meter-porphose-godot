@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using Godot;
 using MeterPorphose.Sim;
+using static MeterPorphose.Localization;
 
 namespace MeterPorphose.View;
 
@@ -47,16 +48,16 @@ internal sealed class LevelInfo
             names.Add(bar >= 0 && bar + 1 < extra.Length ? extra[(bar + 1)..] : "Carolin");
         }
         if (names.Count == 1) li.Hostages = names[0];
-        else if (names.Count > 1) li.Hostages = names.Count + " Gefangene";
+        else if (names.Count > 1) li.Hostages = string.Format(Tr("{0} Gefangene"), names.Count);
         return li;
     }
 
     public string Goal => (StarsGoal, Hostages) switch
     {
-        (0, null) => "Ziel: Durchkommen",
-        (0, _) => "Ziel: " + Hostages + " retten",
-        (_, null) => "Ziel: " + StarsGoal + " Sterne einsammeln",
-        _ => "Ziel: " + StarsGoal + " Sterne einsammeln und " + Hostages + " retten",
+        (0, null) => Tr("Ziel: Durchkommen"),
+        (0, _) => string.Format(Tr("Ziel: {0} retten"), Hostages),
+        (_, null) => string.Format(Tr("Ziel: {0} Sterne einsammeln"), StarsGoal),
+        _ => string.Format(Tr("Ziel: {0} Sterne einsammeln und {1} retten"), StarsGoal, Hostages),
     };
 
     /// <summary>

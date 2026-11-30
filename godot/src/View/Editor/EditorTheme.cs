@@ -1,4 +1,5 @@
 using Godot;
+using static MeterPorphose.Localization;
 
 namespace MeterPorphose.View.Editor;
 
@@ -21,7 +22,7 @@ internal static class EditorTheme
     public static void Text(CanvasItem c, string s, Vector2 pos, int size, Color color, float maxWidth = -1, HorizontalAlignment align = HorizontalAlignment.Left)
     {
         var f = Font;
-        c.DrawString(f, pos + new Vector2(0, f.GetAscent(size)), s, align, maxWidth, size, color);
+        c.DrawString(f, pos + new Vector2(0, f.GetAscent(size)), Tr(s), align, maxWidth, size, color);
     }
 
     /// <summary>
@@ -31,6 +32,7 @@ internal static class EditorTheme
     {
         var f = Font;
         var p = pos + new Vector2(0, f.GetAscent(size));
+        s = Tr(s);
         c.DrawStringOutline(f, p, s, align, maxWidth, size, 4, new Color(0, 0, 0, 0.85f));
         c.DrawString(f, p, s, align, maxWidth, size, color);
     }

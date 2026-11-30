@@ -1,4 +1,5 @@
 using System;
+using static MeterPorphose.Localization;
 
 namespace MeterPorphose.Sim;
 
@@ -92,7 +93,7 @@ internal sealed class Combat(World world)
         if (!e.IsDead || !e.IsEnemy) return;
         int points = e.Def.Life * 3;
         Status.Score += points;
-        world.Fx.Text(points + " Punkte!", e.X, e.Y - 10);
+        world.Fx.Text(string.Format(Tr("{0} Punkte!"), points), e.X, e.Y - 10);
     }
 
     /// <summary>

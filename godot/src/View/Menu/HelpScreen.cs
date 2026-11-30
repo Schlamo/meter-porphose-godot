@@ -1,6 +1,7 @@
 using System;
 using Godot;
 using MeterPorphose.Sim;
+using static MeterPorphose.Localization;
 
 namespace MeterPorphose.View;
 
@@ -21,7 +22,7 @@ internal sealed class HelpScreen(int state) : MenuScreen
     static int[] Walk { get; } = [1, 2, 3, 4, 1, 2, 3, 4];
     static int[] WalkAttack { get; } = [1, 2, 3, 4, 1, 2, 3, 4, 0, 12, 13, 14, 15, 16, 16, 0];
 
-    sealed record Entry(string Title, string[] Lines, Icon[] Icons);
+    sealed record Entry(string Title, string Text, Icon[] Icons);
 
     sealed record KeyRow(string Keys, string What);
 
@@ -35,14 +36,14 @@ internal sealed class HelpScreen(int state) : MenuScreen
     static Icon Effect(int p, int dx = 0, int dy = 0) => new(() => Sprites.Effects, p, dx, dy);
     static Icon Tile(int p) => new(() => Sprites.Tiles, p);
 
-    static Entry E(string title, string text, params Icon[] icons) => new(title, text.Split('\n'), icons);
+    static Entry E(string title, string text, params Icon[] icons) => new(title, text, icons);
 
     static KeyRow[] ControlKeys() => Settings.Current.ModernControls
         ?
         [
-            new("A / D  ODER  LINKS / RECHTS", "Laufen"),
-            new("LEERTASTE  ODER  W / HOCH", "Springen"),
-            new("S / RUNTER", "Treppen benutzen, Bodenplatten aktivieren"),
+            new("A / D  ODER  PFEIL LINKS / RECHTS", "Laufen"),
+            new("LEERTASTE  ODER  W / PFEIL HOCH", "Springen"),
+            new("S / PFEIL RUNTER", "Treppen benutzen, Bodenplatten aktivieren"),
             new("LINKSKLICK", "Spezialaktion der aktuellen Form"),
             new("RECHTSKLICK", "Hebel, Türen und Bodenplatten benutzen"),
             new("ENTER / ENTF", "Wieder zum normalen Meter werden"),
@@ -51,9 +52,9 @@ internal sealed class HelpScreen(int state) : MenuScreen
         ]
         :
         [
-            new("LINKS / RECHTS", "Laufen"),
-            new("HOCH", "Springen"),
-            new("RUNTER", "Treppen benutzen, Bodenplatten aktivieren"),
+            new("PFEIL LINKS / RECHTS", "Laufen"),
+            new("PFEIL HOCH", "Springen"),
+            new("PFEIL RUNTER", "Treppen benutzen, Bodenplatten aktivieren"),
             new("LEERTASTE", "Spezialaktion der aktuellen Form, Hebel umlegen"),
             new("ENTER / ENTF", "Wieder zum normalen Meter werden"),
             new("P", "Pause an/aus"),
@@ -145,7 +146,7 @@ internal sealed class HelpScreen(int state) : MenuScreen
         if (page.Keys != null) DrawKeys(c, page.Keys());
         else DrawEntries(c, page.Entries);
 
-        Neon.Footer(c, $"SEITE {PageIndex + 1}/{Pages.Length} · PFEILE ODER MAUSRAD BLÄTTERN · ESC ZURÜCK", 434);
+        Neon.Footer(c, string.Format(Tr("SEITE {0}/{1} · PFEILE ODER MAUSRAD BLÄTTERN · ESC ZURÜCK"), PageIndex + 1, Pages.Length), 434);
         Neon.LavaStripe(c);
     }
 
@@ -179,11 +180,12 @@ internal sealed class HelpScreen(int state) : MenuScreen
             }
             float textW = r.End.X - tx - 12;
             float lineH = 15;
-            float blockH = Neon.Height(Neon.Label, 11) + 2 + e.Lines.Length * lineH;
+            var lines = Tr(e.Text).Split('\n');
+            float blockH = Neon.Height(Neon.Label, 11) + 2 + lines.Length * lineH;
             float y = r.Position.Y + (h - blockH) / 2;
             Neon.Draw(c, Neon.Label, e.Title, tx, y, 11, Neon.Gold, textW);
             y += Neon.Height(Neon.Label, 11) + 2;
-            foreach (var line in e.Lines)
+            foreach (var line in lines)
             {
                 Neon.Draw(c, Neon.Body, line, tx, y, 11, Neon.Text, textW);
                 y += lineH;

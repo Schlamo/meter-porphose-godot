@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using Godot;
 using MeterPorphose.Sim;
+using static MeterPorphose.Localization;
 
 namespace MeterPorphose.View.Editor;
 
@@ -59,22 +60,22 @@ internal sealed partial class EditorView
 
     public void EditRowScript(int row)
     {
-        ScriptDialog($"Skriptereignis bei Zeile {row}", "Skriptereignis bearbeiten. Es läuft, wenn der Spieler (player) oder die Lava (lava) diese Zeile erreicht.",
+        ScriptDialog(string.Format(Tr("Skriptereignis bei Zeile {0}"), row), "Skriptereignis bearbeiten. Es läuft, wenn der Spieler (player) oder die Lava (lava) diese Zeile erreicht.",
             Doc.RowScripts[row], null, "player", text =>
             {
                 Checkpoint();
                 Doc.RowScripts[row] = text;
                 RefreshScripts();
                 Map.QueueRedraw();
-                SetStatus(text.Length == 0 ? $"Skript der Zeile {row} entfernt." : $"Skript der Zeile {row} gesetzt.");
+                SetStatus(string.Format(Tr(text.Length == 0 ? "Skript der Zeile {0} entfernt." : "Skript der Zeile {0} gesetzt."), row));
             });
     }
 
     void EditTimer(int i)
     {
         var name = i < 10 ? i.ToString() : "X";
-        ScriptDialog($"Timer-Skript {name} ändern", i < 10
-                ? $"Gib das Timer-Skript ein. Timer {name} läuft in Bild {i + 1}, {i + 11}, {i + 21} … (jedes zehnte Bild)."
+        ScriptDialog(string.Format(Tr("Timer-Skript {0} ändern"), name), i < 10
+                ? string.Format(Tr("Gib das Timer-Skript ein. Timer {0} läuft in Bild {1}, {2}, {3} … (jedes zehnte Bild)."), name, i + 1, i + 11, i + 21)
                 : "Gib das Timer-Skript ein. Timer X läuft in jedem Bild.",
             Doc.TimerScripts[i], null, "do", text =>
             {
@@ -141,12 +142,12 @@ internal sealed partial class EditorView
             Dirty = AutosaveDirty = false;
             ClearAutosave();
             UpdateFileLabel();
-            Toast("Gespeichert: " + System.IO.Path.GetFileName(path));
+            Toast(string.Format(Tr("Gespeichert: {0}"), System.IO.Path.GetFileName(path)));
             return true;
         }
         catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException)
         {
-            Message("Fehler", "Speichern fehlgeschlagen: " + ex.Message);
+            Message("Fehler", string.Format(Tr("Speichern fehlgeschlagen: {0}"), ex.Message));
             return false;
         }
     }
@@ -177,7 +178,7 @@ internal sealed partial class EditorView
         var where = new Label
         {
             Text = Paths.IsWeb ? "Gespeichert wird im Browser. „Level herunterladen“ speichert eine Datei auf dem Rechner."
-                               : "Ordner: " + Paths.UserLevelDir,
+                               : string.Format(Tr("Ordner: {0}"), Paths.UserLevelDir),
             AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(360, 0),
         };
         where.AddThemeColorOverride("font_color", Neon.Hint);
@@ -211,7 +212,7 @@ internal sealed partial class EditorView
         foreach (var l in levels)
         {
             bool own = Paths.InDir(l.Path, Paths.UserLevelDir);
-            int i = list.AddItem($"{l.Title}   ({l.File}{(own ? ", eigenes" : "")})");
+            int i = list.AddItem($"{Tr(l.Title)}   ({l.File}{(own ? Tr(", eigenes") : "")})");
             list.SetItemTooltip(i, l.Desc);
             if (own) list.SetItemCustomFgColor(i, Neon.Gold);
         }
@@ -242,13 +243,13 @@ internal sealed partial class EditorView
                 if (a != "delete" || sel.Length == 0) return;
                 var l = levels[sel[0]];
                 if (!Paths.InDir(l.Path, Paths.UserLevelDir)) { SetStatus("Original-Level werden nicht gelöscht."); return; }
-                var ask = Dialog("Level löschen", new Label { Text = $"„{l.Title}“ ({l.File}) wirklich löschen?" }, "Löschen");
+                var ask = Dialog("Level löschen", new Label { Text = string.Format(Tr("„{0}“ ({1}) wirklich löschen?"), l.Title, l.File) }, "Löschen");
                 ask.Confirmed += () =>
                 {
                     DeleteFile(l.Path);
                     list.RemoveItem(sel[0]);
                     levels.RemoveAt(sel[0]);
-                    SetStatus(l.File + " gelöscht.");
+                    SetStatus(string.Format(Tr("{0} gelöscht."), l.File));
                 };
                 ask.PopupCentered();
             };
@@ -269,13 +270,13 @@ internal sealed partial class EditorView
         {
             var doc = LevelDoc.Load(data);
             Open(doc, path);
-            SetStatus("Geladen: " + name + (path == null ? " (noch nicht gespeichert)" : ""));
+            SetStatus(string.Format(Tr(path == null ? "Geladen: {0} (noch nicht gespeichert)" : "Geladen: {0}"), name));
             if (path == null) Dirty = true;
             UpdateFileLabel();
         }
         catch (Exception ex) when (ex is System.IO.IOException or FormatException or ArgumentException)
         {
-            Message("Fehler", "Die Datei ist kein Peter-Morphose-Level: " + ex.Message);
+            Message("Fehler", string.Format(Tr("Die Datei ist kein Peter-Morphose-Level: {0}"), ex.Message));
         }
     }
 
@@ -312,7 +313,7 @@ internal sealed partial class EditorView
         {
             if (!WebFiles.Available) { Message("Herunterladen", "Im Browser nicht verfügbar."); return; }
             WebFiles.Download(Doc.Save(), name);
-            SetStatus("Heruntergeladen: " + name);
+            SetStatus(string.Format(Tr("Heruntergeladen: {0}"), name));
             return;
         }
         var fd = new FileDialog

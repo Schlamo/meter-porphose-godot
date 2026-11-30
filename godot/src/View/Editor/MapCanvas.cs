@@ -1,6 +1,7 @@
 using System;
 using Godot;
 using MeterPorphose.Sim;
+using static MeterPorphose.Localization;
 
 namespace MeterPorphose.View.Editor;
 
@@ -163,14 +164,14 @@ internal sealed partial class MapCanvas(EditorView e) : Control
                     else Doc.LavaPos = row;
                     Host.LevelLinesChanged();
                 }
-                Host.SetStatus(DragMode == Drag.Ceiling ? $"Leveldecke: Zeile {Doc.LevelTop}" : $"Lava-Start: Zeile {Doc.LavaPos}");
+                Host.SetStatus(DragMode == Drag.Ceiling ? string.Format(Tr("Leveldecke: Zeile {0}"), Doc.LevelTop) : string.Format(Tr("Lava-Start: Zeile {0}"), Doc.LavaPos));
                 break;
             }
         }
         MouseDefaultCursorShape = DragMode is Drag.Ceiling or Drag.Lava || (DragMode == Drag.None && LineAt(m.Position) != Drag.None)
             ? CursorShape.Vsize
             : DragMode == Drag.Pan ? CursorShape.Drag : CursorShape.Arrow;
-        if (DragMode is Drag.Rect or Drag.Region) Host.SetStatus($"{Math.Abs(cell.X - DragStart.X) + 1}×{Math.Abs(cell.Y - DragStart.Y) + 1} Teile");
+        if (DragMode is Drag.Rect or Drag.Region) Host.SetStatus(string.Format(Tr("{0}×{1} Teile"), Math.Abs(cell.X - DragStart.X) + 1, Math.Abs(cell.Y - DragStart.Y) + 1));
         Host.Hover(world);
     }
 
@@ -192,7 +193,7 @@ internal sealed partial class MapCanvas(EditorView e) : Control
             case MouseButton.Middle: StartPan(); return;
 
             case MouseButton.Right when ctrl:
-                Host.SetStatus($"Mausklick bei #{world.X:X3}|{world.Y:X4}, Tile #{Doc[cell.X, cell.Y]:X2} (Zeile {cell.Y:X3}, Spalte {cell.X:X2})");
+                Host.SetStatus(string.Format(Tr("Mausklick bei #{0:X3}|{1:X4}, Tile #{2:X2} (Zeile {3:X3}, Spalte {4:X2})"), world.X, world.Y, Doc[cell.X, cell.Y], cell.Y, cell.X));
                 return;
             case MouseButton.Right when Host.Pick != EditorView.PickState.None: Host.CancelPick(); return;
             case MouseButton.Right when DragMode != Drag.None: CancelDrag(); return;

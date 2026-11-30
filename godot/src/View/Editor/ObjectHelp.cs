@@ -1,4 +1,5 @@
 using MeterPorphose.Sim;
+using static MeterPorphose.Localization;
 
 namespace MeterPorphose.View.Editor;
 
@@ -10,7 +11,7 @@ internal static class ObjectHelp
     /// <summary>
     /// What the object with type <paramref name="id"/> does, or an empty string if nothing is known.
     /// </summary>
-    public static string Describe(int id) => id switch
+    public static string Describe(int id) => Tr(id switch
     {
         ObjectId.Peter => "Spielerstart in normaler Form. Nur so legt Meter Hebel um.",
         ObjectId.ArmourPeter => "Spielerstart als Panzermeter: schlägt Gegner direkt vor sich nieder.",
@@ -42,7 +43,7 @@ internal static class ObjectHelp
         ObjectId.Berry => "+1 Leben, +1 Punkt.",
         ObjectId.BigBerry => "+4 Leben, +4 Punkte.",
         >= ObjectId.StarFirst and <= ObjectId.StarLast => "Wird gezählt: so viele, wie das Sterne-Ziel verlangt, braucht man an der Leveldecke. +2 Punkte.",
-        >= ObjectId.TreasureFirst and <= ObjectId.TreasureLast => $"Schatz: +{ObjectCatalog.Get(id).Life} Punkte.",
+        >= ObjectId.TreasureFirst and <= ObjectId.TreasureLast => string.Format(Tr("Schatz: +{0} Punkte."), ObjectCatalog.Get(id).Life),
         ObjectId.Prisoner => "Befreit einen Gefangenen. +100 Punkte.",
         ObjectId.TurboBoots => "Meter läuft etwa 15 Sekunden lang schneller.",
         ObjectId.JumpBoots => "Meter springt etwa 15 Sekunden lang höher.",
@@ -55,13 +56,13 @@ internal static class ObjectHelp
         ObjectId.Hourglass => "Macht die Lava eine Stufe langsamer. Bei der langsamsten Stufe bleibt sie liegen.",
         ObjectId.FrostCrystal => "Hält die Lava einige Sekunden an.",
         >= ObjectId.MorpherFirst and <= ObjectId.MorpherLast =>
-            $"Verwandelt Meter in den {ObjectCatalog.Get(id - ObjectId.MorpherFirst + 1).Name}. Hat er die Form schon, bleibt es liegen.",
+            string.Format(Tr("Verwandelt Meter in den {0}. Hat er die Form schon, bleibt es liegen."), Tr(ObjectCatalog.Get(id - ObjectId.MorpherFirst + 1).Name)),
         ObjectId.Arrow => "+1 Pfeil für den Bogenmeter.",
         ObjectId.Arrows => "+3 Pfeile für den Bogenmeter.",
         ObjectId.Bomb => "+1 Bombe für den Sprengmeter.",
         ObjectId.Bombs => "+3 Bomben für den Sprengmeter.",
         _ => "",
-    };
+    });
 
     /// <summary>
     /// Tooltip text: name, id and description.

@@ -22,7 +22,7 @@ Output: `game/MeterPorphose.web/AppBundle/` – static files that run on any web
   for the web host: `MeterPorphose.csproj` (net10.0, 2dog.godotsharp), `MeterPorphose.slnx`,
   `export_presets.cfg` (preset "Web"), `global.json`, `Directory.Build.*` and the host
   `game/MeterPorphose.web/` (loading page in `wwwroot/index.html`).
-- Levels: the original `.pml` files and our own test levels live in `../godot/levels` and end up as
+- Levels: the original `.pml` files and a demo level live in `../godot/levels` and end up as
   `res://levels` in the `.pck`.
 - Music: `../godot/assets/music/*.ogg` are the original's two MIDI songs, pre-rendered with the
   Windows GS sound bank (gm.dls, spessasynth), so they sound like the original on Windows.

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using MeterPorphose.Sim;
+using static MeterPorphose.Localization;
 
 namespace MeterPorphose.View.Editor;
 
@@ -193,7 +194,7 @@ internal sealed partial class Palette(EditorView e) : Control
         int v = Entries[i].Value;
         if (!ShowsTiles) return EditorView.ObjectName(v);
         var s = EditorView.TileName((byte)v);
-        return Host.Doc.CustomTiles.ContainsKey((byte)v) ? s + " · vom Level geändert (Rechtsklick: Original)" : s;
+        return Host.Doc.CustomTiles.ContainsKey((byte)v) ? s + Tr(" · vom Level geändert (Rechtsklick: Original)") : s;
     }
 
     public override void _Draw()

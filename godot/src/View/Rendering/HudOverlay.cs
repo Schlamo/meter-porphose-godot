@@ -1,6 +1,7 @@
 using System;
 using Godot;
 using MeterPorphose.Sim;
+using static MeterPorphose.Localization;
 
 namespace MeterPorphose.View;
 
@@ -54,7 +55,7 @@ internal sealed class HudOverlay(World world)
         int form = p.Id;
         if (form != ObjectId.Peter)
             right = TimerBox(c, right, by, (ix, iy) => c.Blit(Sprites.Player, (form * 2 + 1) * 20, ix, iy),
-                p.Def.Name.ToUpperInvariant(), s.MorphTime / (float)Math.Max(1, ObjectCatalog.Get(form).Life), Neon.Glow) - Gap;
+                Tr(p.Def.Name).ToUpper(), s.MorphTime / (float)Math.Max(1, ObjectCatalog.Get(form).Life), Neon.Glow) - Gap;
         if (world.Lava.IsFrozen)
             TimerBox(c, right, by, (ix, iy) => c.Blit(Sprites.Stuff, IconFrost, ix, iy),
                 "FROST", Math.Min(1f, world.Lava.Freeze / 80f), Color.FromHtml("#7fe3ff"));

@@ -1,3 +1,5 @@
+using static MeterPorphose.Localization;
+
 namespace MeterPorphose.View.Editor;
 
 /// <summary>
@@ -5,7 +7,17 @@ namespace MeterPorphose.View.Editor;
 /// </summary>
 internal static class EditorHelp
 {
-    public const string Controls = """
+    /// <summary>
+    /// The controls page in the current language.
+    /// </summary>
+    public static string Controls => Localization.IsEnglish ? ControlsEn : ControlsDe;
+
+    /// <summary>
+    /// The PMScript reference in the current language.
+    /// </summary>
+    public static string Script => Localization.IsEnglish ? ScriptEn : ScriptDe;
+
+    const string ControlsDe = """
         WERKZEUGE (Leiste links neben der Karte, Taste in Klammern)
           Pinsel (B): Teil setzen, ziehen malt · Rechteck (R): Rechteck aufziehen, gefüllt oder nur
             Rahmen (Seitenleiste; Umschalt beim Ziehen wechselt)
@@ -62,7 +74,7 @@ internal static class EditorHelp
           Gefangenen erreicht, gewinnt. Die Lava startet an der Lavaposition (rote Linie).
         """;
 
-    public const string Script = """
+    const string ScriptDe = """
         Skripte stecken in Hebeln, in Kartenzeilen (Rechtsklick » Zeilenskript) und in den elf Timern.
         Eine Anweisung: ziel(bedingung):befehl parameter. Mehrere Anweisungen trennt \ ,
         im Editor steht jede in einer eigenen Zeile. Ein _ am Anfang hängt einen Befehl an
@@ -97,5 +109,99 @@ internal static class EditorHelp
 
         BEISPIEL (Hebel): do(always):message Hallo!
                           _add $Pvy -0010
+        """;
+
+    const string ControlsEn = """
+        TOOLS (bar left of the map, key in brackets)
+          Brush (B): place a tile, drag to paint · Rectangle (R): drag out a rectangle, filled or
+            outline only (side panel; Shift while dragging switches)
+          Fill (F): replace connected tiles of the same kind · Eraser (E): remove tiles
+          Select (V): click and drag objects, drag out an area on empty ground;
+            dragging inside the area moves everything in it as a whole (Shift: only the objects)
+          Q: deselect everything and switch to Select (clicks then change nothing)
+          Objects (O): place the chosen object, Shift+click puts it on the ground
+            (a Meter form sets the player start)
+          “Snap objects” (checkbox in the status bar, key S): objects move to the middle of their
+            tile – horizontally, vertically or both; Ctrl or Alt while dragging keeps them free. Right click » “Center in tile”.
+
+        PICK UP: Ctrl + left click (also middle click or Alt + click)
+          Picks up what is under the mouse: the tile, or with Objects/Select the object
+          (it becomes the object you place). Drag with the middle button held: move the map.
+
+        RIGHT CLICK
+          On an object: menu with properties, ground, duplicate, copy, delete, behaviour,
+            targets and script for levers, form and facing for the player start
+          On a tile: pick up, fill, row script, paste, level ceiling/lava/player here
+          In the dock: select a tile, restore a changed tile
+
+        AREAS AND CLIPBOARD
+          Ctrl+C copy, Ctrl+X cut, Ctrl+V paste (click places, Shift+click several times),
+          Ctrl+D duplicates, Del clears the area or deletes the object, Esc clears the selection.
+          Arrow keys move the selected object (Shift: 8 pixels).
+
+        MAP
+          Mouse wheel, Page up/down: scroll (Shift + wheel faster) · drag with the middle button: move
+          Ctrl + mouse wheel or + / -: zoom · mini map on the right: jump
+          The yellow line (level ceiling) and the red line (lava start) can be dragged with the mouse.
+          Row script: right click » “Row script” · Ctrl + right: show the position in hex
+
+        DOCK AT THE BOTTOM
+          Map tiles or objects (Tab switches), search by name, #number or property
+          (“door”, “water”, “own”), size of the previews with the slider. The divider above
+          the dock and the one left of the side panel can be dragged (double click: default).
+
+        KEYS
+          Ctrl+N/O/S new, load, save · Ctrl+Shift+S save as · Ctrl+Z/Y undo,
+          redo · Ctrl+I level info, Ctrl+A author · Ctrl+G grid, Ctrl+B hitboxes
+          Ctrl+0 … 9 timers 0–9, Ctrl+Shift+X timer X · F9 play, Shift+F9 from the mouse position
+          Ctrl+Q back to the main menu. Unsaved work is backed up every 20 seconds.
+
+        LEVERS
+          Select a lever, then “+ Target”: click on the map, then choose the tile below
+          that the lever puts there. The next pull brings the old tile back.
+          A lever has up to 15 targets, or a script instead.
+
+        DOORS always lead to the next door in the same column.
+
+        LEVEL
+          The level ceiling (yellow line) is the goal: whoever reaches it with enough stars and all
+          prisoners wins. The lava starts at the lava position (red line).
+        """;
+
+    const string ScriptEn = """
+        Scripts live in levers, in map rows (right click » row script) and in the eleven timers.
+        One statement: target(condition):command parameters. Several statements are separated by \ ,
+        in the editor each one is on its own line. A _ at the start attaches a command to
+        the previous statement (it only runs if that condition was true).
+
+        TARGET: do in levers and timers; player or lava in rows (runs when the player
+        or the lava reaches the row).
+
+        CONDITION: always or AAAAoBBBB, several joined with &. Operators:
+          = equal  ! not equal  < less  > greater  { less or equal  } greater or equal
+          " distance at most 16   ' distance greater than 16
+
+        VALUES (all hexadecimal, four digits):
+          0000–FFFF number · ?XXX random up to XXX · var0–varF script variables
+          keys ammo bomb star scor · lpos lspd lmod (lava) · time tspd tjmp tfly (times)
+          $Opx $Opy $Ovx $Ovy $Oid $Oac $Olf $Odr $Oex for object O:
+          $0–$F object variables, $P the player
+
+        COMMANDS
+          message text · message2 text with ^var0 (the value is inserted) · sound name
+          set / add / mul / div  VARIABLE ±VALUE
+          changetile COLUMN ROW TILE · explosion X Y RADIUS · mapsolid VAR X Y
+          createobject ID X Y $O (or no) · kill $O · hit $O · hurt $O · setxd $O text
+          find $O MINID MAXID X Y WIDTH HEIGHT
+          casteffects SMOKE FLAMES SPARKS X Y
+          casteffects2 SMOKE FLAMES SPARKS X Y WIDTH HEIGHT ±VX ±VY RANDOM
+
+        SOUNDS: Jump Arg Arg2 Death Help Help2 Jeepee StarCollect HealthCollect PointCollect
+          AmmoCollect FreezeCollect KeyCollect Morph Eat Slime Slime2 Slime3 Door Door2 Stairs
+          StairsRnd Break Break2 Water Water2 Lava Shshsh Explosion Turbo Lever SwordWoosh
+          BlockerBreak Bow ArrowHit
+
+        EXAMPLE (lever): do(always):message Hello!
+                         _add $Pvy -0010
         """;
 }

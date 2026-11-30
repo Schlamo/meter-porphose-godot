@@ -1,0 +1,2694 @@
+msgid ""
+msgstr ""
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Komisch, der Keks war leer?"
+msgstr "Strange, the cookie was empty?"
+
+msgid "Sowas, der Keks war leer!"
+msgstr "Oh well, the cookie was empty!"
+
+msgid "Och nein, schon wieder ein leerer Keks!"
+msgstr "Oh no, another empty cookie!"
+
+msgid "Der Keks ist leer."
+msgstr "The cookie is empty."
+
+msgid "Schlüssel!"
+msgstr "Key!"
+
+msgid "Nr. {0}"
+msgstr "No. {0}"
+
+msgid "+5 Sekunden"
+msgstr "+5 seconds"
+
+msgid "+1,5 Sekunden"
+msgstr "+1.5 seconds"
+
+msgid "Lava angehalten!"
+msgstr "Lava stopped!"
+
+msgid "Lava verlangsamt!"
+msgstr "Lava slowed down!"
+
+msgid "Stürzer"
+msgstr "Plunger"
+
+msgid "{0} Punkte!"
+msgstr "{0} points!"
+
+msgid "N Gefangene"
+msgstr "N prisoners"
+
+msgid "Unbenannte Karte"
+msgstr "Untitled map"
+
+msgid "Ritter"
+msgstr "Knight"
+
+msgid "Anonym, email@adresse"
+msgstr "Anonymous, email@address"
+
+msgid "{0} Gefangene"
+msgstr "{0} prisoners"
+
+msgid "Ziel: Durchkommen"
+msgstr "Goal: get through"
+
+msgid "Ziel: {0} retten"
+msgstr "Goal: rescue {0}"
+
+msgid "Ziel: {0} Sterne einsammeln"
+msgstr "Goal: collect {0} stars"
+
+msgid "Ziel: {0} Sterne einsammeln und {1} retten"
+msgstr "Goal: collect {0} stars and rescue {1}"
+
+msgid "Gemütlicher Aufstieg"
+msgstr "A Leisurely Climb"
+
+msgid "OK"
+msgstr "OK"
+
+msgid "Abbrechen"
+msgstr "Cancel"
+
+msgid "Skriptereignis bei Zeile {0}"
+msgstr "Script event at row {0}"
+
+msgid "Skriptereignis bearbeiten. Es läuft, wenn der Spieler (player) oder die Lava (lava) diese Zeile erreicht."
+msgstr "Edit the script event. It runs when the player (player) or the lava (lava) reaches this row."
+
+msgid "Skript der Zeile {0} entfernt."
+msgstr "Script of row {0} removed."
+
+msgid "Skript der Zeile {0} gesetzt."
+msgstr "Script of row {0} set."
+
+msgid "Timer-Skript {0} ändern"
+msgstr "Edit timer script {0}"
+
+msgid "Gib das Timer-Skript ein. Timer {0} läuft in Bild {1}, {2}, {3} … (jedes zehnte Bild)."
+msgstr "Enter the timer script. Timer {0} runs in frame {1}, {2}, {3} … (every tenth frame)."
+
+msgid "Gib das Timer-Skript ein. Timer X läuft in jedem Bild."
+msgstr "Enter the timer script. Timer X runs in every frame."
+
+msgid "Steuerung"
+msgstr "Controls"
+
+msgid "PMScript"
+msgstr "PMScript"
+
+msgid "Hilfe zum Editor"
+msgstr "Editor help"
+
+msgid "Schließen"
+msgstr "Close"
+
+msgid "Peter Morphose Editor"
+msgstr "Peter Morphose Editor"
+
+msgid "Änderungen vorher speichern?"
+msgstr "Save changes first?"
+
+msgid "Ja"
+msgstr "Yes"
+
+msgid "Nein"
+msgstr "No"
+
+msgid "Gespeichert: {0}"
+msgstr "Saved: {0}"
+
+msgid "Speichern fehlgeschlagen: {0}"
+msgstr "Saving failed: {0}"
+
+msgid "Fehler"
+msgstr "Error"
+
+msgid "Dateiname (ohne .pml):"
+msgstr "File name (without .pml):"
+
+msgid "Gespeichert wird im Browser. „Level herunterladen“ speichert eine Datei auf dem Rechner."
+msgstr "Saved in the browser. “Download level” saves a file on your computer."
+
+msgid "Ordner: {0}"
+msgstr "Folder: {0}"
+
+msgid "Speichern unter"
+msgstr "Save as"
+
+msgid "Speichern"
+msgstr "Save"
+
+msgid "Bitte einen Dateinamen eingeben."
+msgstr "Please enter a file name."
+
+msgid "Level existiert bereits. Überschreiben?"
+msgstr "Level already exists. Overwrite?"
+
+msgid ", eigenes"
+msgstr ", own"
+
+msgid "Eigene Level (gelb) werden beim Speichern überschrieben, Original-Level unter neuem Namen gespeichert."
+msgstr "Own levels (yellow) are overwritten when saving, original levels are saved under a new name."
+
+msgid "Level laden"
+msgstr "Load level"
+
+msgid "Laden"
+msgstr "Load"
+
+msgid "Löschen"
+msgstr "Delete"
+
+msgid "Original-Level werden nicht gelöscht."
+msgstr "Original levels are not deleted."
+
+msgid "„{0}“ ({1}) wirklich löschen?"
+msgstr "Really delete “{0}” ({1})?"
+
+msgid "Level löschen"
+msgstr "Delete level"
+
+msgid "{0} gelöscht."
+msgstr "{0} deleted."
+
+msgid "Geladen: {0} (noch nicht gespeichert)"
+msgstr "Loaded: {0} (not saved yet)"
+
+msgid "Geladen: {0}"
+msgstr "Loaded: {0}"
+
+msgid "Die Datei ist kein Peter-Morphose-Level: {0}"
+msgstr "The file is not a Peter Morphose level: {0}"
+
+msgid "Hochladen"
+msgstr "Upload"
+
+msgid "Im Browser nicht verfügbar."
+msgstr "Not available in the browser."
+
+msgid "Wähle eine .pml-Datei aus …"
+msgstr "Choose a .pml file …"
+
+msgid "*.pml ; Peter-Morphose-Level"
+msgstr "*.pml ; Peter Morphose level"
+
+msgid "Level öffnen"
+msgstr "Open level"
+
+msgid "Herunterladen"
+msgstr "Download"
+
+msgid "Heruntergeladen: {0}"
+msgstr "Downloaded: {0}"
+
+msgid "Level exportieren"
+msgstr "Export level"
+
+msgid "Level"
+msgstr "Level"
+
+msgid "Neu"
+msgstr "New"
+
+msgid "Laden …"
+msgstr "Load …"
+
+msgid "Speichern als …"
+msgstr "Save as …"
+
+msgid "Datei"
+msgstr "File"
+
+msgid "Import (hochladen) …"
+msgstr "Import (upload) …"
+
+msgid "Import …"
+msgstr "Import …"
+
+msgid "Export (herunterladen)"
+msgstr "Export (download)"
+
+msgid "Export …"
+msgstr "Export …"
+
+msgid "Hilfe"
+msgstr "Help"
+
+msgid "Zurück zum Hauptmenü"
+msgstr "Back to main menu"
+
+msgid "Eigenschaften …"
+msgstr "Properties …"
+
+msgid "Auf den Boden setzen"
+msgstr "Put on the ground"
+
+msgid "Im Teil zentrieren"
+msgstr "Center in tile"
+
+msgid "Duplizieren"
+msgstr "Duplicate"
+
+msgid "Kopieren"
+msgstr "Copy"
+
+msgid "Ausschneiden"
+msgstr "Cut"
+
+msgid "Verhalten"
+msgstr "Behaviour"
+
+msgid "Springt über Abgründe"
+msgstr "Jumps over gaps"
+
+msgid "Benutzt Türen und Spezialteile"
+msgstr "Uses doors and special tiles"
+
+msgid "Einsammelbar"
+msgstr "Collectible"
+
+msgid "Durch Schwerkraft beeinflusst"
+msgstr "Affected by gravity"
+
+msgid "Text ändern …"
+msgstr "Change text …"
+
+msgid "Name ändern … ({0})"
+msgstr "Change name … ({0})"
+
+msgid "Hebel (Skript)"
+msgstr "Lever (script)"
+
+msgid "Hebel ({0}/{1} Ziele)"
+msgstr "Lever ({0}/{1} targets)"
+
+msgid "+ Ziel hinzufügen …"
+msgstr "+ Add target …"
+
+msgid "Skript bearbeiten …"
+msgstr "Edit script …"
+
+msgid "Stattdessen Skript …"
+msgstr "Script instead …"
+
+msgid "Skript entfernen"
+msgstr "Remove script"
+
+msgid "Alle Ziele entfernen"
+msgstr "Remove all targets"
+
+msgid "Ab hier testen"
+msgstr "Test from here"
+
+msgid "Spielerstart"
+msgstr "Player start"
+
+msgid "Form"
+msgstr "Form"
+
+msgid "Blickrichtung"
+msgstr "Facing"
+
+msgid "Zeile {0}, Spalte {1}"
+msgstr "Row {0}, column {1}"
+
+msgid "Teil #{0:X2} aufnehmen"
+msgstr "Pick tile #{0:X2}"
+
+msgid "Zusammenhängende Teile füllen"
+msgstr "Fill connected tiles"
+
+msgid "Zeilenskript (Zeile {0}) bearbeiten …"
+msgstr "Edit row script (row {0}) …"
+
+msgid "Zeilenskript (Zeile {0}) anlegen …"
+msgstr "Create row script (row {0}) …"
+
+msgid "Hier einfügen"
+msgstr "Paste here"
+
+msgid "Bereich"
+msgstr "Area"
+
+msgid "Leeren"
+msgstr "Clear"
+
+msgid "Mit #{0:X2} füllen"
+msgstr "Fill with #{0:X2}"
+
+msgid "Leveldecke hierher"
+msgstr "Level ceiling here"
+
+msgid "Lava-Start hierher"
+msgstr "Lava start here"
+
+msgid "Spielerstart hierher"
+msgstr "Player start here"
+
+msgid "Auswählen"
+msgstr "Select"
+
+msgid "Auf Original zurücksetzen"
+msgstr "Reset to original"
+
+msgid "Kartenteile"
+msgstr "Map tiles"
+
+msgid "Alle 256 Teile (Tab wechselt)"
+msgstr "All 256 tiles (Tab switches)"
+
+msgid "Objekte"
+msgstr "Objects"
+
+msgid "Spieler, Gegner, Objekte (Tab wechselt)"
+msgstr "Player, enemies, objects (Tab switches)"
+
+msgid "Suchen: Name, #Nummer, „Tür“, „eigen“ …"
+msgstr "Search: name, #number, “door”, “own” …"
+
+msgid "Größe"
+msgstr "Size"
+
+msgid "Größe der Vorschaubilder"
+msgstr "Size of the previews"
+
+msgid "Auswahl"
+msgstr "Selection"
+
+msgid "Skripte"
+msgstr "Scripts"
+
+msgid "TIMER"
+msgstr "TIMERS"
+
+msgid "Timer 0–9 laufen in jedem zehnten Spielbild, X in jedem. Klick bearbeitet (Strg+0 … Strg+9, Strg+Umschalt+X)."
+msgstr "Timers 0–9 run every tenth game frame, X in every one. Click to edit (Ctrl+0 … Ctrl+9, Ctrl+Shift+X)."
+
+msgid "ZEILENSKRIPTE"
+msgstr "ROW SCRIPTS"
+
+msgid "Laufen, wenn der Spieler oder die Lava die Zeile erreicht. Rechtsklick in die Karte » „Zeilenskript“ legt eins an."
+msgstr "Run when the player or the lava reaches the row. Right-click on the map » “Row script” creates one."
+
+msgid "Zeile"
+msgstr "Row"
+
+msgid "Bearbeiten …"
+msgstr "Edit …"
+
+msgid "Position"
+msgstr "Position"
+
+msgid "HEBELZIEL"
+msgstr "LEVER TARGET"
+
+msgid "Klicke in die Karte, um das Hebelziel zu platzieren."
+msgstr "Click on the map to place the lever target."
+
+msgid "Wähle unten das Zielteil aus (das Teil, das der Hebel dorthin setzt)."
+msgstr "Choose the target tile below (the tile the lever puts there)."
+
+msgid "Abbrechen (Esc)"
+msgstr "Cancel (Esc)"
+
+msgid "EINFÜGEN"
+msgstr "PASTE"
+
+msgid "Bereich {0}×{1} mit {2} Objekten"
+msgstr "Area {0}×{1} with {2} objects"
+
+msgid "Klicke in die Karte, um einzufügen. Umschalt+Klick fügt mehrmals ein."
+msgstr "Click on the map to paste. Shift+click pastes several times."
+
+msgid "BEREICH"
+msgstr "AREA"
+
+msgid "{0}×{1} Teile ab Spalte {2}, Zeile {3} · {4} Objekte"
+msgstr "{0}×{1} tiles from column {2}, row {3} · {4} objects"
+
+msgid "Strg+C"
+msgstr "Ctrl+C"
+
+msgid "Strg+X"
+msgstr "Ctrl+X"
+
+msgid "Entf"
+msgstr "Del"
+
+msgid "Den Bereich mit dem gewählten Teil füllen"
+msgstr "Fill the area with the selected tile"
+
+msgid "Im Bereich ziehen verschiebt alles darin (Teile und Objekte) als Ganzes, mit Umschalt nur die Objekte."
+msgstr "Dragging inside the area moves everything in it (tiles and objects) as a whole, with Shift only the objects."
+
+msgid "Auswahl aufheben (Esc)"
+msgstr "Clear selection (Esc)"
+
+msgid "OBJEKT SETZEN"
+msgstr "PLACE OBJECT"
+
+msgid "Linksklick setzt, Umschalt+Linksklick setzt auf den Boden. Strg+Klick auf ein Objekt übernimmt seine Art, Rechtsklick öffnet sein Menü; mit der Auswahl (V) verschiebst du Objekte."
+msgstr "Left click places, Shift+left click places on the ground. Ctrl+click on an object picks its type, right click opens its menu; move objects with Select (V)."
+
+msgid "AUSWAHL"
+msgstr "SELECTION"
+
+msgid "Klicke ein Objekt an und ziehe es, oder ziehe einen Bereich auf, um ihn zu kopieren, auszuschneiden, zu leeren oder zu füllen. Pfeiltasten verschieben das gewählte Objekt (Umschalt: 8 Pixel)."
+msgstr "Click an object and drag it, or drag out an area to copy, cut, clear or fill it. Arrow keys move the selected object (Shift: 8 pixels)."
+
+msgid "Einfügen (Strg+V)"
+msgstr "Paste (Ctrl+V)"
+
+msgid "KARTENTEIL"
+msgstr "MAP TILE"
+
+msgid "Dieses Level ändert das Aussehen des Teils."
+msgstr "This level changes how the tile looks."
+
+msgid "Original wiederherstellen"
+msgstr "Restore original"
+
+msgid "gefüllt"
+msgstr "filled"
+
+msgid "nur Rahmen"
+msgstr "outline only"
+
+msgid "Rechteck"
+msgstr "Rectangle"
+
+msgid "Ziehe ein Rechteck auf. Umschalt beim Ziehen wechselt zwischen gefüllt und Rahmen."
+msgstr "Drag out a rectangle. Shift while dragging switches between filled and outline."
+
+msgid "Klick ersetzt alle zusammenhängenden gleichen Teile."
+msgstr "Click replaces all connected tiles of the same kind."
+
+msgid "Klicken oder ziehen entfernt Teile."
+msgstr "Click or drag to remove tiles."
+
+msgid "Klicken oder ziehen setzt das Teil. Strg+Klick nimmt das Teil unter der Maus auf."
+msgstr "Click or drag to place the tile. Ctrl+click picks the tile under the mouse."
+
+msgid "SPIELERSTART"
+msgstr "PLAYER START"
+
+msgid "Leben"
+msgstr "Lives"
+
+msgid "Auf den Boden"
+msgstr "To the ground"
+
+msgid "OBJEKT {0}"
+msgstr "OBJECT {0}"
+
+msgid "Strg+D"
+msgstr "Ctrl+D"
+
+msgid "Name"
+msgstr "Name"
+
+msgid "Text"
+msgstr "Text"
+
+msgid "Skript"
+msgstr "Script"
+
+msgid "Ziele statt Skript"
+msgstr "Targets instead of script"
+
+msgid "Skript entfernen, stattdessen Teile tauschen"
+msgstr "Remove the script, swap tiles instead"
+
+msgid "Hebelziele ({0}/{1})"
+msgstr "Lever targets ({0}/{1})"
+
+msgid "Spalte {0}, Zeile {1}"
+msgstr "Column {0}, row {1}"
+
+msgid "(keine – „+ Ziel“ legt eins an)"
+msgstr "(none – “+ Target” creates one)"
+
+msgid "Teil ändern"
+msgstr "Change tile"
+
+msgid "Zielteil des gewählten Ziels ändern"
+msgstr "Change the target tile of the selected target"
+
+msgid "Entfernen"
+msgstr "Remove"
+
+msgid "+ Ziel"
+msgstr "+ Target"
+
+msgid "Neues Ziel: in die Karte klicken, dann das Teil wählen"
+msgstr "New target: click on the map, then choose the tile"
+
+msgid "INFORMATIONEN"
+msgstr "INFORMATION"
+
+msgid "Kartenname"
+msgstr "Map name"
+
+msgid "Schwierigkeit"
+msgstr "Difficulty"
+
+msgid "z. B. Sehr einfach"
+msgstr "e.g. Very easy"
+
+msgid "Beschreibung"
+msgstr "Description"
+
+msgid "Kurze Kartenbeschreibung"
+msgstr "Short map description"
+
+msgid "Autor"
+msgstr "Author"
+
+msgid "ZIEL"
+msgstr "GOAL"
+
+msgid "Himmel {0}"
+msgstr "Sky {0}"
+
+msgid "Himmel"
+msgstr "Sky"
+
+msgid "Sterne-Ziel"
+msgstr "Stars goal"
+
+msgid "So viele Sterne braucht man an der Leveldecke."
+msgstr "You need this many stars at the level ceiling."
+
+msgid "Leveldecke"
+msgstr "Level ceiling"
+
+msgid " Zeile"
+msgstr " row"
+
+msgid "Ziel des Levels (gelbe Linie, auch in der Karte ziehbar)"
+msgstr "Goal of the level (yellow line, can also be dragged on the map)"
+
+msgid "LAVA"
+msgstr "LAVA"
+
+msgid "Anstieg"
+msgstr "Rise"
+
+msgid "jedes x. Bild 1 Pixel"
+msgstr "1 pixel every x frames"
+
+msgid "jedes Bild x Pixel"
+msgstr "x pixels every frame"
+
+msgid "Start"
+msgstr "Start"
+
+msgid "Startzeile der Lava (rote Linie, auch in der Karte ziehbar)"
+msgstr "Start row of the lava (red line, can also be dragged on the map)"
+
+msgid "Punkte auf Lava geben"
+msgstr "Score for lava"
+
+msgid "Abstand zur Lava gibt Punkte."
+msgstr "Distance to the lava gives points."
+
+msgid "SPIEL"
+msgstr "GAME"
+
+msgid "Spieltempo"
+msgstr "Game speed"
+
+msgid "Länge eines Spielbilds; das Original hat 45 ms (22 Bilder pro Sekunde)."
+msgstr "Length of a game frame; the original uses 45 ms (22 frames per second)."
+
+msgid "{0} Objekte, davon stecken {1} fest und {2} sind Sterne."
+msgstr "{0} objects, {1} of them are stuck and {2} are stars."
+
+msgid "leer"
+msgstr "empty"
+
+msgid "{0} Zeile"
+msgstr "{0} row"
+
+msgid "{0} Zeilen"
+msgstr "{0} rows"
+
+msgid "leer – Klick legt ein Skript an"
+msgstr "empty – click to create a script"
+
+msgid "Zeile {0}"
+msgstr "Row {0}"
+
+msgid "Noch keine Zeilenskripte."
+msgstr "No row scripts yet."
+
+msgid "Spezialteil"
+msgstr "special tile"
+
+msgid "Hintergrund"
+msgstr "background"
+
+msgid "Spieler"
+msgstr "Player"
+
+msgid "Gegner"
+msgstr "Enemies"
+
+msgid "Andere Objekte"
+msgstr "Other objects"
+
+msgid "Einsammelbare Objekte"
+msgstr "Collectibles"
+
+msgid "Effekte"
+msgstr "Effects"
+
+msgid "Pinsel"
+msgstr "Brush"
+
+msgid "Teile setzen, ziehen malt"
+msgstr "Place tiles, drag to paint"
+
+msgid "Rechteck mit dem Teil füllen (ziehen)"
+msgstr "Fill a rectangle with the tile (drag)"
+
+msgid "Füllen"
+msgstr "Fill"
+
+msgid "Zusammenhängende gleiche Teile ersetzen"
+msgstr "Replace connected tiles of the same kind"
+
+msgid "Radierer"
+msgstr "Eraser"
+
+msgid "Teile entfernen, ziehen radiert"
+msgstr "Remove tiles, drag to erase"
+
+msgid "Objekte wählen und verschieben, Bereich aufziehen (Kopieren/Einfügen); Q hebt jede Auswahl auf"
+msgstr "Select and move objects, drag out an area (copy/paste); Q clears any selection"
+
+msgid "Objekte setzen (Umschalt: auf den Boden)"
+msgstr "Place objects (Shift: on the ground)"
+
+msgid "Willkommen im Editor. F1 zeigt die Steuerung, Rechtsklick auf Objekte öffnet ihr Menü."
+msgstr "Welcome to the editor. F1 shows the controls, right-click on objects opens their menu."
+
+msgid "Ziehen: Leiste größer/kleiner · Doppelklick: Standard"
+msgstr "Drag: bigger/smaller dock · Double click: default"
+
+msgid "Ziehen: Seitenleiste breiter/schmaler · Doppelklick: Standard"
+msgstr "Drag: wider/narrower side panel · Double click: default"
+
+msgid "Menü"
+msgstr "Menu"
+
+msgid "Neu, Laden, Speichern, Import/Export, Hilfe, Hauptmenü"
+msgstr "New, load, save, import/export, help, main menu"
+
+msgid "Rückgängig (Strg+Z)"
+msgstr "Undo (Ctrl+Z)"
+
+msgid "Wiederholen (Strg+Y)"
+msgstr "Redo (Ctrl+Y)"
+
+msgid " Spielen  "
+msgstr " Play  "
+
+msgid "Level testen (F9; Umschalt+F9 ab Mausposition)"
+msgstr "Test the level (F9; Shift+F9 from the mouse position)"
+
+msgid "waagrecht und senkrecht"
+msgstr "horizontally and vertically"
+
+msgid "Objekte einrasten"
+msgstr "Snap objects"
+
+msgid "Objekte beim Setzen und Ziehen in die Mitte ihres Teils rücken (Taste S; Strg oder Alt beim Ziehen: frei)"
+msgstr "Move objects to the middle of their tile when placing and dragging (key S; Ctrl or Alt while dragging: free)"
+
+msgid "Richtung, in der Objekte einrasten"
+msgstr "Direction in which objects snap"
+
+msgid "Einrasten: {0}"
+msgstr "Snapping: {0}"
+
+msgid "Einrasten aus: Objekte werden pixelgenau gesetzt."
+msgstr "Snapping off: objects are placed pixel by pixel."
+
+msgid "Einrasten an: Objekte rücken in die Mitte ihres Teils ({0})."
+msgstr "Snapping on: objects move to the middle of their tile ({0})."
+
+msgid "Raster"
+msgstr "Grid"
+
+msgid "Raster anzeigen (Strg+G)"
+msgstr "Show grid (Ctrl+G)"
+
+msgid "Kontrollboxen"
+msgstr "Hitboxes"
+
+msgid "Kollisionsboxen der Objekte anzeigen (Strg+B)"
+msgstr "Show the objects' collision boxes (Ctrl+B)"
+
+msgid "Verkleinern (-, Strg+Mausrad)"
+msgstr "Zoom out (-, Ctrl+mouse wheel)"
+
+msgid "Vergrößern (+, Strg+Mausrad)"
+msgstr "Zoom in (+, Ctrl+mouse wheel)"
+
+msgid "Einpassen"
+msgstr "Fit"
+
+msgid "Kartenbreite einpassen"
+msgstr "Fit the map width"
+
+msgid "ein neues Level"
+msgstr "a new level"
+
+msgid "Es gibt ungespeicherte Änderungen an {0} („{1}“).\nWiederherstellen?"
+msgstr "There are unsaved changes to {0} (“{1}”).\nRestore them?"
+
+msgid "Wiederherstellen"
+msgstr "Restore"
+
+msgid "Verwerfen"
+msgstr "Discard"
+
+msgid "Wiederhergestellt – bitte speichern."
+msgstr "Restored – please save."
+
+msgid "Auswahl zurückgesetzt (Q)."
+msgstr "Selection cleared (Q)."
+
+msgid "Neues Level"
+msgstr "New level"
+
+msgid "Ungespeicherte Änderungen"
+msgstr "Unsaved changes"
+
+msgid "Gespeichert"
+msgstr "Saved"
+
+msgid "Nichts rückgängig zu machen."
+msgstr "Nothing to undo."
+
+msgid "Rückgängig gemacht."
+msgstr "Undone."
+
+msgid "Nichts zu wiederholen."
+msgstr "Nothing to redo."
+
+msgid "Wiederholt."
+msgstr "Redone."
+
+msgid "{0}×{1} Rahmen gesetzt."
+msgstr "{0}×{1} outline placed."
+
+msgid "{0}×{1} Teile gesetzt."
+msgstr "{0}×{1} tiles placed."
+
+msgid "{0} Teile ersetzt."
+msgstr "{0} tiles replaced."
+
+msgid "Aufgenommen: {0}"
+msgstr "Picked: {0}"
+
+msgid "Ausgewählt: {0}"
+msgstr "Selected: {0}"
+
+msgid "Kartenteil #{0:X2} ist wieder original."
+msgstr "Map tile #{0:X2} is original again."
+
+msgid "Leveldecke: Zeile {0}"
+msgstr "Level ceiling: row {0}"
+
+msgid "Lava-Start: Zeile {0}"
+msgstr "Lava start: row {0}"
+
+msgid "Startposition des Spielers gesetzt."
+msgstr "Player start position set."
+
+msgid "Objekt {0}: {1}"
+msgstr "Object {0}: {1}"
+
+msgid "Spielerstart: {0}"
+msgstr "Player start: {0}"
+
+msgid "Bereich {0}×{1} ab Spalte {2}, Zeile {3} · Strg+C kopiert, Entf leert"
+msgstr "Area {0}×{1} from column {2}, row {3} · Ctrl+C copies, Del clears"
+
+msgid "Bereich kopiert ({0}×{1}, {2} Objekte)."
+msgstr "Area copied ({0}×{1}, {2} objects)."
+
+msgid "{0} kopiert."
+msgstr "{0} copied."
+
+msgid "Zum Kopieren ein Objekt wählen oder mit der Auswahl (V) einen Bereich aufziehen."
+msgstr "To copy, select an object or drag out an area with Select (V)."
+
+msgid "Bereich ausgeschnitten."
+msgstr "Area cut."
+
+msgid "Bereich geleert ({0} Objekte gelöscht)."
+msgstr "Area cleared ({0} objects deleted)."
+
+msgid "Der Bereich passt dort nicht in die Karte."
+msgstr "The area does not fit into the map there."
+
+msgid "{0} Objekte verschoben ({1} Spalten, {2} Zeilen)."
+msgstr "{0} objects moved ({1} columns, {2} rows)."
+
+msgid "Bereich mit {0} Objekten verschoben ({1} Spalten, {2} Zeilen)."
+msgstr "Area with {0} objects moved ({1} columns, {2} rows)."
+
+msgid "Dupliziert: {0}"
+msgstr "Duplicated: {0}"
+
+msgid "Die Zwischenablage ist leer."
+msgstr "The clipboard is empty."
+
+msgid "Klicke in die Karte, um einzufügen (Umschalt+Klick: mehrmals, Esc: abbrechen)."
+msgstr "Click on the map to paste (Shift+click: several times, Esc: cancel)."
+
+msgid "Eingefügt."
+msgstr "Pasted."
+
+msgid "Hebel können maximal {0} Ziele haben."
+msgstr "Levers can have at most {0} targets."
+
+msgid "Klicke in die Karte, um das Hebelziel zu platzieren (Esc bricht ab)."
+msgstr "Click on the map to place the lever target (Esc cancels)."
+
+msgid "Wähle unten das Zielteil aus."
+msgstr "Choose the target tile below."
+
+msgid "Hebelziel {0}: Spalte {1}, Zeile {2}"
+msgstr "Lever target {0}: column {1}, row {2}"
+
+msgid "Abgebrochen."
+msgstr "Cancelled."
+
+msgid "Ein Skript ersetzt die Hebelziele."
+msgstr "A script replaces the lever targets."
+
+msgid "Hebelskript"
+msgstr "Lever script"
+
+msgid "Das Skript läuft, wenn der Hebel umgelegt wird."
+msgstr "The script runs when the lever is pulled."
+
+msgid "Name des Gefangenen"
+msgstr "Name of the prisoner"
+
+msgid "Text des Glückskekses"
+msgstr "Text of the fortune cookie"
+
+msgid "Übernehmen"
+msgstr "Apply"
+
+msgid "Für „Ab Mausposition spielen“ die Maus über die Karte halten."
+msgstr "For “Play from mouse position”, hold the mouse over the map."
+
+msgid "{0}×{1} Teile"
+msgstr "{0}×{1} tiles"
+
+msgid "Mausklick bei #{0:X3}|{1:X4}, Tile #{2:X2} (Zeile {3:X3}, Spalte {4:X2})"
+msgstr "Mouse click at #{0:X3}|{1:X4}, tile #{2:X2} (row {3:X3}, column {4:X2})"
+
+msgid "Wähle unten das Zielteil aus (Rechtsklick bricht ab)."
+msgstr "Choose the target tile below (right click cancels)."
+
+msgid "LEVELDECKE · ZIEL (ziehen verschiebt)"
+msgstr "LEVEL CEILING · GOAL (drag to move)"
+
+msgid "LAVA-START (ziehen verschiebt)"
+msgstr "LAVA START (drag to move)"
+
+msgid "Zeile {0} · Klicken springt dorthin"
+msgstr "Row {0} · click to jump there"
+
+msgid "Spielerstart in normaler Form. Nur so legt Meter Hebel um."
+msgstr "Player start in normal form. Only this form pulls levers."
+
+msgid "Spielerstart als Panzermeter: schlägt Gegner direkt vor sich nieder."
+msgstr "Player start as Armour Meter: strikes down enemies right in front of him."
+
+msgid "Spielerstart als Bogenmeter: schießt Pfeile (verbraucht Pfeile)."
+msgstr "Player start as Bow Meter: shoots arrows (uses up arrows)."
+
+msgid "Spielerstart als Glutmeter: brennt, verletzt jeden berührten Gegner. Erlischt im Wasser."
+msgstr "Player start as Glow Meter: burns and hurts every enemy he touches. Goes out in water."
+
+msgid "Spielerstart als Sprengmeter: wirft Bomben (verbraucht Bomben)."
+msgstr "Player start as Blast Meter: throws bombs (uses up bombs)."
+
+msgid "Läuft hin und her und wendet an Wänden und Kanten. Verletzt bei Berührung."
+msgstr "Walks back and forth and turns at walls and edges. Hurts on contact."
+
+msgid "Läuft mit Pausen. Sieht er Meter vor sich, stürmt er mit doppeltem Tempo los."
+msgstr "Walks with pauses. When he sees Meter ahead, he charges at double speed."
+
+msgid "Läuft mit kurzen Pausen und schießt, sobald Meter in seiner Zeile frei vor ihm steht."
+msgstr "Walks with short pauses and shoots as soon as Meter stands in his row with a clear line."
+
+msgid "Brennt und verletzt bei Berührung. Im Wasser erlischt er und wird zum Schreckling."
+msgstr "Burns and hurts on contact. In water he goes out and becomes a Fright."
+
+msgid "Läuft hin und her. Bei Berührung schwerer Schaden, dabei zerbricht er selbst."
+msgstr "Walks back and forth. Heavy damage on contact, and he shatters himself."
+
+msgid "Verletzt alles, was darin steht (außer den Glutgeist). Steigende Lava löscht es."
+msgstr "Hurts everything standing in it (except the Glow Ghost). Rising lava puts it out."
+
+msgid "Wegweiser. Verschwindet, sobald Meter unter ihm hindurchläuft."
+msgstr "Signpost. Disappears as soon as Meter walks underneath it."
+
+msgid "Schwimmt im Wasser nach links und wendet an Wänden. An Land zappelt er."
+msgstr "Swims left in water and turns at walls. On land it flops around."
+
+msgid "Schwimmt im Wasser nach rechts und wendet an Wänden. An Land zappelt er."
+msgstr "Swims right in water and turns at walls. On land it flops around."
+
+msgid "Deko, ohne Wirkung."
+msgstr "Decoration without any effect."
+
+msgid "Explodiert nach gut einer Sekunde oder sobald sie einen Gegner berührt."
+msgstr "Explodes after a good second or as soon as it touches an enemy."
+
+msgid "Fällt herunter und bleibt liegen. Lava verbrennt ihn."
+msgstr "Falls down and stays there. Lava burns it."
+
+msgid "Bereits umgelegter Hebel. Tut nichts mehr."
+msgstr "A lever that has already been pulled. Does nothing any more."
+
+msgid "Hebel zum einmaligen Umlegen: tauscht Kartenteile oder startet ein Skript (im Panel einstellen)."
+msgstr "Lever to pull once: swaps map tiles or starts a script (set it up in the panel)."
+
+msgid "Hebel zum Hin- und Herlegen: tauscht bei jedem Umlegen Kartenteile oder startet ein Skript (im Panel einstellen)."
+msgstr "Lever to pull back and forth: swaps map tiles each time or starts a script (set it up in the panel)."
+
+msgid "Öffnet ein Schlüsselloch. +2 Punkte."
+msgstr "Opens a keyhole. +2 points."
+
+msgid "+1 Leben, +1 Punkt."
+msgstr "+1 life, +1 point."
+
+msgid "+4 Leben, +4 Punkte."
+msgstr "+4 lives, +4 points."
+
+msgid "Wird gezählt: so viele, wie das Sterne-Ziel verlangt, braucht man an der Leveldecke. +2 Punkte."
+msgstr "Counted: you need as many as the stars goal asks for at the level ceiling. +2 points."
+
+msgid "Schatz: +{0} Punkte."
+msgstr "Treasure: +{0} points."
+
+msgid "Befreit einen Gefangenen. +100 Punkte."
+msgstr "Frees a prisoner. +100 points."
+
+msgid "Meter läuft etwa 15 Sekunden lang schneller."
+msgstr "Meter runs faster for about 15 seconds."
+
+msgid "Meter springt etwa 15 Sekunden lang höher."
+msgstr "Meter jumps higher for about 15 seconds."
+
+msgid "Meter kann etwa 4 Sekunden lang fliegen."
+msgstr "Meter can fly for about 4 seconds."
+
+msgid "Verwandlung hält 5 Sekunden länger. +10 Punkte. In normaler Form nicht einsammelbar."
+msgstr "The transformation lasts 5 seconds longer. +10 points. Cannot be collected in normal form."
+
+msgid "Verwandlung hält 1,5 Sekunden länger. +5 Punkte. In normaler Form nicht einsammelbar."
+msgstr "The transformation lasts 1.5 seconds longer. +5 points. Cannot be collected in normal form."
+
+msgid "Essbar: +1 Leben, +2 Punkte."
+msgstr "Edible: +1 life, +2 points."
+
+msgid "Explodiert bei Berührung."
+msgstr "Explodes on contact."
+
+msgid "Zeigt einen Spruch (eigener Text im Panel). +10 Punkte."
+msgstr "Shows a saying (own text in the panel). +10 points."
+
+msgid "Macht die Lava eine Stufe langsamer. Bei der langsamsten Stufe bleibt sie liegen."
+msgstr "Makes the lava one step slower. At the slowest step it stays where it is."
+
+msgid "Hält die Lava einige Sekunden an."
+msgstr "Stops the lava for a few seconds."
+
+msgid "Verwandelt Meter in den {0}. Hat er die Form schon, bleibt es liegen."
+msgstr "Turns Meter into the {0}. If he already has that form, it stays where it is."
+
+msgid "+1 Pfeil für den Bogenmeter."
+msgstr "+1 arrow for the Bow Meter."
+
+msgid "+3 Pfeile für den Bogenmeter."
+msgstr "+3 arrows for the Bow Meter."
+
+msgid "+1 Bombe für den Sprengmeter."
+msgstr "+1 bomb for the Blast Meter."
+
+msgid "+3 Bomben für den Sprengmeter."
+msgstr "+3 bombs for the Blast Meter."
+
+msgid "Spieler (setzt den Spielerstart)"
+msgstr "Player (sets the player start)"
+
+msgid " · vom Level geändert (Rechtsklick: Original)"
+msgstr " · changed by the level (right click: original)"
+
+msgid "Nichts gefunden."
+msgstr "Nothing found."
+
+msgid "set VARIABLE WERT"
+msgstr "set VARIABLE VALUE"
+
+msgid "add VARIABLE WERT"
+msgstr "add VARIABLE VALUE"
+
+msgid "mul VARIABLE WERT"
+msgstr "mul VARIABLE VALUE"
+
+msgid "div VARIABLE WERT"
+msgstr "div VARIABLE VALUE"
+
+msgid "mapsolid VAR X Y"
+msgstr "mapsolid VAR X Y"
+
+msgid "hit $O"
+msgstr "hit $O"
+
+msgid "hurt $O"
+msgstr "hurt $O"
+
+msgid "kill $O"
+msgstr "kill $O"
+
+msgid "find $O MINID MAXID X Y BREITE HÖHE"
+msgstr "find $O MINID MAXID X Y WIDTH HEIGHT"
+
+msgid "setxd $O Text"
+msgstr "setxd $O text"
+
+msgid "message2 Text"
+msgstr "message2 text"
+
+msgid "message Text"
+msgstr "message text"
+
+msgid "sound Name"
+msgstr "sound name"
+
+msgid "createobject ID X Y $O"
+msgstr "createobject ID X Y $O"
+
+msgid "changetile SPALTE ZEILE TEIL"
+msgstr "changetile COLUMN ROW TILE"
+
+msgid "explosion X Y RADIUS"
+msgstr "explosion X Y RADIUS"
+
+msgid "casteffects2 …"
+msgstr "casteffects2 …"
+
+msgid "casteffects …"
+msgstr "casteffects …"
+
+msgid "„_“ hängt an die vorige Anweisung an – hier gibt es keine."
+msgstr "“_” continues the previous statement – there is none here."
+
+msgid "Erwartet: ziel(bedingung):befehl, z. B. {0}(always):message Hallo"
+msgstr "Expected: target(condition):command, e.g. {0}(always):message Hello"
+
+msgid "Unbekanntes Ziel „{0}“ (do, player oder lava)."
+msgstr "Unknown target “{0}” (do, player or lava)."
+
+msgid "Hier läuft nur do(…); „{0}“ gilt für Zeilenskripte."
+msgstr "Only do(…) runs here; “{0}” is for row scripts."
+
+msgid "In Zeilenskripten laufen nur player(…) und lava(…)."
+msgstr "Only player(…) and lava(…) run in row scripts."
+
+msgid "Die Klammer ) fehlt."
+msgstr "The bracket ) is missing."
+
+msgid "Bedingungen sind je 9 Zeichen lang (AAAA=BBBB), mehrere mit & verbunden."
+msgstr "Conditions are 9 characters long each (AAAA=BBBB), several are joined with &."
+
+msgid "Mehrere Bedingungen werden mit & verbunden."
+msgstr "Several conditions are joined with &."
+
+msgid "Unbekannter Vergleich „{0}“ in „{1}“ (= ! < > {{ }} \" ')."
+msgstr "Unknown comparison “{0}” in “{1}” (= ! < > {{ }} \" ')."
+
+msgid "„{0}“ ist kein Wert (4 Hex-Ziffern oder Variable)."
+msgstr "“{0}” is not a value (4 hex digits or a variable)."
+
+msgid "Nach der Bedingung folgt ein Doppelpunkt: …):befehl"
+msgstr "A colon follows the condition: …):command"
+
+msgid "Der Befehl fehlt."
+msgstr "The command is missing."
+
+msgid "Unbekannter Befehl „{0}“."
+msgstr "Unknown command “{0}”."
+
+msgid "Zu kurz für {0}: {1} (Werte vierstellig hexadezimal)."
+msgstr "Too short for {0}: {1} (values as four hex digits)."
+
+msgid "„{0}“ ist keine Variable."
+msgstr "“{0}” is not a variable."
+
+msgid "„{0}“ ist kein Wert (z. B. 0010 oder -0010)."
+msgstr "“{0}” is not a value (e.g. 0010 or -0010)."
+
+msgid "Unbekannter Sound „{0}“."
+msgstr "Unknown sound “{0}”."
+
+msgid "(always):message Hallo Welt!"
+msgstr "(always):message Hello world!"
+
+msgid "Eine Anweisung pro Zeile: {0}(bedingung):befehl parameter. Eine Zeile mit _ am Anfang läuft nur, wenn die vorige Bedingung zutraf."
+msgstr "One statement per line: {0}(condition):command parameters. A line starting with _ only runs if the previous condition was true."
+
+msgid "[color=#7fd17f]Keine Fehler gefunden.[/color]"
+msgstr "[color=#7fd17f]No errors found.[/color]"
+
+msgid "… und {0} weitere"
+msgstr "… and {0} more"
+
+msgid "PMSCRIPT-REFERENZ"
+msgstr "PMSCRIPT REFERENCE"
+
+msgid "Verwandlungsplatte: "
+msgstr "Transformation plate: "
+
+msgid "Leer (Himmel)"
+msgstr "Empty (sky)"
+
+msgid "Dunkle Mauer mit Zinnen"
+msgstr "Dark wall with battlements"
+
+msgid "Dunkle Mauer"
+msgstr "Dark wall"
+
+msgid "Dunkle Mauer mit Gras"
+msgstr "Dark wall with grass"
+
+msgid "Dunkle Mauer, oben ausgebrochen"
+msgstr "Dark wall, broken at the top"
+
+msgid "Dunkle Mauer mit Loch"
+msgstr "Dark wall with hole"
+
+msgid "Dunkle Mauer, Geröll unten"
+msgstr "Dark wall, rubble below"
+
+msgid "Dunkle Mauer, Geröll oben"
+msgstr "Dark wall, rubble above"
+
+msgid "Dunkle Mauer mit Fackel"
+msgstr "Dark wall with torch"
+
+msgid "Dunkle Mauer mit erloschener Fackel"
+msgstr "Dark wall with extinguished torch"
+
+msgid "Dunkle Mauer mit Gitterfenster"
+msgstr "Dark wall with barred window"
+
+msgid "Dunkle Mauer mit Wappenschild"
+msgstr "Dark wall with coat of arms"
+
+msgid "Dunkle Mauer mit Schwert"
+msgstr "Dark wall with sword"
+
+msgid "Dunkle Mauer mit Porträt"
+msgstr "Dark wall with portrait"
+
+msgid "Dunkle Mauer mit Porträt 2"
+msgstr "Dark wall with portrait 2"
+
+msgid "Dunkle Mauer mit Torbogen"
+msgstr "Dark wall with archway"
+
+msgid "Erde"
+msgstr "Earth"
+
+msgid "Erde 2"
+msgstr "Earth 2"
+
+msgid "Erde mit Loch"
+msgstr "Earth with hole"
+
+msgid "Erde, Mauerecke unten rechts"
+msgstr "Earth, wall corner bottom right"
+
+msgid "Mauer mit Zinnen vor Erde"
+msgstr "Wall with battlements in front of earth"
+
+msgid "Erde, Mauerecke unten links"
+msgstr "Earth, wall corner bottom left"
+
+msgid "Erde, Mauerpfeiler rechts"
+msgstr "Earth, wall pillar right"
+
+msgid "Erde, Mauerpfeiler links"
+msgstr "Earth, wall pillar left"
+
+msgid "Erde, Mauerecke oben rechts"
+msgstr "Earth, wall corner top right"
+
+msgid "Mauer, Erde oben und unten"
+msgstr "Wall, earth above and below"
+
+msgid "Erde, Mauerecke oben links"
+msgstr "Earth, wall corner top left"
+
+msgid "Mauer, Erdecke oben links"
+msgstr "Wall, earth corner top left"
+
+msgid "Mauer, Erdecke oben rechts"
+msgstr "Wall, earth corner top right"
+
+msgid "Mauer, Erdecke unten links"
+msgstr "Wall, earth corner bottom left"
+
+msgid "Mauer, Erdecke unten rechts"
+msgstr "Wall, earth corner bottom right"
+
+msgid "Mauer, Erdkante oben"
+msgstr "Wall, earth edge at the top"
+
+msgid "Erde, abgerundet oben links"
+msgstr "Earth, rounded top left"
+
+msgid "Erde, abgerundet oben rechts"
+msgstr "Earth, rounded top right"
+
+msgid "Erde, abgerundet unten links"
+msgstr "Earth, rounded bottom left"
+
+msgid "Erde, abgerundet unten rechts"
+msgstr "Earth, rounded bottom right"
+
+msgid "Erde, Innenecke unten rechts"
+msgstr "Earth, inner corner bottom right"
+
+msgid "Erde, Innenecke unten links"
+msgstr "Earth, inner corner bottom left"
+
+msgid "Erde, Bogen oben links"
+msgstr "Earth, arch top left"
+
+msgid "Erde, Bogen oben rechts"
+msgstr "Earth, arch top right"
+
+msgid "Erde mit Höhle unten"
+msgstr "Earth with cave below"
+
+msgid "Erde mit Höhle oben"
+msgstr "Earth with cave above"
+
+msgid "Erde mit Höhle links"
+msgstr "Earth with cave left"
+
+msgid "Erde mit Höhle rechts"
+msgstr "Earth with cave right"
+
+msgid "Erdhügel"
+msgstr "Earth mound"
+
+msgid "Erdzapfen"
+msgstr "Earth stalactite"
+
+msgid "Erdbrocken links"
+msgstr "Earth clump left"
+
+msgid "Erdbrocken rechts"
+msgstr "Earth clump right"
+
+msgid "Erde mit Steinchen"
+msgstr "Earth with pebbles"
+
+msgid "Erde mit Steinchen 2"
+msgstr "Earth with pebbles 2"
+
+msgid "Erde mit Stein"
+msgstr "Earth with stone"
+
+msgid "Erde mit Stein 2"
+msgstr "Earth with stone 2"
+
+msgid "Erde, Kante unten"
+msgstr "Earth, bottom edge"
+
+msgid "Erde, dunkle Kante unten"
+msgstr "Earth, dark bottom edge"
+
+msgid "Erde 3"
+msgstr "Earth 3"
+
+msgid "Erde, Kante oben"
+msgstr "Earth, top edge"
+
+msgid "Erde, Variante"
+msgstr "Earth, variant"
+
+msgid "Steinstatue, Kopf"
+msgstr "Stone statue, head"
+
+msgid "Steinstatue, Körper"
+msgstr "Stone statue, body"
+
+msgid "Erde, Variante 5"
+msgstr "Earth, variant 5"
+
+msgid "Erde, Variante 6"
+msgstr "Earth, variant 6"
+
+msgid "Dunkle Erde"
+msgstr "Dark earth"
+
+msgid "Holzbretter senkrecht"
+msgstr "Wooden planks, vertical"
+
+msgid "Holzbretter waagrecht"
+msgstr "Wooden planks, horizontal"
+
+msgid "Hecke"
+msgstr "Hedge"
+
+msgid "Hecke mit Lücken"
+msgstr "Hedge with gaps"
+
+msgid "Hecke mit Lücken 2"
+msgstr "Hedge with gaps 2"
+
+msgid "Hecke, Kante oben"
+msgstr "Hedge, top edge"
+
+msgid "Hecke, Kante unten"
+msgstr "Hedge, bottom edge"
+
+msgid "Hecke, abgerundet links"
+msgstr "Hedge, rounded left"
+
+msgid "Hecke, abgerundet rechts"
+msgstr "Hedge, rounded right"
+
+msgid "Hecke, Kante links"
+msgstr "Hedge, left edge"
+
+msgid "Hecke, Kante rechts"
+msgstr "Hedge, right edge"
+
+msgid "Busch"
+msgstr "Bush"
+
+msgid "Busch, linke Hälfte"
+msgstr "Bush, left half"
+
+msgid "Kleiner Busch"
+msgstr "Small bush"
+
+msgid "Großer Busch"
+msgstr "Big bush"
+
+msgid "Holzzaun"
+msgstr "Wooden fence"
+
+msgid "Zweig rechts"
+msgstr "Branch right"
+
+msgid "Zweig links"
+msgstr "Branch left"
+
+msgid "Hecke, Ecke oben links"
+msgstr "Hedge, corner top left"
+
+msgid "Hecke, Ecke oben rechts"
+msgstr "Hedge, corner top right"
+
+msgid "Hecke, Ecke unten links"
+msgstr "Hedge, corner bottom left"
+
+msgid "Hecke, Ecke unten rechts"
+msgstr "Hedge, corner bottom right"
+
+msgid "Hecke, gewellter Rand links"
+msgstr "Hedge, wavy edge left"
+
+msgid "Hecke, gewellter Rand rechts"
+msgstr "Hedge, wavy edge right"
+
+msgid "Hecke, gewellter Rand oben"
+msgstr "Hedge, wavy edge top"
+
+msgid "Hecke, gewellter Rand unten"
+msgstr "Hedge, wavy edge bottom"
+
+msgid "Baumkrone, Ast unten rechts"
+msgstr "Treetop, branch bottom right"
+
+msgid "Baumkrone, Ast unten links"
+msgstr "Treetop, branch bottom left"
+
+msgid "Baumkrone, Ast oben rechts"
+msgstr "Treetop, branch top right"
+
+msgid "Baumkrone, Ast oben links"
+msgstr "Treetop, branch top left"
+
+msgid "Baumkrone, Äste rechts"
+msgstr "Treetop, branches right"
+
+msgid "Baumkrone, Äste links"
+msgstr "Treetop, branches left"
+
+msgid "Holzpalisade"
+msgstr "Wooden palisade"
+
+msgid "Holzpalisade, Spitzen oben"
+msgstr "Wooden palisade, spikes on top"
+
+msgid "Steinmauer mit Zinnen, Erde oben (Levelrand)"
+msgstr "Stone wall with battlements, earth above (level edge)"
+
+msgid "Steinmauer mit Zinnen, Erde unten"
+msgstr "Stone wall with battlements, earth below"
+
+msgid "Steinmauer, Erde oben und unten"
+msgstr "Stone wall, earth above and below"
+
+msgid "Steinmauer, Erdkante oben, Quader unten"
+msgstr "Stone wall, earth edge above, ashlars below"
+
+msgid "Steinmauer mit Quadern"
+msgstr "Stone wall with ashlars"
+
+msgid "Steinmauer, Erdkante oben"
+msgstr "Stone wall, earth edge above"
+
+msgid "Steinmauer"
+msgstr "Stone wall"
+
+msgid "Steinmauer mit roter Tür"
+msgstr "Stone wall with red door"
+
+msgid "Steinmauer mit Gitterfenster"
+msgstr "Stone wall with barred window"
+
+msgid "Eisengitter"
+msgstr "Iron bars"
+
+msgid "Erdblock mit Gras, frei"
+msgstr "Earth block with grass, free"
+
+msgid "Erde mit Gras"
+msgstr "Earth with grass"
+
+msgid "Erde mit Gras, Kante rechts"
+msgstr "Earth with grass, right edge"
+
+msgid "Feste Erde"
+msgstr "Solid earth"
+
+msgid "Feste Erde 2"
+msgstr "Solid earth 2"
+
+msgid "Feste Erde, Ecke unten links"
+msgstr "Solid earth, corner bottom left"
+
+msgid "Feste Erde, Kante unten"
+msgstr "Solid earth, bottom edge"
+
+msgid "Feste Erde, Ecke unten rechts"
+msgstr "Solid earth, corner bottom right"
+
+msgid "Feste Erde, Kante unten links"
+msgstr "Solid earth, edge bottom left"
+
+msgid "Feste Erde mit Stein"
+msgstr "Solid earth with stone"
+
+msgid "Feste Erde mit Steinchen"
+msgstr "Solid earth with pebbles"
+
+msgid "Holzkiste"
+msgstr "Wooden crate"
+
+msgid "Feste dunkle Erde"
+msgstr "Solid dark earth"
+
+msgid "Dunkle Erde mit Wurzeln"
+msgstr "Dark earth with roots"
+
+msgid "Dunkle Erde, Ecke oben links"
+msgstr "Dark earth, corner top left"
+
+msgid "Dunkle Erde, Ecke oben rechts"
+msgstr "Dark earth, corner top right"
+
+msgid "Dunkle Erde, Kante links"
+msgstr "Dark earth, left edge"
+
+msgid "Dunkle Erde, Kante oben"
+msgstr "Dark earth, top edge"
+
+msgid "Dunkle Erde, Kante oben 2"
+msgstr "Dark earth, top edge 2"
+
+msgid "Dunkle Erde, Kante rechts"
+msgstr "Dark earth, right edge"
+
+msgid "Dunkle Erde, Ecke unten links"
+msgstr "Dark earth, corner bottom left"
+
+msgid "Dunkle Erde, Kante oben 3"
+msgstr "Dark earth, top edge 3"
+
+msgid "Dunkle Erde, Ecke oben links 2"
+msgstr "Dark earth, corner top left 2"
+
+msgid "Dunkle Erde, Kante oben 4"
+msgstr "Dark earth, top edge 4"
+
+msgid "Dunkle Erde, Kante oben 5"
+msgstr "Dark earth, top edge 5"
+
+msgid "Dunkle Erde, bewachsen"
+msgstr "Dark earth, overgrown"
+
+msgid "Dunkle Erde, Rand links"
+msgstr "Dark earth, border left"
+
+msgid "Dunkle Erde, Rand rechts"
+msgstr "Dark earth, border right"
+
+msgid "Dunkle Erde, links bewachsen"
+msgstr "Dark earth, overgrown left"
+
+msgid "Dunkle Erde, rechts bewachsen"
+msgstr "Dark earth, overgrown right"
+
+msgid "Sprungplatte hoch (Mauer)"
+msgstr "Jump plate up (wall)"
+
+msgid "Sprungplatte links hoch (Mauer)"
+msgstr "Jump plate up left (wall)"
+
+msgid "Sprungplatte rechts hoch (Mauer)"
+msgstr "Jump plate up right (wall)"
+
+msgid "Sprungplatte hoch (Gras)"
+msgstr "Jump plate up (grass)"
+
+msgid "Sprungplatte links hoch (Gras)"
+msgstr "Jump plate up left (grass)"
+
+msgid "Sprungplatte rechts hoch (Gras)"
+msgstr "Jump plate up right (grass)"
+
+msgid "Sprungplatte hoch (Stein)"
+msgstr "Jump plate up (stone)"
+
+msgid "Benutzte Platte"
+msgstr "Used plate"
+
+msgid "Schlüsselloch im Holzrahmen"
+msgstr "Keyhole in a wooden frame"
+
+msgid "Schlüsselloch im Gitter"
+msgstr "Keyhole in bars"
+
+msgid "Holztür mit Schlüsselloch"
+msgstr "Wooden door with keyhole"
+
+msgid "Bröckelnder Fels"
+msgstr "Crumbling rock"
+
+msgid "Spinnennetz (Sperre)"
+msgstr "Spider web (barrier)"
+
+msgid "Spinnennetz 2 (Sperre)"
+msgstr "Spider web 2 (barrier)"
+
+msgid "Braunes Spinnennetz (Sperre)"
+msgstr "Brown spider web (barrier)"
+
+msgid "Kiste mit Bombe (explosiv)"
+msgstr "Crate with bomb (explosive)"
+
+msgid "Kiste mit Bombe 2 (explosiv)"
+msgstr "Crate with bomb 2 (explosive)"
+
+msgid "Sprungplatte links hoch (Stein)"
+msgstr "Jump plate up left (stone)"
+
+msgid "Sprungplatte rechts hoch (Stein)"
+msgstr "Jump plate up right (stone)"
+
+msgid "Förderband links (Schild „Nicht benutzen!“, linke Hälfte)"
+msgstr "Conveyor left (sign “Do not use!”, left half)"
+
+msgid "Förderband rechts (Schild „Nicht benutzen!“, rechte Hälfte)"
+msgstr "Conveyor right (sign “Do not use!”, right half)"
+
+msgid "Klebrige Mauer mit Moos"
+msgstr "Sticky wall with moss"
+
+msgid "Bröckelnde Mauer"
+msgstr "Crumbling wall"
+
+msgid "Katapult hoch"
+msgstr "Catapult up"
+
+msgid "Katapult links hoch"
+msgstr "Catapult up left"
+
+msgid "Katapult rechts hoch"
+msgstr "Catapult up right"
+
+msgid "Katapult links"
+msgstr "Catapult left"
+
+msgid "Katapult rechts"
+msgstr "Catapult right"
+
+msgid "Katapult runter"
+msgstr "Catapult down"
+
+msgid "Wasser"
+msgstr "Water"
+
+msgid "Dunkles Geröll"
+msgstr "Dark rubble"
+
+msgid "Wasser, Grund links"
+msgstr "Water, bottom left"
+
+msgid "Wasser, Grund"
+msgstr "Water, bottom"
+
+msgid "Wasser, Grund 2"
+msgstr "Water, bottom 2"
+
+msgid "Wasser, Oberfläche"
+msgstr "Water, surface"
+
+msgid "Offenes Schlüsselloch im Holzrahmen"
+msgstr "Open keyhole in a wooden frame"
+
+msgid "Hochgezogenes Gitter"
+msgstr "Raised bars"
+
+msgid "Offene Holztür"
+msgstr "Open wooden door"
+
+msgid "Bodenstacheln"
+msgstr "Floor spikes"
+
+msgid "Zerrissenes Spinnennetz"
+msgstr "Torn spider web"
+
+msgid "Zerrissenes braunes Spinnennetz"
+msgstr "Torn brown spider web"
+
+msgid "Ausgebrannt"
+msgstr "Burnt out"
+
+msgid "Federplatte"
+msgstr "Spring plate"
+
+msgid "Sprungplatte hoch (Erde)"
+msgstr "Jump plate up (earth)"
+
+msgid "Sprungplatte hoch (Hecke)"
+msgstr "Jump plate up (hedge)"
+
+msgid "Deckenstacheln"
+msgstr "Ceiling spikes"
+
+msgid "Dunkles Geröll 2"
+msgstr "Dark rubble 2"
+
+msgid "Verschlossene Tür nach oben (Gitter)"
+msgstr "Locked door up (bars)"
+
+msgid "Tür nach oben"
+msgstr "Door up"
+
+msgid "Tür nach oben (Holzbogen)"
+msgstr "Door up (wooden arch)"
+
+msgid "Verschlossene Tür nach unten (Gitter)"
+msgstr "Locked door down (bars)"
+
+msgid "Tür nach unten"
+msgstr "Door down"
+
+msgid "Tür nach unten (Holzbogen)"
+msgstr "Door down (wooden arch)"
+
+msgid "Zieltür"
+msgstr "Goal door"
+
+msgid "Zieltür (Holzrahmen)"
+msgstr "Goal door (wooden frame)"
+
+msgid "EDITOR"
+msgstr "EDITOR"
+
+msgid "VERLOREN"
+msgstr "GAME OVER"
+
+msgid "GESCHAFFT!"
+msgstr "DONE!"
+
+msgid "VERSUCH ES NOCHMAL"
+msgstr "TRY AGAIN"
+
+msgid "{0} PUNKTE"
+msgstr "{0} POINTS"
+
+msgid "NEUER HISCORE!"
+msgstr "NEW HISCORE!"
+
+msgid "ENTER NOCHMAL · ESC MENÜ"
+msgstr "ENTER RETRY · ESC MENU"
+
+msgid "ENTER WEITER"
+msgstr "ENTER CONTINUE"
+
+msgid "PAUSE"
+msgstr "PAUSE"
+
+msgid "P WEITER"
+msgstr "P CONTINUE"
+
+msgid "LEBENSENERGIE  x5"
+msgstr "LIFE ENERGY  x5"
+
+msgid "SCHLÜSSEL  x25"
+msgstr "KEYS  x25"
+
+msgid "ÜBRIGE STERNE  x3"
+msgstr "SPARE STARS  x3"
+
+msgid "MUNITION  x2"
+msgstr "AMMO  x2"
+
+msgid "BOMBEN  x5"
+msgstr "BOMBS  x5"
+
+msgid "{0} BILDER"
+msgstr "{0} FRAMES"
+
+msgid "LAVA-EINFRIERZEIT  x1"
+msgstr "LAVA FREEZE TIME  x1"
+
+msgid "{0} PIXEL"
+msgstr "{0} PIXELS"
+
+msgid "ABSTAND ZUR LAVA  x0,1"
+msgstr "DISTANCE TO THE LAVA  x0.1"
+
+msgid "GESAMT"
+msgstr "TOTAL"
+
+msgid "TASTE DRÜCKEN"
+msgstr "PRESS A KEY"
+
+msgid "HAUPTMENÜ"
+msgstr "MAIN MENU"
+
+msgid "WEITERSPIELEN"
+msgstr "CONTINUE"
+
+msgid "NEU STARTEN"
+msgstr "RESTART"
+
+msgid "PFEILE WÄHLEN · LINKS/RECHTS ÄNDERN · ESC WEITER"
+msgstr "ARROWS SELECT · LEFT/RIGHT CHANGE · ESC CONTINUE"
+
+msgid "A / D  ODER  PFEIL LINKS / RECHTS"
+msgstr "A / D  OR  ARROW LEFT / RIGHT"
+
+msgid "Laufen"
+msgstr "Walk"
+
+msgid "LEERTASTE  ODER  W / PFEIL HOCH"
+msgstr "SPACE  OR  W / ARROW UP"
+
+msgid "Springen"
+msgstr "Jump"
+
+msgid "S / PFEIL RUNTER"
+msgstr "S / ARROW DOWN"
+
+msgid "Treppen benutzen, Bodenplatten aktivieren"
+msgstr "Use stairs, activate floor plates"
+
+msgid "LINKSKLICK"
+msgstr "LEFT CLICK"
+
+msgid "Spezialaktion der aktuellen Form"
+msgstr "Special action of the current form"
+
+msgid "RECHTSKLICK"
+msgstr "RIGHT CLICK"
+
+msgid "Hebel, Türen und Bodenplatten benutzen"
+msgstr "Use levers, doors and floor plates"
+
+msgid "ENTER / ENTF"
+msgstr "ENTER / DEL"
+
+msgid "Wieder zum normalen Meter werden"
+msgstr "Turn back into normal Meter"
+
+msgid "Pause an/aus"
+msgstr "Pause on/off"
+
+msgid "ESC"
+msgstr "ESC"
+
+msgid "Menü mit allen Optionen"
+msgstr "Menu with all options"
+
+msgid "PFEIL LINKS / RECHTS"
+msgstr "ARROW LEFT / RIGHT"
+
+msgid "PFEIL HOCH"
+msgstr "ARROW UP"
+
+msgid "PFEIL RUNTER"
+msgstr "ARROW DOWN"
+
+msgid "LEERTASTE"
+msgstr "SPACE"
+
+msgid "Spezialaktion der aktuellen Form, Hebel umlegen"
+msgstr "Special action of the current form, pull levers"
+
+msgid "STEUERUNG"
+msgstr "CONTROLS"
+
+msgid "DAS ZIEL"
+msgstr "THE GOAL"
+
+msgid "Geh durch die letzte nach oben führende Treppe des Levels. Mit genug Sternen\nhast du es geschafft; oft musst du unterwegs auch Gefangene befreien."
+msgstr "Walk through the last upward staircase of the level. With enough stars\nyou have made it; often you also have to free prisoners on the way."
+
+msgid "DIE LAVA"
+msgstr "THE LAVA"
+
+msgid "Sie steigt unerbittlich und toastet alles auf ihrem Weg. Dazu stehen dir\nGegner und Rätsel im Weg. Das Ziel eines Levels zeigt die Levelauswahl."
+msgstr "It rises relentlessly and toasts everything in its way. Enemies and puzzles\nstand in your way too. The level selection shows each level's goal."
+
+msgid "HEBEL"
+msgstr "LEVERS"
+
+msgid "Nur der normale Meter legt Hebel um. Als Spezialform verwandelst du dich\nerst mit Enter zurück."
+msgstr "Only normal Meter pulls levers. In a special form, first turn back\nwith Enter."
+
+msgid "SPRINGEN"
+msgstr "JUMPING"
+
+msgid "Im Sprung lenkst du mit Links/Rechts noch ein wenig."
+msgstr "While jumping you can still steer a little with left/right."
+
+msgid "GETROFFEN"
+msgstr "GETTING HIT"
+
+msgid "Danach bist du etwa eine Sekunde durchsichtig und unverwundbar. Nutze\ndie Zeit, um aus dem Getümmel zu entkommen!"
+msgstr "Afterwards you are see-through and invulnerable for about a second. Use\nthe time to escape the turmoil!"
+
+msgid "FORMEN"
+msgstr "FORMS"
+
+msgid "METER"
+msgstr "METER"
+
+msgid "Wendig, kann Hebel umlegen (Leertaste)."
+msgstr "Nimble, can pull levers (space)."
+
+msgid "PANZERMETER"
+msgstr "ARMOUR METER"
+
+msgid "Stabiler und träger. Schlägt mit dem Schwert zu und zerschlägt Blockaden."
+msgstr "Sturdier and slower. Strikes with his sword and smashes barriers."
+
+msgid "BOGENMETER"
+msgstr "BOW METER"
+
+msgid "Schießt mit der Leertaste, verbraucht dabei Pfeile."
+msgstr "Shoots with the space bar, using up arrows."
+
+msgid "SPRENGMETER"
+msgstr "BLAST METER"
+
+msgid "Wirft Bomben: gegen Gegner und um Sprengstoffkisten zu zünden."
+msgstr "Throws bombs: against enemies and to set off explosive crates."
+
+msgid "GLUTMETER"
+msgstr "GLOW METER"
+
+msgid "Keine Spezialaktion, aber beinahe unverwundbar: Berührung tötet Gegner.\nIm Wasser erlischt er."
+msgstr "No special action, but nearly invulnerable: his touch kills enemies.\nGoes out in water."
+
+msgid "MUNITION"
+msgstr "AMMO"
+
+msgid "Pfeile für den Bogenmeter, Bomben für den Sprengmeter."
+msgstr "Arrows for the Bow Meter, bombs for the Blast Meter."
+
+msgid "GEGNER"
+msgstr "ENEMIES"
+
+msgid "SCHRECKLING"
+msgstr "FRIGHT"
+
+msgid "Schwach und schnell, meistens keine große Gefahr."
+msgstr "Weak and fast, usually not much of a threat."
+
+msgid "WÄCHTER"
+msgstr "GUARD"
+
+msgid "Langsam, hält aber mehr Schläge aus. Sieht er dich, stürmt er los."
+msgstr "Slow, but takes more hits. When he sees you, he charges."
+
+msgid "STÜRZER"
+msgstr "PLUNGER"
+
+msgid "Schnell und explodiert bei Berührung: zieht viel Energie ab. Gefährlich!"
+msgstr "Fast and explodes on contact: drains a lot of energy. Dangerous!"
+
+msgid "SCHÜTZE"
+msgstr "ARCHER"
+
+msgid "Lauert an schwer erreichbaren Orten und schießt, sobald er dich sieht."
+msgstr "Lurks in hard-to-reach places and shoots as soon as he sees you."
+
+msgid "GLUTGEIST"
+msgstr "GLOW GHOST"
+
+msgid "Brennt. Am besten aus der Distanz besiegen, Kontakt meiden!"
+msgstr "Burns. Best defeated from a distance, avoid contact!"
+
+msgid "OBJEKTE"
+msgstr "OBJECTS"
+
+msgid "GEFANGENE"
+msgstr "PRISONER"
+
+msgid "Durch Berührung befreien. Stirbt sie, ist das Spiel sofort verloren!"
+msgstr "Free her by touching her. If she dies, the game is lost at once!"
+
+msgid "SCHLÜSSEL"
+msgstr "KEYS"
+
+msgid "Manche Türen öffnen sich nur, wenn du noch einen Schlüssel übrig hast."
+msgstr "Some doors only open if you still have a key left."
+
+msgid "STERNE"
+msgstr "STARS"
+
+msgid "Meistens brauchst du eine bestimmte Anzahl, um das Level zu schaffen."
+msgstr "Usually you need a certain number to finish the level."
+
+msgid "BEEREN UND FISCHE"
+msgstr "BERRIES AND FISH"
+
+msgid "Kleine Beeren geben eine Energie, große vier. Fische geben immer eine."
+msgstr "Small berries give one energy, big ones four. Fish always give one."
+
+msgid "WANDLER"
+msgstr "MORPHERS"
+
+msgid "Verwandeln dich in die abgebildete Form (hier: Panzermeter)."
+msgstr "Turn you into the form shown (here: Armour Meter)."
+
+msgid "UHREN"
+msgstr "CLOCKS"
+
+msgid "Große und kleine Uhren verlängern die Verwandlung um ein paar Sekunden."
+msgstr "Big and small clocks make the transformation last a few seconds longer."
+
+msgid "HILFEN"
+msgstr "HELPERS"
+
+msgid "HEBEL UND SCHALTER"
+msgstr "LEVERS AND SWITCHES"
+
+msgid "Nur der normale Meter legt sie um (Leertaste). Sie verändern die Welt:\nTeile erscheinen, Mauern verschwinden, Hilfen tauchen auf."
+msgstr "Only normal Meter pulls them (space). They change the world:\ntiles appear, walls vanish, helpers show up."
+
+msgid "SANDUHR UND KRISTALL"
+msgstr "HOURGLASS AND CRYSTAL"
+
+msgid "Die Sanduhr macht die Lava dauerhaft langsamer, der Kristall friert sie\nein paar Sekunden ein."
+msgstr "The hourglass makes the lava slower for good, the crystal freezes it\nfor a few seconds."
+
+msgid "FLÜGEL"
+msgstr "WINGS"
+
+msgid "Damit fliegst du, bis sie ganz verblasst sind."
+msgstr "Let you fly until they have faded completely."
+
+msgid "STIEFEL"
+msgstr "BOOTS"
+
+msgid "Turbostiefel lassen dich eine Weile schneller laufen, Sprungstiefel\nhöher springen."
+msgstr "Turbo boots make you run faster for a while, jump boots make you\njump higher."
+
+msgid "SCHÄTZE"
+msgstr "TREASURES"
+
+msgid "Geben nur Punkte. Einsammeln, wenn du zu viel Zeit hast!"
+msgstr "Only give points. Collect them if you have too much time!"
+
+msgid "TEILE"
+msgstr "TILES"
+
+msgid "KATAPULT"
+msgstr "CATAPULT"
+
+msgid "Aktivieren (Runter) schleudert dich in Pfeilrichtung (hier: oben links)."
+msgstr "Activating it (down) hurls you in the arrow's direction (here: up left)."
+
+msgid "WANDLERPLATTE"
+msgstr "MORPH PLATE"
+
+msgid "Aktivieren verwandelt dich in die abgebildete Form (hier: Sprengmeter)."
+msgstr "Activating it turns you into the form shown (here: Blast Meter)."
+
+msgid "SCHLÜSSELTÜR"
+msgstr "KEY DOOR"
+
+msgid "Öffnet sich nur, wenn du einen Schlüssel dabei hast."
+msgstr "Only opens if you have a key with you."
+
+msgid "BLOCKADE"
+msgstr "BARRIER"
+
+msgid "Der Panzermeter zerschlägt sie, der Sprengmeter sprengt sie."
+msgstr "The Armour Meter smashes it, the Blast Meter blows it up."
+
+msgid "SPRENGSTOFFKISTE"
+msgstr "EXPLOSIVE CRATE"
+
+msgid "Eine Bombe zündet sie. Sie explodiert und zündet weitere Kisten an:\nKettenreaktion!"
+msgstr "A bomb sets it off. It explodes and ignites other crates:\nchain reaction!"
+
+msgid "BRÖCKELMAUER"
+msgstr "CRUMBLING WALL"
+
+msgid "Alte Steinmauer: zerbröselt, sobald etwas auf ihr läuft."
+msgstr "Old stone wall: crumbles as soon as something walks on it."
+
+msgid "MEHR TEILE"
+msgstr "MORE TILES"
+
+msgid "MAUERBLOCK"
+msgstr "WALL BLOCK"
+
+msgid "Lässt sich sprengen, explodiert aber nicht selbst."
+msgstr "Can be blown up, but does not explode itself."
+
+msgid "SCHLEIM"
+msgstr "SLIME"
+
+msgid "Darauf läufst du nur langsam und springst nicht hoch."
+msgstr "On it you only walk slowly and cannot jump high."
+
+msgid "TÜR"
+msgstr "DOOR"
+
+msgid "Geh hinein und du kommst aus der nächsten Tür in Pfeilrichtung heraus.\nKann verschlossen sein."
+msgstr "Walk in and you come out of the next door in the arrow's direction.\nCan be locked."
+
+msgid "SCHLEUDER"
+msgstr "SLINGSHOT"
+
+msgid "Läufst du vorbei, wirft sie dich in die angezeigte Richtung."
+msgstr "Walk past it and it throws you in the direction shown."
+
+msgid "STACHELN"
+msgstr "SPIKES"
+
+msgid "Unangenehm für Gegner und dich. Manchmal auch an der Decke."
+msgstr "Unpleasant for enemies and for you. Sometimes on the ceiling too."
+
+msgid "VIEL GLÜCK!"
+msgstr "GOOD LUCK!"
+
+msgid "Und viel Spaß beim Spielen von Meter Porphose!"
+msgstr "And have fun playing Meter Porphose!"
+
+msgid "ANLEITUNG"
+msgstr "MANUAL"
+
+msgid "SEITE {0}/{1} · PFEILE ODER MAUSRAD BLÄTTERN · ESC ZURÜCK"
+msgstr "PAGE {0}/{1} · ARROWS OR MOUSE WHEEL TURN PAGES · ESC BACK"
+
+msgid "LEVEL WÄHLEN"
+msgstr "CHOOSE A LEVEL"
+
+msgid "KEINE LEVEL GEFUNDEN"
+msgstr "NO LEVELS FOUND"
+
+msgid "PFEILE WÄHLEN · ENTER STARTEN · ESC ZURÜCK"
+msgstr "ARROWS SELECT · ENTER START · ESC BACK"
+
+msgid "{0} PKT"
+msgstr "{0} PTS"
+
+msgid "NEU"
+msgstr "NEW"
+
+msgid "SPIELEN"
+msgstr "PLAY"
+
+msgid "LEVELEDITOR"
+msgstr "LEVEL EDITOR"
+
+msgid "OPTIONEN"
+msgstr "OPTIONS"
+
+msgid "DAS ORIGINAL"
+msgstr "THE ORIGINAL"
+
+msgid "BEENDEN"
+msgstr "QUIT"
+
+msgid "METER PORPHOSE"
+msgstr "METER PORPHOSE"
+
+msgid "DIE LAVA STEIGT"
+msgstr "THE LAVA IS RISING"
+
+msgid "DRÜCKE ENTER"
+msgstr "PRESS ENTER"
+
+msgid "PFEILE WÄHLEN · ESC ZURÜCK · MAUS GEHT AUCH"
+msgstr "ARROWS SELECT · ESC BACK · MOUSE WORKS TOO"
+
+msgid "ZURÜCK"
+msgstr "BACK"
+
+msgid "PFEILE WÄHLEN · LINKS/RECHTS ÄNDERN · ESC ZURÜCK"
+msgstr "ARROWS SELECT · LEFT/RIGHT CHANGE · ESC BACK"
+
+msgid "SPIELIDEE, PROGRAMMIERUNG, GRAFIKEN, SOUNDS"
+msgstr "GAME IDEA, PROGRAMMING, GRAPHICS, SOUNDS"
+
+msgid "ZUSÄTZLICHE SOUNDS UND HIMMEL"
+msgstr "ADDITIONAL SOUNDS AND SKIES"
+
+msgid "MUSIK"
+msgstr "MUSIC"
+
+msgid "BASIERT AUF"
+msgstr "BASED ON"
+
+msgid "Das Originalspiel, Version 1.01. Spielprinzip, Level, Grafiken,"
+msgstr "The original game, version 1.01. Gameplay, levels, graphics,"
+
+msgid "Sounds und Musik stammen von dort – dieses Spiel ist eine Neuauflage."
+msgstr "sounds and music come from there – this game is a remake."
+
+msgid "ENTER WEBSEITE ÖFFNEN · ESC ZURÜCK"
+msgstr "ENTER OPEN WEBSITE · ESC BACK"
+
+msgid "FROST"
+msgstr "FROST"
+
+msgid "FERTIG"
+msgstr "DONE"
+
+msgid "EIN"
+msgstr "ON"
+
+msgid "AUS"
+msgstr "OFF"
+
+msgid "AUDIO"
+msgstr "AUDIO"
+
+msgid "GRAFIK"
+msgstr "GRAPHICS"
+
+msgid "ANZEIGE"
+msgstr "DISPLAY"
+
+msgid "Schaltet die Musik ein oder aus."
+msgstr "Turns the music on or off."
+
+msgid "MUSIKLAUTSTÄRKE"
+msgstr "MUSIC VOLUME"
+
+msgid "Lautstärke der Musik."
+msgstr "Volume of the music."
+
+msgid "GERÄUSCHE"
+msgstr "SOUNDS"
+
+msgid "Lautstärke der Soundeffekte."
+msgstr "Volume of the sound effects."
+
+msgid "KLASSISCH"
+msgstr "CLASSIC"
+
+msgid "MAUS"
+msgstr "MOUSE"
+
+msgid "Klassisch: Pfeil hoch springt, Leertaste greift an bzw. zieht Hebel."
+msgstr "Classic: arrow up jumps, space attacks or pulls levers."
+
+msgid "Maus: Leertaste springt, linke Maustaste greift an, rechte benutzt."
+msgstr "Mouse: space jumps, the left mouse button attacks, the right one uses."
+
+msgid "SPRÜNGE"
+msgstr "JUMPS"
+
+msgid "ALT"
+msgstr "OLD"
+
+msgid "Wer Probleme mit der alten Sprungsteuerung hat, kann versuchen, ob"
+msgstr "If you have trouble with the old jump controls, try whether"
+
+msgid "er mit der neuen besser spielen kann."
+msgstr "the new ones suit you better."
+
+msgid "QUALITÄT"
+msgstr "QUALITY"
+
+msgid "NIEDRIG"
+msgstr "LOW"
+
+msgid "NORMAL"
+msgstr "NORMAL"
+
+msgid "HOCH"
+msgstr "HIGH"
+
+msgid "Ändert die Grafikqualität. Bei 'niedrig' fehlen ein paar Effekte,"
+msgstr "Changes the graphics quality. 'Low' leaves out a few effects,"
+
+msgid "bei 'hoch' kommen ein paar neue (übertriebene) hinzu."
+msgstr "'high' adds a few new (exaggerated) ones."
+
+msgid "EFFEKTE"
+msgstr "EFFECTS"
+
+msgid "Gibt an, wieviel Prozent der Standardeffekte erzeugt werden."
+msgstr "How many percent of the standard effects are created."
+
+msgid "BLUT UND SCHREIE"
+msgstr "BLOOD AND SCREAMS"
+
+msgid "Schaltet Blut an und aus. Viele finden, dass es nicht zum Spiel"
+msgstr "Turns blood on and off. Many find it does not suit the game."
+
+msgid "passt. Aber manche können ja gar nicht ohne leben..."
+msgstr "But some just cannot live without it..."
+
+msgid "POSITIONSANZEIGE"
+msgstr "POSITION BAR"
+
+msgid "Zeigt im Spiel eine Leiste zur besseren Orientierung."
+msgstr "Shows a bar in the game for better orientation."
+
+msgid "TEXTE"
+msgstr "TEXTS"
+
+msgid "Schaltet Texte bei eingesammelten Objekten ein oder aus."
+msgstr "Turns texts for collected objects on or off."
+
+msgid "SPRACHE"
+msgstr "LANGUAGE"
+
+msgid "Sprache aller Texte im Spiel und im Leveleditor."
+msgstr "Language of all texts in the game and in the level editor."
+
+msgid "Wähle eine Einstellung: Pfeiltasten oder Maus."
+msgstr "Choose a setting: arrow keys or mouse."
+
+msgid "Meter"
+msgstr "Meter"
+
+msgid "Panzermeter"
+msgstr "Armour Meter"
+
+msgid "Bogenmeter"
+msgstr "Bow Meter"
+
+msgid "Glutmeter"
+msgstr "Glow Meter"
+
+msgid "Sprengmeter"
+msgstr "Blast Meter"
+
+msgid "Schreckling"
+msgstr "Fright"
+
+msgid "Wächter"
+msgstr "Guard"
+
+msgid "Schütze"
+msgstr "Archer"
+
+msgid "Glutgeist"
+msgstr "Glow Ghost"
+
+msgid "Feuerwand"
+msgstr "Fire wall"
+
+msgid "Feuer"
+msgstr "Fire"
+
+msgid "Blinkpfeil"
+msgstr "Blinking arrow"
+
+msgid "Fisch"
+msgstr "Fish"
+
+msgid "Grabstein"
+msgstr "Gravestone"
+
+msgid "Brennende Bombe"
+msgstr "Burning bomb"
+
+msgid "Stein"
+msgstr "Stone"
+
+msgid "Hebel (gedrückt)"
+msgstr "Lever (pulled)"
+
+msgid "Hebel"
+msgstr "Lever"
+
+msgid "Hebel (links)"
+msgstr "Lever (left)"
+
+msgid "Hebel (rechts)"
+msgstr "Lever (right)"
+
+msgid "Schlüssel"
+msgstr "Key"
+
+msgid "Beere"
+msgstr "Berry"
+
+msgid "Riesenbeere"
+msgstr "Giant berry"
+
+msgid "Stern"
+msgstr "Star"
+
+msgid "Kräuterbeutel"
+msgstr "Herb pouch"
+
+msgid "Ring"
+msgstr "Ring"
+
+msgid "Diamant"
+msgstr "Diamond"
+
+msgid "Buch"
+msgstr "Book"
+
+msgid "Maske"
+msgstr "Mask"
+
+msgid "Vase"
+msgstr "Vase"
+
+msgid "Gefangener"
+msgstr "Prisoner"
+
+msgid "Turbostiefel"
+msgstr "Turbo boots"
+
+msgid "Sprungstiefel"
+msgstr "Jump boots"
+
+msgid "Flügel"
+msgstr "Wings"
+
+msgid "Großuhr"
+msgstr "Big clock"
+
+msgid "Uhr"
+msgstr "Clock"
+
+msgid "Seemine"
+msgstr "Sea mine"
+
+msgid "Glückskeks"
+msgstr "Fortune cookie"
+
+msgid "Sanduhr"
+msgstr "Hourglass"
+
+msgid "Frostkristall"
+msgstr "Frost crystal"
+
+msgid "Panzerwandler"
+msgstr "Armour morpher"
+
+msgid "Bogenwandler"
+msgstr "Bow morpher"
+
+msgid "Glutwandler"
+msgstr "Glow morpher"
+
+msgid "Sprengwandler"
+msgstr "Blast morpher"
+
+msgid "Pfeil"
+msgstr "Arrow"
+
+msgid "Pfeile"
+msgstr "Arrows"
+
+msgid "Bombe"
+msgstr "Bomb"
+
+msgid "Bomben"
+msgstr "Bombs"
+
+msgid "Rauch"
+msgstr "Smoke"
+
+msgid "Flamme"
+msgstr "Flame"
+
+msgid "Funke"
+msgstr "Spark"
+
+msgid "Lavablase"
+msgstr "Lava bubble"
+
+msgid "Einschlag"
+msgstr "Impact"
+
+msgid "Luftzug"
+msgstr "Draught"
+
+msgid "Faden"
+msgstr "Thread"
+
+msgid "Risse"
+msgstr "Cracks"
+
+msgid "Brocken"
+msgstr "Chunk"
+
+msgid "Splitter"
+msgstr "Splinter"
+
+msgid "Kette"
+msgstr "Chain"
+
+msgid "Schleim"
+msgstr "Slime"
+
+msgid "Langsamer Text"
+msgstr "Slow text"
+
+msgid "Luftblase"
+msgstr "Air bubble"
+
+msgid "Tropfen"
+msgstr "Drop"
+
+msgid "Fünkchen"
+msgstr "Sparkle"
+
+msgid "Lange Reise"
+msgstr "Long Journey"
+
+msgid "Sehr schwer und lang"
+msgstr "Very hard and long"
+
+msgid "Langer Level mit allen möglichen Tücken."
+msgstr "Long level with all kinds of pitfalls."
+
+msgid "Erster Aufstieg"
+msgstr "First Ascent"
+
+msgid "Einfach"
+msgstr "Easy"
+
+msgid "Testlevel für Meter Porphose"
+msgstr "Test level for Meter Porphose"
+
+msgid "Sehr schwer"
+msgstr "Very hard"
+
+msgid "Eine lange Karte in der einige Überraschungen warten."
+msgstr "A long map where a few surprises are waiting."
+
+msgid "Der Alkohol und seine Folgen"
+msgstr "Alcohol and Its Consequences"
+
+msgid "Schwer"
+msgstr "Hard"
+
+msgid "Das passiert, wenn kleine Peter auf Partys gehen..."
+msgstr "This is what happens when little Peters go to parties..."
+
+msgid "Gefährliche Blitzrettung"
+msgstr "Dangerous Lightning Rescue"
+
+msgid "Hektische Runde für schnelle Denker."
+msgstr "Hectic round for quick thinkers."
+
+msgid "Am Tempel des Harlow-Karlow"
+msgstr "At the Temple of Harlow-Karlow"
+
+msgid "Mittel"
+msgstr "Medium"
+
+msgid "Stürme den Tempel der Harlow-Karlow-Sekte!"
+msgstr "Storm the temple of the Harlow-Karlow sect!"
+
+msgid "Auf der Flucht"
+msgstr "On the Run"
+
+msgid "Schwer und lang"
+msgstr "Hard and long"
+
+msgid "Auch wenn das Level lang ist: Immer fleißig Sterne sammeln..."
+msgstr "Even though the level is long: keep collecting stars..."
+
+msgid "Die zwei Bäume"
+msgstr "The Two Trees"
+
+msgid "Folge den beiden Bäumen durch den Verlauf der Karte."
+msgstr "Follow the two trees through the course of the map."
+
+msgid "Feuertauchen"
+msgstr "Fire Diving"
+
+msgid "Leicht bis mittel"
+msgstr "Easy to medium"
+
+msgid "Rette die Geisel ganz unten vor der Lava, danach dich selbst."
+msgstr "Rescue the hostage at the very bottom from the lava, then yourself."
+
+msgid "Sehr einfach"
+msgstr "Very easy"
+
+msgid "Leichte Runde ohne große Rätsel. Empfohlende Einstiegsrunde!"
+msgstr "Easy round without big puzzles. Recommended first round!"
+
+msgid "Grünhügelshausen"
+msgstr "Greenhillton"
+
+msgid "Gemütliche Runde für fortgeschrittene Spieler."
+msgstr "Leisurely round for advanced players."
+
+msgid "Gruselgrotte"
+msgstr "Spooky Grotto"
+
+msgid "Keine Lava, viele Gegner. Achte auf die Sterne!"
+msgstr "No lava, many enemies. Watch out for the stars!"
+
+msgid "Hoch hinaus"
+msgstr "High Up"
+
+msgid "Mittel und kurz"
+msgstr "Medium and short"
+
+msgid "Leichte und kurze Runde mit vielen Flugeinlagen."
+msgstr "Easy, short round with lots of flying."
+
+msgid "Vom Ozean in die Traufe"
+msgstr "From the Ocean into the Gutter"
+
+msgid "Schwere, aber schaffbare Karte mit viel Wasser."
+msgstr "Hard but doable map with lots of water."
+
+msgid "Weg durchs Feuer"
+msgstr "Path Through the Fire"
+
+msgid "Hektische Runde mit einigen kniffligen Stellen."
+msgstr "Hectic round with a few tricky spots."
+
+msgid "Felsenburg"
+msgstr "Rock Castle"
+
+msgid "Leicht"
+msgstr "Easy"
+
+msgid "Ein einfaches Szenario, das speziell für Einsteiger gedacht ist."
+msgstr "A simple scenario made especially for beginners."
+
+msgid "Langes Level mit vielen Rätseln und wenigen schnellen Passagen."
+msgstr "Long level with many puzzles and few fast passages."
+
+msgid "Heimweg zu Henk"
+msgstr "The Way Home to Henk"
+
+msgid "Leichtes, kurzes Level ohne viele Gegner."
+msgstr "Easy, short level without many enemies."
+
+msgid "fest"
+msgstr "solid"
+
+msgid "waagrecht"
+msgstr "horizontally"
+
+msgid "senkrecht"
+msgstr "vertically"
+
+msgid "beides"
+msgstr "both"
+
+msgid "links"
+msgstr "left"
+
+msgid "rechts"
+msgstr "right"
+
+msgid " ms"
+msgstr " ms"
+
+msgid "x ="
+msgstr "x ="
+
+msgid "DEUTSCH"
+msgstr "DEUTSCH"
+
+msgid "ENGLISH"
+msgstr "ENGLISH"

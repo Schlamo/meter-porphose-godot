@@ -1,5 +1,6 @@
 using System;
 using Godot;
+using static MeterPorphose.Localization;
 
 namespace MeterPorphose.View;
 
@@ -43,7 +44,7 @@ internal sealed class PauseMenu
     {
         c.DrawRect(Drawing.Visible, new Color(0.07f, 0.03f, 0.02f, 0.8f));
         Neon.GlowText(c, "PAUSE", 0, Drawing.ScreenW, 18, 36, shadow: 3);
-        Neon.Center(c, Neon.Label, (levelTitle + " · " + score + " PUNKTE").ToUpperInvariant(), 0, Drawing.ScreenW, 62, 10, Neon.Gold);
+        Neon.Center(c, Neon.Label, (Tr(levelTitle) + " · " + string.Format(Tr("{0} PUNKTE"), score)).ToUpper(), 0, Drawing.ScreenW, 62, 10, Neon.Gold);
 
         string[] labels = { "WEITERSPIELEN", "NEU STARTEN", MenuLabel };
         for (int i = 0; i < Buttons.Length; i++)

@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using Godot;
 using MeterPorphose.Sim;
+using static MeterPorphose.Localization;
 
 namespace MeterPorphose.View.Editor;
 
@@ -231,7 +232,7 @@ internal sealed partial class EditorView
             case PickState.Paste:
                 SelectionTitle.Text = "EINFÜGEN";
                 var clip = Clipboard;
-                p.AddChild(Text(clip.HasTiles ? $"Bereich {clip.W}×{clip.H} mit {clip.Objects.Count} Objekten" : ObjectName(clip.Objects[0].Id), Neon.Cream));
+                p.AddChild(Text(clip.HasTiles ? string.Format(Tr("Bereich {0}×{1} mit {2} Objekten"), clip.W, clip.H, clip.Objects.Count) : ObjectName(clip.Objects[0].Id), Neon.Cream));
                 p.AddChild(Hint("Klicke in die Karte, um einzufügen. Umschalt+Klick fügt mehrmals ein."));
                 p.AddChild(Btn("Abbrechen (Esc)", CancelPick));
                 return;
@@ -241,9 +242,9 @@ internal sealed partial class EditorView
         {
             SelectionTitle.Text = "BEREICH";
             var objs = Doc.Objects.Count(o => InRegion(r, o));
-            p.AddChild(Text($"{r.Size.X}×{r.Size.Y} Teile ab Spalte {r.Position.X}, Zeile {r.Position.Y} · {objs} Objekte", Neon.Cream));
+            p.AddChild(Text(string.Format(Tr("{0}×{1} Teile ab Spalte {2}, Zeile {3} · {4} Objekte"), r.Size.X, r.Size.Y, r.Position.X, r.Position.Y, objs), Neon.Cream));
             p.AddChild(Row(Btn("Kopieren", Copy, "Strg+C"), Btn("Ausschneiden", Cut, "Strg+X")));
-            p.AddChild(Row(Btn("Leeren", ClearRegion, "Entf"), Btn($"Mit #{CurrentTile:X2} füllen", () => FillRect(r, CurrentTile), "Den Bereich mit dem gewählten Teil füllen")));
+            p.AddChild(Row(Btn("Leeren", ClearRegion, "Entf"), Btn(string.Format(Tr("Mit #{0:X2} füllen"), CurrentTile), () => FillRect(r, CurrentTile), "Den Bereich mit dem gewählten Teil füllen")));
             p.AddChild(Hint("Im Bereich ziehen verschiebt alles darin (Teile und Objekte) als Ganzes, mit Umschalt nur die Objekte."));
             p.AddChild(Btn("Auswahl aufheben (Esc)", () => SetRegion(null)));
             return;
@@ -350,7 +351,7 @@ internal sealed partial class EditorView
         ObjectPreview(p, Math.Clamp(Doc.PlayerId, 0, ObjectId.BlastPeter));
         PositionFields(p, Doc.PlayerX, Doc.PlayerY, (x, y) => { Doc.PlayerX = x; Doc.PlayerY = y; });
         var form = new OptionButton { FocusMode = FocusModeEnum.None };
-        for (int i = 0; i <= ObjectId.BlastPeter; i++) form.AddItem(ObjectCatalog.Get(i).Name, i);
+        for (int i = 0; i <= ObjectId.BlastPeter; i++) form.AddItem(Tr(ObjectCatalog.Get(i).Name), i);
         form.Selected = Math.Clamp(Doc.PlayerId, 0, ObjectId.BlastPeter);
         form.ItemSelected += i => { Checkpoint(); Doc.PlayerId = (int)i; RefreshProps(); };
         Field(p, "Form", form);
@@ -366,7 +367,7 @@ internal sealed partial class EditorView
 
     void ObjectProps(Control p, DocObject o)
     {
-        SelectionTitle.Text = $"OBJEKT {Selected}";
+        SelectionTitle.Text = string.Format(Tr("OBJEKT {0}"), Selected);
         ObjectPreview(p, o.Id);
         PositionFields(p, o.X, o.Y, (x, y) => { o.X = x; o.Y = y; });
         p.AddChild(Row(Btn("Auf den Boden", ToGround), Btn("Duplizieren", Duplicate, "Strg+D"), Btn("Löschen", DeleteSelected, "Entf")));
@@ -406,12 +407,12 @@ internal sealed partial class EditorView
                 p.AddChild(Row(Btn("Skript bearbeiten …", EditLeverScript), Btn("Ziele statt Skript", ClearLeverTargets, "Skript entfernen, stattdessen Teile tauschen")));
                 return;
             }
-            p.AddChild(Text($"Hebelziele ({lever.Targets.Count}/{LevelDoc.MaxLeverTargets})", Neon.Muted));
+            p.AddChild(Text(string.Format(Tr("Hebelziele ({0}/{1})"), lever.Targets.Count, LevelDoc.MaxLeverTargets), Neon.Muted));
             var list = new ItemList { CustomMinimumSize = new Vector2(0, Math.Clamp(lever.Targets.Count, 2, 6) * 26 + 8), SelectMode = ItemList.SelectModeEnum.Single };
             for (int i = 0; i < lever.Targets.Count; i++)
             {
                 var t = lever.Targets[i];
-                list.AddItem($"{i + 1}:  Spalte {t.X}, Zeile {t.Y}  »  #{t.Tile:X2}", TileIcon(t.Tile));
+                list.AddItem($"{i + 1}:  " + string.Format(Tr("Spalte {0}, Zeile {1}"), t.X, t.Y) + $"  »  #{t.Tile:X2}", TileIcon(t.Tile));
             }
             if (lever.Targets.Count > 0) list.Select(Math.Clamp(LeverTargetIndex, 0, lever.Targets.Count - 1));
             else list.AddItem("(keine – „+ Ziel“ legt eins an)");
@@ -470,7 +471,7 @@ internal sealed partial class EditorView
         }
         void Number(string label, int min, int max, Func<int> get, Action<int> set, string suffix = "", string tip = "")
         {
-            var s = new SpinBox { MinValue = min, MaxValue = max, Value = get(), Suffix = suffix, TooltipText = tip, SelectAllOnFocus = true };
+            var s = new SpinBox { MinValue = min, MaxValue = max, Value = get(), Suffix = Tr(suffix), TooltipText = tip, SelectAllOnFocus = true };
             s.ValueChanged += v =>
             {
                 if (Doc != d || (int)v == get()) return;
@@ -496,7 +497,7 @@ internal sealed partial class EditorView
         AuthorEdit = TextField("Autor", () => d.Author, v => d.Author = v, "Anonym, email@adresse");
 
         LevelBox.AddChild(Section(new Label { Text = "ZIEL" }));
-        Choice("Himmel", Enumerable.Range(0, 8).Select(i => $"Himmel {i}").ToArray(), () => d.Sky, v => d.Sky = v);
+        Choice("Himmel", Enumerable.Range(0, 8).Select(i => string.Format(Tr("Himmel {0}"), i)).ToArray(), () => d.Sky, v => d.Sky = v);
         Number("Sterne-Ziel", 0, 9999, () => d.StarsGoal, v => d.StarsGoal = v, "", "So viele Sterne braucht man an der Leveldecke.");
         Number("Leveldecke", 0, Level.Rows - 1, () => d.LevelTop, v => d.LevelTop = v, " Zeile", "Ziel des Levels (gelbe Linie, auch in der Karte ziehbar)");
 
@@ -530,7 +531,7 @@ internal sealed partial class EditorView
     {
         if (StatsLabel == null || !IsInstanceValid(StatsLabel)) return;
         var (all, stuck, stars) = Doc.Stats();
-        StatsLabel.Text = $"{all} Objekte, davon stecken {stuck} fest und {stars} sind Sterne.";
+        StatsLabel.Text = string.Format(Tr("{0} Objekte, davon stecken {1} fest und {2} sind Sterne."), all, stuck, stars);
     }
 
     void FocusField(LineEdit e)
@@ -551,7 +552,7 @@ internal sealed partial class EditorView
             var b = (Button)Timers.GetChild(i);
             var s = Doc.TimerScripts[i];
             int lines = s.Length == 0 ? 0 : s.Split('\\').Length;
-            b.Text = $"Timer {(i < 10 ? i.ToString() : "X")}   " + (s.Length == 0 ? "leer" : $"{lines} Zeile{(lines == 1 ? "" : "n")}: {s.Split('\\')[0]}");
+            b.Text = $"Timer {(i < 10 ? i.ToString() : "X")}   " + (s.Length == 0 ? Tr("leer") : string.Format(Tr(lines == 1 ? "{0} Zeile" : "{0} Zeilen"), lines) + $": {s.Split('\\')[0]}");
             b.TooltipText = s.Length == 0 ? "leer – Klick legt ein Skript an" : s.Replace("\\", "\n");
             b.AddThemeColorOverride("font_color", s.Length == 0 ? Neon.Muted : Neon.Text);
         }
@@ -563,7 +564,7 @@ internal sealed partial class EditorView
             if (s.Length == 0) continue;
             count++;
             int r = row;
-            var b = ToolButton($"Zeile {row}:  {s.Split('\\')[0]}", s.Replace("\\", "\n"), () =>
+            var b = ToolButton(string.Format(Tr("Zeile {0}"), row) + $":  {s.Split('\\')[0]}", s.Replace("\\", "\n"), () =>
             {
                 ScrollTo(r * Tile.Size - MapCanvas.H / 2f);
                 EditRowScript(r);

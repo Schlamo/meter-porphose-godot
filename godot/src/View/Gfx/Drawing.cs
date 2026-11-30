@@ -1,5 +1,6 @@
 using System;
 using Godot;
+using static MeterPorphose.Localization;
 
 namespace MeterPorphose.View;
 
@@ -39,6 +40,7 @@ internal static class Drawing
     public static void Text(this CanvasItem c, string s, float x, float y, int alpha = 255)
     {
         if (string.IsNullOrEmpty(s)) return;
+        s = Tr(s);
         if (Settings.Current.Quality == 0) alpha = 255; // graphics quality "bad": texts without transparency
         var mod = Alpha(alpha);
         var bytes = Latin1.GetBytes(s);
@@ -50,13 +52,13 @@ internal static class Drawing
     /// Text horizontally centred on the 640 px screen.
     /// </summary>
     public static void TextCentered(this CanvasItem c, string s, float y, int alpha = 255) =>
-        c.Text(s, (ScreenW - TextWidth(s)) / 2f, y, alpha);
+        c.Text(s = Tr(s), (ScreenW - TextWidth(s)) / 2f, y, alpha);
 
     /// <summary>
     /// Text whose right edge is at <paramref name="right"/>.
     /// </summary>
     public static void TextRight(this CanvasItem c, string s, float right, float y, int alpha = 255) =>
-        c.Text(s, right - TextWidth(s), y, alpha);
+        c.Text(s = Tr(s), right - TextWidth(s), y, alpha);
 
     public static int TextWidth(string s) => (s?.Length ?? 0) * CharWidth;
 }

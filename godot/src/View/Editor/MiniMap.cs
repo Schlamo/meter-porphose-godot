@@ -1,6 +1,7 @@
 using System;
 using Godot;
 using MeterPorphose.Sim;
+using static MeterPorphose.Localization;
 
 namespace MeterPorphose.View.Editor;
 
@@ -91,7 +92,7 @@ internal sealed partial class MiniMap(EditorView e) : Control
             case InputEventMouseMotion m when Dragging: Jump(m.Position.Y); break;
             case InputEventMouseMotion m:
                 int row = (int)(m.Position.Y / Size.Y * Level.Rows);
-                Host.HoverText($"Zeile {row} · Klicken springt dorthin");
+                Host.HoverText(string.Format(Tr("Zeile {0} · Klicken springt dorthin"), row));
                 break;
             default: return;
         }

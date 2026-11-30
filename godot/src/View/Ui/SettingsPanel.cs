@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Godot;
 using MeterPorphose.Sim;
+using static MeterPorphose.Localization;
 
 namespace MeterPorphose.View;
 
@@ -207,6 +208,11 @@ internal sealed class SettingsPanel
             "Zeigt im Spiel eine Leiste zur besseren Orientierung."),
         new SwitchRow("TEXTE", () => S.ShowTexts, v => S.ShowTexts = v,
             "Schaltet Texte bei eingesammelten Objekten ein oder aus."),
+        new ChoiceRow("SPRACHE", ["DEUTSCH", "ENGLISH"], () => Math.Max(0, Array.IndexOf(Localization.Locales, S.Locale)), i =>
+        {
+            S.Locale = Localization.Locales[i];
+            TranslationServer.SetLocale(S.Locale);
+        }, "Sprache aller Texte im Spiel und im Leveleditor."),
     };
 
     // A short sound at the new effects volume (at most every 120 ms while dragging).

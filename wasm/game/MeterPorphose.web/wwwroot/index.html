@@ -186,7 +186,7 @@
     </canvas>
 
     <noscript>
-        Dieses Spiel braucht JavaScript.
+        Dieses Spiel braucht JavaScript. · This game needs JavaScript.
     </noscript>
 
     <div id="status">
@@ -195,6 +195,13 @@
         <div id="status-bar"><progress id="status-progress" aria-label="Loading progress"></progress></div>
         <div id="status-notice" role="alert"></div>
     </div>
+    <script>
+        // The loading screen follows the browser language (the game itself remembers the player's choice).
+        if (!(navigator.language || 'en').toLowerCase().startsWith('de')) {
+            document.documentElement.lang = 'en';
+            document.getElementById('status-sub').textContent = 'The lava is rising … the game is loading';
+        }
+    </script>
 
     <script>
         // Browser keys stay with the browser (reload, dev tools): the engine would swallow them otherwise.

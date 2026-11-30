@@ -44,14 +44,15 @@ Enter or Delete to turn back into normal Meter, P to pause, Esc for the menu. Th
   code together as a .NET WebAssembly build. Everything runs client-side; own levels are stored in the browser and can be
   downloaded and uploaded as `.pml` files.
 
-The game and editor texts are German, like the original.
+The game and the editor speak German and English (Options → SPRACHE / LANGUAGE; the first start follows the
+system language). The original levels' titles and descriptions are translated too.
 
 ## Project layout
 
 | Path | What it is |
 | --- | --- |
 | `godot/` | The game and level editor (Godot 4.7.1 .NET project, the single source) |
-| `godot/levels/` | The original levels plus test levels |
+| `godot/levels/` | The original levels plus a demo level |
 | `godot/assets/` | Original graphics, sounds and pre-rendered music; fonts |
 | `wasm/` | The browser build ([details](wasm/README.md)) |
 

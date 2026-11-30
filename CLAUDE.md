@@ -31,7 +31,11 @@ Use the most recent C# the SDK offers (`<LangVersion>latest</LangVersion>`) and 
   ```
 - **Godot specifics.** Classes derived from Godot types stay `partial`. Godot node classes may be
   `sealed` and `internal`.
-- Comments and identifiers in English; UI texts in German.
+- Comments and identifiers in English. UI texts are written in German and translated with Godot's
+  `TranslationServer`: the German text is the msgid, English lives in `godot/locale/en.po` (registered in
+  project.godot, fallback locale "de"). Godot controls translate themselves; Neon, the bitmap text and the editor
+  text helpers call `Tr`; outside Godot objects use `Localization.Tr`, composed texts
+  `string.Format(Tr("{0} Punkte"), n)`. Every new UI text needs its English entry.
 
 ## Working rules
 
