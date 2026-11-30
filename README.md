@@ -1,7 +1,9 @@
 # Meter Porphose
 
 **Meter Porphose** is a port of **Peter Morphose**, a German platformer released as freeware in 2001
-([petermorphose.de](http://www.petermorphose.de)), to **Godot 4.7 (C#)**, running in the browser via **WebAssembly**.
+([petermorphose.de](http://www.petermorphose.de)), to **Godot 4.7 (C#)**, brought to the web as **WebAssembly** with [2dog](https://2dog.dev).
+
+**Play it:** https://schlamo.github.io/meter-porphose-godot/
 
 The original only runs on Windows and is long out of maintenance. This port brings it back in any modern browser:
 same levels, same graphics and sounds, same rules, plus a modern menu and a fully reworked level editor.
@@ -37,7 +39,8 @@ P to pause, Esc for the menu.
   - Quality and effect settings.
   - A level editor with tile and object palettes, rectangle and fill tools, copy and paste, undo, context
     menus, tooltips for every object, a script editor and autosave.
-- **Browser first.** It runs entirely client-side; own levels are stored in the browser and can be
+- **Browser first.** Godot cannot export C# projects to the web on its own; 2dog runs the engine and the C#
+  code together as a .NET WebAssembly build. Everything runs client-side; own levels are stored in the browser and can be
   downloaded and uploaded as `.pml` files.
 
 The game and editor texts are German, like the original.
@@ -70,6 +73,6 @@ runs on any web server. For quick compile checks, `dotnet build` in `godot/` is 
 - Fonts: [Pixelify Sans](https://github.com/eifetx/Pixelify-Sans) and VT323, both under the SIL Open Font License
   (license texts in `godot/assets/fonts/`).
 - Editor icons: [Lucide](https://lucide.dev) (ISC license).
-- Browser runtime: [2dog](https://2dog.dev).
+- Web build: 2dog.
 
 This is an unofficial fan project.
