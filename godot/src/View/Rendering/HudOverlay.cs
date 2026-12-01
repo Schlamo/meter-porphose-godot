@@ -32,6 +32,8 @@ internal sealed class HudOverlay(World world)
         DrawMargins(c, showPosition, sides);
         if (sides) DrawBesideField(c);
         else DrawInField(c);
+        if (world.Countdown > 0) CountdownBox(c, sides ? Pad : Pad + BoxH + Gap);
+        ClockBox(c, sides);
         LavaWarning(c);
     }
 
@@ -156,6 +158,23 @@ internal sealed class HudOverlay(World world)
     /// </summary>
     public float CameraTop { get; set; }
 
+    /// <summary>
+    /// Playing time of the run in milliseconds; set by the view each frame.
+    /// </summary>
+    public double ElapsedMs { get; set; }
+
+    // The run's time, always shown at the top right: 23.4, from a minute on 1:03.4.
+    void ClockBox(CanvasItem c, bool sides)
+    {
+        int tenths = (int)(ElapsedMs / 100);
+        var text = tenths >= 600 ? $"{tenths / 600}:{tenths / 10 % 60:00}.{tenths % 10}" : $"{tenths / 10}.{tenths % 10}";
+        float w = Math.Max(64, Neon.Width(Neon.Label, text, 14) + 20);
+        float y = Pad + (world.Level.StarsGoal > 0 ? BoxH + Gap : 0);
+        var r = sides ? new Rect2(FieldR + 3 + Pad, y, w, BoxH) : new Rect2(FieldR - Pad - w, y, w, BoxH);
+        Frame(c, r, Neon.PanelLine);
+        Neon.Center(c, Neon.Label, text, r.Position.X, r.Size.X, r.Position.Y + (BoxH - Neon.Height(Neon.Label, 14)) / 2, 14, Neon.Cream);
+    }
+
     // Option "Positionsanzeige": a height gauge in the left margin (Peter white, lava orange).
     void PositionGauge(CanvasItem c, float gx)
     {
@@ -232,6 +251,19 @@ internal sealed class HudOverlay(World world)
         Neon.Draw(c, Neon.Label, label, tx, y + 6, 10, Neon.Cream);
         Bar(c, new Rect2(tx, y + 21, 64, 3), fraction, barColor);
         return r.Position.X;
+    }
+
+    // Script timer (port addition): m:ss at the top centre of the field, red and pulsing in the last ten seconds.
+    void CountdownBox(CanvasItem c, float y)
+    {
+        int seconds = (world.Countdown * world.Level.TickMs + 999) / 1000;
+        var text = $"{seconds / 60}:{seconds % 60:00}";
+        bool hurry = seconds <= 10;
+        float w = Neon.Width(Neon.Title, "0:00", 18) + 28;
+        var r = new Rect2(FieldX + (WorldRenderer.ViewW - w) / 2, y, w, BoxH);
+        Frame(c, r, hurry ? Neon.Glow : Neon.PanelLine);
+        var color = hurry && Neon.BlinkOn ? Neon.Glow : Neon.Cream;
+        Neon.Center(c, Neon.Title, text, r.Position.X, r.Size.X, r.Position.Y + (BoxH - Neon.Height(Neon.Title, 18)) / 2, 18, color);
     }
 
     static void Bar(CanvasItem c, Rect2 r, float fraction, Color color)

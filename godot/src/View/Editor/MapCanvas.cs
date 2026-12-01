@@ -616,6 +616,8 @@ internal sealed partial class MapCanvas(EditorView e) : Control
         else if (id <= ObjectId.LastEnemy) c.Blit(Sprites.Enemies, ((id - ObjectId.FirstEnemy) * 2 + 1) * 20, x - 11, y - 11, mod);
         else if (id >= ObjectId.FirstFire && id <= ObjectId.LastFire) c.Blit(Sprites.StuffGlow, id - ObjectId.FirstFire, x - 11, y - 11, mod); // additive in the game
         else if (id >= ObjectId.FirstFire && id < EffectId.Smoke) c.Blit(Sprites.Stuff, id - ObjectId.FirstFire, x - 11, y - 11, mod);
+        else if (id is >= ObjectId.FirstAdded and <= ObjectId.LastAdded)
+            c.Blit(Sprites.Extras, WorldRenderer.AddedPattern(id, "1", (int)(Time.GetTicksMsec() / 45)), x - 11, y - 11, mod);
         else
         {
             c.DrawRect(new Rect2(x - 8, y - 8, 16, 16), new Color(Neon.Glow, 0.6f * mod.A), filled: false, width: 1);

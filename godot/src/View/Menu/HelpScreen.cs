@@ -11,6 +11,11 @@ namespace MeterPorphose.View;
 /// </summary>
 internal sealed class HelpScreen(int state) : MenuScreen
 {
+    /// <summary>
+    /// The original's menu states of the help pages (for --menu).
+    /// </summary>
+    public const int FirstPage = 200, LastPage = 207;
+
     // A sprite of an icon, offset in sprite pixels from the icon's top-left. With frames it is animated:
     // the pattern's row (20 frames per row, as in the creature sheets) runs through the given columns.
     sealed record Icon(Func<SpriteSheet> Sheet, int Pattern, int Dx = 0, int Dy = 0, int[] Frames = null)
@@ -35,6 +40,7 @@ internal sealed class HelpScreen(int state) : MenuScreen
     static Icon Stuff(int p, int dx = 0, int dy = 0) => new(() => Sprites.Stuff, p, dx, dy);
     static Icon Effect(int p, int dx = 0, int dy = 0) => new(() => Sprites.Effects, p, dx, dy);
     static Icon Tile(int p) => new(() => Sprites.Tiles, p);
+    static Icon Extra(int p) => new(() => Sprites.Extras, p);
 
     static Entry E(string title, string text, params Icon[] icons) => new(title, text, icons);
 
@@ -124,11 +130,15 @@ internal sealed class HelpScreen(int state) : MenuScreen
             E("TÜR", "Geh hinein und du kommst aus der nächsten Tür in Pfeilrichtung heraus.\nKann verschlossen sein.", Tile(249)),
             E("SCHLEUDER", "Läufst du vorbei, wirft sie dich in die angezeigte Richtung.", Tile(244)),
             E("STACHELN", "Unangenehm für Gegner und dich. Manchmal auch an der Decke.", Tile(239)),
+        ]),
+        new("NEUES",
+        [
+            E("KONTROLLPUNKT", "Berühre die Fahne: Stirbst du danach, geht es hier weiter.", Extra(Sprites.FlagRaised)),
             E("VIEL GLÜCK!", "Und viel Spaß beim Spielen von Meter Porphose!"),
         ]),
     ];
 
-    int PageIndex { get; set; } = Math.Clamp(state - ScreenScripts.FirstHelpPage, 0, Pages.Length - 1);
+    int PageIndex { get; set; } = Math.Clamp(state - FirstPage, 0, Pages.Length - 1);
     int HoverTab { get; set; } = -1;
 
     static Rect2 TabRect(int i)

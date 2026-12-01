@@ -17,14 +17,21 @@ internal sealed class Settings
     public static Settings Current { get; } = Load();
 
     // Original options (same keys and defaults as PeterM.exe)
-    public bool Music { get; set; } = true;
     public bool ShowStatus { get; set; }
     public bool ShowTexts { get; set; } = true;
     /// <summary>
-    /// Percent of the standard particle effects, 0..250 in steps of 5.
+    /// Option EFFEKTE: 0 the original effects, 1 with blood and screams, 2 also the port's extra effects
+    /// (weather, bubbles, screen shake, heat shimmer). The particle amount is always the original 100 %.
     /// </summary>
-    public int Effects { get; set; } = 100;
-    public bool Blood { get; set; }
+    public int EffectLevel { get; set; }
+    /// <summary>
+    /// Blood and screams (the original's option).
+    /// </summary>
+    public bool Blood => EffectLevel >= 1;
+    /// <summary>
+    /// Effects the original did not have.
+    /// </summary>
+    public bool ExtendedEffects => EffectLevel >= 2;
     public bool OldJumping { get; set; }
     public bool IHateFuchsia { get; set; }
 
@@ -33,6 +40,11 @@ internal sealed class Settings
     /// Space jumps and the left mouse button attacks / pulls levers (instead of Up and Space).
     /// </summary>
     public bool ModernControls { get; set; }
+    /// <summary>
+    /// Ghost run while playing a level (<see cref="GhostKind"/>): 0 off (default), 1 fastest won run, 2 most points.
+    /// </summary>
+    public int Ghost { get; set; }
+
     /// <summary>
     /// 0..100.
     /// </summary>
@@ -59,17 +71,19 @@ internal sealed class Settings
         if (!FileAccess.FileExists(FilePath)) return s;
         var ini = Ini.FromBytes(FileAccess.GetFileAsBytes(FilePath));
         bool Flag(string key, bool def) => ini.Int("Options", key, def ? 1 : 0) != 0;
-        s.Music = Flag("Music", s.Music);
         s.ShowStatus = Flag("ShowStatus", s.ShowStatus);
         s.ShowTexts = Flag("ShowTexts", s.ShowTexts);
-        s.Effects = ini.Int("Options", "Effects", s.Effects);
-        s.Blood = Flag("Blood", s.Blood);
+        // older settings only had the blood switch
+        s.EffectLevel = Math.Clamp(ini.Int("Options", "EffectLevel", Flag("Blood", false) ? 1 : 0), 0, 2);
         s.OldJumping = Flag("OldJumping", s.OldJumping);
         s.IHateFuchsia = Flag("IHateFuchsia", s.IHateFuchsia);
         s.ModernControls = Flag("ModernControls", s.ModernControls);
+        s.Ghost = Math.Clamp(ini.Int("Options", "Ghost", s.Ghost), 0, 2);
         // Port versions before 2 saved OldJumping=1 by mistake while the option had no effect: reset once.
         if (ini.Int("Options", "Version", 1) < 2) s.OldJumping = false;
         s.MusicVolume = Math.Clamp(ini.Int("Options", "MusicVolume", s.MusicVolume), 0, 100);
+        // the former music switch: switched off becomes volume 0
+        if (!Flag("Music", true)) s.MusicVolume = 0;
         s.SoundVolume = Math.Clamp(ini.Int("Options", "SoundVolume", s.SoundVolume), 0, 100);
         var language = ini.Str("Options", "Language", "");
         if (language is "de" or "en") s.Locale = language;
@@ -82,9 +96,9 @@ internal sealed class Settings
     {
         static int B(bool b) => b ? 1 : 0;
         var sb = new StringBuilder("[Options]\n");
-        sb.Append($"Music={B(Music)}\nShowStatus={B(ShowStatus)}\nShowTexts={B(ShowTexts)}\nEffects={Effects}\n");
-        sb.Append($"Blood={B(Blood)}\nOldJumping={B(OldJumping)}\nIHateFuchsia={B(IHateFuchsia)}\n");
-        sb.Append($"ModernControls={B(ModernControls)}\nLanguage={Locale}\n");
+        sb.Append($"ShowStatus={B(ShowStatus)}\nShowTexts={B(ShowTexts)}\nEffectLevel={EffectLevel}\n");
+        sb.Append($"OldJumping={B(OldJumping)}\nIHateFuchsia={B(IHateFuchsia)}\n");
+        sb.Append($"ModernControls={B(ModernControls)}\nGhost={Ghost}\nLanguage={Locale}\n");
         sb.Append($"MusicVolume={MusicVolume}\nSoundVolume={SoundVolume}\nVersion=2\n\n[Hiscore]\n");
         foreach (var (k, v) in Hiscores) sb.Append($"{k}={v}\n");
         using var f = FileAccess.Open(FilePath, FileAccess.ModeFlags.Write);

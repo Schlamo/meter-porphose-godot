@@ -12,7 +12,7 @@ internal sealed record ObjectDef(string Name, int Life, int L, int T, int W, int
 /// </summary>
 internal static class ObjectCatalog
 {
-    public const int Count = 0x54;
+    public const int Count = ObjectId.LastAdded + 1;
     static ObjectDef[] Defs { get; } = new ObjectDef[Count];
 
     public static ObjectDef Get(int id) => id is >= 0 and < Count ? Defs[id] : Defs[0];
@@ -35,5 +35,7 @@ internal static class ObjectCatalog
                 JumpX: ini.Int("ObjJump", k + "X", 0),
                 JumpY: ini.Int("ObjJump", k + "Y", 0));
         }
+        // the port's own objects are not in the original objects.ini
+        Defs[ObjectId.Checkpoint] = new ObjectDef("Kontrollpunkt", 0, -6, -11, 12, 22, 0, 0, 0);
     }
 }

@@ -80,7 +80,7 @@ internal sealed class Entity
     public bool IsCollectible => Id is >= ObjectId.Key and <= ObjectId.LastCollectible;
     public bool IsStar => Id is >= ObjectId.StarFirst and <= ObjectId.StarLast;
     public bool IsLever => Id is >= ObjectId.Lever and <= ObjectId.LeverRight;
-    public bool IsEffect => Id >= EffectId.Smoke;
+    public bool IsEffect => Id is >= EffectId.Smoke and <= EffectId.LastEffect;
     public bool IsFire => Id is >= ObjectId.FirstFire and <= ObjectId.LastFire;
     public bool IsDead => Action == Anim.Dead;
     /// <summary>

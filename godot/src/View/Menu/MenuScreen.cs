@@ -54,6 +54,4 @@ internal abstract class MenuScreen
         Audio.Play(Sfx.Wooshback);
         Host.ShowMainMenu();
     }
-
-    protected static void DrawBackground(CanvasItem c) => c.Blit(Sprites.TitleDark, 0, 0, 0);
 }

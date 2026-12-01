@@ -8,6 +8,11 @@ namespace MeterPorphose.View;
 /// </summary>
 internal sealed class OriginalScreen : MenuScreen
 {
+    /// <summary>
+    /// The original's menu state of the credits (for --menu).
+    /// </summary>
+    public const int State = 220;
+
     const string Website = "http://www.petermorphose.de/";
     static Rect2 LinkRect { get; } = new(170, 372, 300, 38);
 

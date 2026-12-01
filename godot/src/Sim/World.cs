@@ -105,6 +105,23 @@ internal sealed class World
 
     Random Rng { get; }
 
+    /// <summary>
+    /// Ticks played since the start (port addition; unlike Frame it does not wrap).
+    /// </summary>
+    public int Ticks { get; private set; }
+    /// <summary>
+    /// Ticks played when the last checkpoint flag was touched; 0 = none yet.
+    /// </summary>
+    public int CheckpointTick { get; internal set; }
+    /// <summary>
+    /// Remaining ticks of screen shake (explosions, script "shake"); purely visual.
+    /// </summary>
+    public int Shake { get; internal set; }
+    /// <summary>
+    /// Script countdown in ticks (script "timer"); -1 = no timer running.
+    /// </summary>
+    public int Countdown { get; internal set; } = -1;
+
     public World(Level level, int seed = 1, SimOptions options = null)
     {
         Level = level;
@@ -192,6 +209,8 @@ internal sealed class World
         if (State != GameState.Playing) return;
 
         if (++Frame == 2400) Frame = 0;
+        Ticks++;
+        if (Shake > 0) Shake--;
 
         Scripts.RunTriggers();
         Lava.Tick(Level, Frame);

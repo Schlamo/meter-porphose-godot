@@ -11,6 +11,10 @@ namespace MeterPorphose.View.Editor;
 /// </summary>
 internal sealed partial class EditorView
 {
+    // The eight patterns of Sky.png, in order.
+    static string[] SkyNames { get; } =
+        ["Sternennacht", "Dunkles Gemäuer", "Glutgestein", "Dunkler Wald", "Wald", "Blauer Himmel", "Blätterdach", "Erde"];
+
     const int TabSelection = 0, TabLevel = 1, TabScripts = 2;
     const float LabelW = 110;
 
@@ -502,14 +506,16 @@ internal sealed partial class EditorView
         AuthorEdit = TextField("Autor", () => d.Author, v => d.Author = v, "Anonym, email@adresse");
 
         LevelBox.AddChild(Section(new Label { Text = "ZIEL" }));
-        Choice("Himmel", Enumerable.Range(0, 8).Select(i => string.Format(Tr("Himmel {0}"), i)).ToArray(), () => d.Sky, v => d.Sky = v);
+        Choice("Himmel", SkyNames.Select(n => Tr(n)).ToArray(), () => d.Sky, v => d.Sky = v);
+        Choice("Wetter", ["Kein", "Regen", "Schnee", "Blätter"], () => d.Weather, v => d.Weather = v);
         Number("Sterne-Ziel", 0, 9999, () => d.StarsGoal, v => d.StarsGoal = v, "", "So viele Sterne braucht man an der Leveldecke.");
         Number("Leveldecke", 0, Level.Rows - 1, () => d.LevelTop, v => d.LevelTop = v, " Zeile", "Ziel des Levels (gelbe Linie, auch in der Karte ziehbar)");
 
         LevelBox.AddChild(Section(new Label { Text = "LAVA" }));
         Choice("Anstieg", ["jedes x. Bild 1 Pixel", "jedes Bild x Pixel"], () => d.LavaMode, v => d.LavaMode = v);
         Number("x =", 0, 999, () => d.LavaSpeed, v => d.LavaSpeed = v);
-        Number("Start", 0, Level.Rows, () => d.LavaPos, v => d.LavaPos = v, " Zeile", "Startzeile der Lava (rote Linie, auch in der Karte ziehbar)");
+        Number("Start", 0, Level.Rows + 2000, () => d.LavaPos, v => d.LavaPos = v, " Zeile",
+            "Startzeile der Lava (rote Linie, auch in der Karte ziehbar). Über 1024 startet sie unterhalb der Karte: schnelle Lava mit Vorsprung.");
         var score = Check("Punkte auf Lava geben", d.LavaScore == 1);
         score.TooltipText = "Abstand zur Lava gibt Punkte.";
         score.Toggled += on => { if (Doc != d) return; Checkpoint(); d.LavaScore = on ? 1 : 0; };

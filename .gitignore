@@ -21,3 +21,6 @@ wasm/game/*
 wasm/publish.log
 # Rider
 godot/.idea/
+
+# personal idea list
+/plan.md

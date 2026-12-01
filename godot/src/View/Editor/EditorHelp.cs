@@ -90,6 +90,7 @@ internal static class EditorHelp
         WERTE (alles hexadezimal, vierstellig):
           0000–FFFF Zahl · ?XXX Zufall bis XXX · var0–varF Skriptvariablen
           keys ammo bomb star scor · lpos lspd lmod (Lava) · time tspd tjmp tfly (Zeiten)
+          clok verbleibende Sekunden des Timers (−1: keiner läuft)
           $Opx $Opy $Ovx $Ovy $Oid $Oac $Olf $Odr $Oex für Objekt O:
           $0–$F Objektvariablen, $P der Spieler
 
@@ -101,6 +102,8 @@ internal static class EditorHelp
           find $O MINID MAXID X Y BREITE HÖHE
           casteffects RAUCH FLAMMEN FUNKEN X Y
           casteffects2 RAUCH FLAMMEN FUNKEN X Y BREITE HÖHE ±VX ±VY ZUFALL
+          shake DAUER (Bildwackeln in Ticks) · timer SEKUNDEN (Countdown im Bild, 0000 stoppt)
+          Läuft der Timer ab, laufen in den Timer-Skripten die Zeilen timeout(always):befehl
 
         SOUNDS: Jump Arg Arg2 Death Help Help2 Jeepee StarCollect HealthCollect PointCollect
           AmmoCollect FreezeCollect KeyCollect Morph Eat Slime Slime2 Slime3 Door Door2 Stairs
@@ -184,6 +187,7 @@ internal static class EditorHelp
         VALUES (all hexadecimal, four digits):
           0000–FFFF number · ?XXX random up to XXX · var0–varF script variables
           keys ammo bomb star scor · lpos lspd lmod (lava) · time tspd tjmp tfly (times)
+          clok seconds left on the timer (−1: none running)
           $Opx $Opy $Ovx $Ovy $Oid $Oac $Olf $Odr $Oex for object O:
           $0–$F object variables, $P the player
 
@@ -195,6 +199,8 @@ internal static class EditorHelp
           find $O MINID MAXID X Y WIDTH HEIGHT
           casteffects SMOKE FLAMES SPARKS X Y
           casteffects2 SMOKE FLAMES SPARKS X Y WIDTH HEIGHT ±VX ±VY RANDOM
+          shake DURATION (screen shake in ticks) · timer SECONDS (on-screen countdown, 0000 stops it)
+          When the timer runs out, the timer scripts run their lines timeout(always):command
 
         SOUNDS: Jump Arg Arg2 Death Help Help2 Jeepee StarCollect HealthCollect PointCollect
           AmmoCollect FreezeCollect KeyCollect Morph Eat Slime Slime2 Slime3 Door Door2 Stairs

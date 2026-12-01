@@ -20,6 +20,12 @@ internal sealed class WorldRenderer(World world)
     /// Camera top row for this frame.
     /// </summary>
     public float Camera { get; private set; }
+    /// <summary>
+    /// World of the ghost run whose Meter is drawn see-through behind the real one (null: none).
+    /// </summary>
+    public World Ghost { get; set; }
+
+    static Color GhostTint { get; } = new(0.65f, 0.85f, 1f, 0.45f);
 
     /// <summary>
     /// Original camera: max(LevelTop, min(LavaPos − 432, playerY − 240, map height − 480)).
@@ -44,7 +50,8 @@ internal sealed class WorldRenderer(World world)
         DrawTiles(c);
         foreach (var e in world.Entities) if (!e.IsCreature && !e.IsFire) DrawThing(c, e);
         foreach (var e in world.Entities) if (e.IsEnemy) DrawEnemy(c, e);
-        if (!world.Player.Removed) DrawPeter(c, world.Player);
+        if (Ghost is { Player: { Removed: false } ghost }) DrawPeter(c, ghost, Ghost, GhostTint);
+        if (!world.Player.Removed) DrawPeter(c, world.Player, world, Colors.White);
     }
 
     // Sky pattern [Map] Sky tiled over the view with slow parallax.
@@ -73,11 +80,23 @@ internal sealed class WorldRenderer(World world)
     void DrawThing(CanvasItem c, Entity e)
     {
         var p = ScreenPos(e);
-        if (!OnScreen(p) || e.Id >= 0x40) return;
+        if (!OnScreen(p)) return;
+        if (e.Id is >= ObjectId.FirstAdded and <= ObjectId.LastAdded)
+        {
+            c.Blit(Sprites.Extras, AddedPattern(e.Id, e.Extra, world.Frame), p.X - 11, p.Y - 11);
+            return;
+        }
+        if (e.Id >= 0x40) return;
         var mod = e.Id == ObjectId.GuideArrow ? Drawing.Alpha(world.Frame / 8 % 2 * 0x40 + 0x80) : Colors.White;
         c.Blit(Sprites.Stuff, e.Id - 0x10, p.X - 11, p.Y - 11, mod);
         if (e.Id == ObjectId.Prisoner) DrawPrisonerName(c, e, p);
     }
+
+    /// <summary>
+    /// Pattern in <see cref="Sprites.Extras"/> of a port object (also used by the editor).
+    /// </summary>
+    public static int AddedPattern(int id, string extra, int frame) =>
+        extra == "1" ? Sprites.FlagRaised + frame / 6 % 2 : Sprites.FlagLowered;
 
     // Prisoners carry their name ("0|Name", default Carolin) below them.
     static void DrawPrisonerName(CanvasItem c, Entity e, Vector2 p)
@@ -96,22 +115,23 @@ internal sealed class WorldRenderer(World world)
         c.Blit(Sprites.Enemies, row * 20 + e.Action, p.X - 11, p.Y - 11);
     }
 
-    void DrawPeter(CanvasItem c, Entity e)
+    // Meter of the given world (the real one, or the ghost's), tinted.
+    void DrawPeter(CanvasItem c, Entity e, World owner, Color tint)
     {
         if (e.InDoor) return;
         var p = ScreenPos(e);
-        var status = world.Status;
+        var status = owner.Status;
         if (status.IsFlying)
         {
             // angel wings (Effects 0x26.. left half, 0x2A.. right half), fading out with the timer
-            int f = world.Frame / 2 % 4;
-            var wing = Drawing.Alpha(Math.Min(status.FlyTime * 2 + 16, 255));
+            int f = owner.Frame / 2 % 4;
+            var wing = Drawing.Alpha(Math.Min(status.FlyTime * 2 + 16, 255)) * tint;
             bool left = e.Dir == Facing.Left;
             var fx = Sprites.Effects;
             c.DrawTextureRectRegion(fx.Texture, new Rect2(p.X - (left ? 18 : 24), p.Y - 12, left ? 18 : 24, 24), fx.Region(0x26 + f), wing);
             c.DrawTextureRectRegion(fx.Texture, new Rect2(p.X, p.Y - 12, left ? 24 : 18, 24), fx.Region(0x2A + f), wing);
         }
-        var mod = status.Invuln > 0 && e.Id != ObjectId.GlowPeter ? Drawing.Alpha(0xA0) : Colors.White;
+        var mod = (status.Invuln > 0 && e.Id != ObjectId.GlowPeter ? Drawing.Alpha(0xA0) : Colors.White) * tint;
         c.Blit(Sprites.Player, (e.Id * 2 + (int)e.Dir) * 20 + e.Action, p.X - 11, p.Y - 11, mod);
     }
 

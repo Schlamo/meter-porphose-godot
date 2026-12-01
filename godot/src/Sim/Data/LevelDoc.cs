@@ -21,6 +21,7 @@ internal sealed class DocObject
 /// <summary>
 /// Editable level (the editor's model). Reads and writes the .pml format of PeterME.exe:
 /// [Info], [Map] with one 48-digit hex line per non-empty row, [Tiles], [Scripts], [Objects] "n=ID|X|Y" (hex) and "nY=extra".
+/// Port addition, written only when used: [Map] Weather.
 /// </summary>
 internal sealed class LevelDoc
 {
@@ -41,6 +42,7 @@ internal sealed class LevelDoc
     public int LavaScore { get; set; } = 1;
     public int LevelTop { get; set; } = Rows - 40;
     public int TickMs { get; set; } = 45;
+    public int Weather { get; set; }
 
     public int PlayerX { get; set; } = 288;
     public int PlayerY { get; set; } = 0x5fc3;
@@ -104,6 +106,7 @@ internal sealed class LevelDoc
             LavaScore = ini.Int("Map", "LavaScore", 1),
             LevelTop = ini.Int("Map", "LevelTop", 0),
             TickMs = ini.Int("Map", "TickMs", 45),
+            Weather = ini.Int("Map", "Weather", 0),
             PlayerX = ini.Int("Objects", "PlayerX", 288),
             PlayerY = ini.Int("Objects", "PlayerY", 0x5fc3),
             PlayerVY = ini.Int("Objects", "PlayerVY", 0),
@@ -163,6 +166,7 @@ internal sealed class LevelDoc
         Key("LavaScore", LavaScore);
         Key("LevelTop", LevelTop);
         if (TickMs != 45) Key("TickMs", TickMs);
+        if (Weather != 0) Key("Weather", Weather);
         var row = new StringBuilder(Cols * 2);
         for (int y = 0; y < Rows; y++)
         {

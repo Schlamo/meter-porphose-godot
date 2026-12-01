@@ -31,6 +31,13 @@ internal static class ObjectId
     public const int MorpherFirst = 0x38, MorpherLast = 0x3B; // → forms 1..4
     public const int Arrow = 0x3C, Arrows = 0x3D, Bomb = 0x3E, Bombs = 0x3F;
     public const int LastCollectible = 0x3F;
+
+    // Port additions (after the effects 0x40..0x53).
+    /// <summary>
+    /// Checkpoint flag: touching it saves the run; dying returns there.
+    /// </summary>
+    public const int Checkpoint = 0x54;
+    public const int FirstAdded = Checkpoint, LastAdded = Checkpoint;
 }
 
 /// <summary>
@@ -42,4 +49,5 @@ internal static class EffectId
     public const int Thread = 0x46, Cracks = 0x47, Cracks2 = 0x48, Chunk = 0x49, Splinter = 0x4A, Fuse = 0x4B;
     public const int FreedPrisoner = 0x4C, Chain = 0x4D, Slime = 0x4E, Text = 0x4F, SlowText = 0x50;
     public const int Bubble = 0x51, Drop = 0x52, Sparkle = 0x53;
+    public const int LastEffect = 0x53;
 }

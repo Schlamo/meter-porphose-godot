@@ -41,6 +41,10 @@ internal sealed class Level
     public int LavaScore { get; init; } = 1;
     public int TopRow { get; init; }
     /// <summary>
+    /// Weather effect (port addition): 0 none, 1 rain, 2 snow, 3 falling leaves.
+    /// </summary>
+    public int Weather { get; init; }
+    /// <summary>
     /// Logic tick length in ms. Original: global RefreshInterval, default 45 (≈22.2 ticks/s). Here per map.
     /// </summary>
     public int TickMs { get; init; } = 45;
@@ -76,6 +80,7 @@ internal sealed class Level
             LavaStartRow = ini.Int("Map", "LavaPos", Rows),
             LavaScore = ini.Int("Map", "LavaScore", 1),
             TopRow = ini.Int("Map", "LevelTop", 0),
+            Weather = ini.Int("Map", "Weather", 0),
             TickMs = Math.Clamp(ini.Int("Map", "TickMs", 45), 5, 1000),
             Player = new PlayerStart(
                 X: ini.Int("Objects", "PlayerX", 288),

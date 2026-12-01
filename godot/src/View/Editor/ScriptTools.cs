@@ -25,11 +25,12 @@ internal static class ScriptLint
         ("message2 ", 9, "message2 Text"), ("message ", 8, "message Text"), ("sound ", 7, "sound Name"),
         ("createobject ", 0x1e, "createobject ID X Y $O"), ("changetile ", 0x18, "changetile SPALTE ZEILE TEIL"),
         ("explosion ", 0x17, "explosion X Y RADIUS"), ("casteffects2 ", 13, "casteffects2 …"), ("casteffects ", 12, "casteffects …"),
+        ("shake ", 10, "shake DAUER"), ("timer ", 10, "timer SEKUNDEN"),
     ];
 
     public static readonly string[] CommandNames = Commands.Select(c => c.Name.Trim()).Distinct().ToArray();
-    public static string[] Targets { get; } = ["do", "player", "lava"];
-    public static string[] Globals { get; } = ["keys", "ammo", "bomb", "star", "scor", "time", "tspd", "tjmp", "tfly", "lpos", "lspd", "lmod", "always"];
+    public static string[] Targets { get; } = ["do", "player", "lava", "timeout"];
+    public static string[] Globals { get; } = ["keys", "ammo", "bomb", "star", "scor", "time", "tspd", "tjmp", "tfly", "lpos", "lspd", "lmod", "clok", "always"];
     public static string[] Sounds { get; } =
     [
         "Jump", "Arg", "Arg2", "Death", "Help", "Help2", "Jeepee", "StarCollect", "HealthCollect", "PointCollect", "AmmoCollect",
@@ -85,9 +86,9 @@ internal static class ScriptLint
             int open = line.IndexOf('(');
             if (open < 0) { Error(string.Format(Tr("Erwartet: ziel(bedingung):befehl, z. B. {0}(always):message Hallo"), target)); return; }
             var t = line[..open];
-            if (!Targets.Contains(t)) { Error(string.Format(Tr("Unbekanntes Ziel „{0}“ (do, player oder lava)."), t)); return; }
-            if (target == "do" && t != "do") Warn(string.Format(Tr("Hier läuft nur do(…); „{0}“ gilt für Zeilenskripte."), t));
-            if (target != "do" && t == "do") Warn("In Zeilenskripten laufen nur player(…) und lava(…).");
+            if (!Targets.Contains(t)) { Error(string.Format(Tr("Unbekanntes Ziel „{0}“ (do, player, lava oder timeout)."), t)); return; }
+            if (target == "do" && t is "player" or "lava") Warn(string.Format(Tr("Hier läuft nur do(…); „{0}“ gilt für Zeilenskripte."), t));
+            if (target != "do" && t is "do" or "timeout") Warn("In Zeilenskripten laufen nur player(…) und lava(…).");
             int close = line.IndexOf(')', open);
             if (close < 0) { Error("Die Klammer ) fehlt."); return; }
             var conds = line[(open + 1)..close];

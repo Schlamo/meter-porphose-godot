@@ -166,6 +166,7 @@ internal sealed class Combat(World world)
     public void Explode(int x, int y, int size, bool byPlayer)
     {
         world.PlayAt(Sfx.Explosion, y);
+        world.Shake = Math.Max(world.Shake, Math.Min(18, size / 3));
         var fx = world.Fx;
         int sparks = (world.Options.EffectsPercent + 3) / 3;
         for (int i = 0; i <= sparks && world.Options.EffectsPercent > 0; i++)

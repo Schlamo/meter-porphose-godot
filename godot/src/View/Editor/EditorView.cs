@@ -126,6 +126,7 @@ internal sealed partial class EditorView : Control
         <= ObjectId.LastEnemy => "Gegner",
         < ObjectId.Key => "Andere Objekte",
         <= ObjectId.LastCollectible => "Einsammelbare Objekte",
+        >= ObjectId.FirstAdded and <= ObjectId.LastAdded => "Neue Objekte",
         _ => "Effekte",
     };
 

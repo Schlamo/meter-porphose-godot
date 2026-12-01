@@ -21,7 +21,7 @@ internal sealed class SpriteSheet(Image img, int w, int h, int skip)
 }
 
 /// <summary>
-/// Original graphics: Ritter.pmt (game) and the main form's DXImageList (menu), extracted to assets/orig.
+/// Original graphics from Ritter.pmt (extracted to assets/orig) and the port's own (assets/port).
 /// </summary>
 internal static class Sprites
 {
@@ -38,14 +38,16 @@ internal static class Sprites
     public static SpriteSheet Effects { get; private set; }
     public static SpriteSheet Danger { get; private set; }
     public static SpriteSheet Tiles { get; private set; }
-    public static SpriteSheet Gui { get; private set; }
-    // menu
+    // bitmap font (main form)
     public static SpriteSheet Font { get; private set; }
-    public static SpriteSheet Title { get; private set; }
-    public static SpriteSheet TitleDark { get; private set; }
-    public static SpriteSheet Dialogs { get; private set; }
-    public static SpriteSheet Won { get; private set; }
-    public static SpriteSheet Buttons { get; private set; }
+    /// <summary>
+    /// The port's own objects (assets/port/Extras.png): the checkpoint flag, lowered and raised (two frames).
+    /// </summary>
+    public static SpriteSheet Extras { get; private set; }
+    /// <summary>
+    /// Patterns of the port's objects in <see cref="Extras"/>.
+    /// </summary>
+    public const int FlagLowered = 0, FlagRaised = 1;
 
     static Image BaseTilesImage { get; set; }
 
@@ -79,13 +81,11 @@ internal static class Sprites
         StuffGlow = SpriteSheet.FromImage(Glow(LoadImage("Stuff")), 24, 24, 1);
         Effects = SpriteSheet.Load("Effects", 24, 24, 1);
         Danger = SpriteSheet.Load("Danger", 120, 48, 1);
-        Gui = SpriteSheet.Load("GUI", 16, 48, 0);
         Font = SpriteSheet.Load("Font", 8, 16, 1);
-        Title = SpriteSheet.Load("Title", 640, 480, 0);
-        TitleDark = SpriteSheet.Load("TitleDark", 640, 480, 0);
-        Dialogs = SpriteSheet.Load("Dialogs", 240, 120, 0);
-        Won = SpriteSheet.Load("Won", 640, 120, 0);
-        Buttons = SpriteSheet.Load("Buttons", 400, 64, 1);
+        var extras = new Image();
+        extras.LoadPngFromBuffer(FileAccess.GetFileAsBytes("res://assets/port/Extras.png"));
+        extras.Convert(Image.Format.Rgba8);
+        Extras = SpriteSheet.FromImage(extras, 24, 24, 1);
         BaseTilesImage = LoadImage("Tiles");
         Tiles = SpriteSheet.FromImage(BaseTilesImage, Tile.Size, Tile.Size, 0);
         TilesImage = BaseTilesImage;

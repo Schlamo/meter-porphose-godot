@@ -110,8 +110,6 @@ internal sealed class Music
     const string Dir = "res://assets/music/";
 
     string File { get; set; }
-    // The song the game asked for, also while the music is switched off.
-    string Wanted { get; set; }
     AudioStreamPlayer Player { get; } = new();
 
     public void Init(Node host) => host.AddChild(Player);
@@ -121,8 +119,6 @@ internal sealed class Music
     /// </summary>
     public void Play(string song)
     {
-        Wanted = song;
-        if (!Settings.Current.Music) song = null;
         if (song == File) return;
         Player.Stop();
         File = song;
@@ -147,11 +143,6 @@ internal sealed class Music
     public void Stop()
     {
         Player.Stop();
-        File = Wanted = null;
+        File = null;
     }
-
-    /// <summary>
-    /// Applies the music option at once: starts or stops the current song.
-    /// </summary>
-    public void Refresh() => Play(Wanted);
 }

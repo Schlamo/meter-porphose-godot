@@ -30,10 +30,14 @@ internal sealed partial class GameView : Node2D
     PauseMenu PauseOverlay { get; } = new();
     AddLayer Highlights { get; set; }
 
-    World GameWorld { get; set; }
+    // The play-through (returns to checkpoints on its own); GameWorld is its current world.
+    Run CurrentRun { get; set; }
+    World GameWorld => CurrentRun?.World;
     WorldRenderer Renderer { get; set; }
     ParticleSystem Particles { get; set; }
     Node2D[] Layers { get; set; }
+    HeatShimmer Shimmer { get; } = new();
+    Ambience Atmosphere { get; set; }
     HudOverlay Hud { get; set; }
     Phase CurrentPhase { get; set; }
     Phase PhaseBeforeMenu { get; set; }
@@ -45,6 +49,8 @@ internal sealed partial class GameView : Node2D
     bool ShotDone { get; set; }
     // The run being recorded (every normal run is recorded) and the replay being played back.
     Replay Recorder { get; set; }
+    // The fastest won run of this level, shown see-through while playing (normal runs only).
+    Ghost RaceGhost { get; set; }
     Replay Playback { get; }
     int PlaybackTick { get; set; }
     bool FastForward { get; set; }
@@ -94,7 +100,7 @@ internal sealed partial class GameView : Node2D
         PauseOverlay.Changed += () =>
         {
             if (GameWorld == null || Playback != null) return; // a replay keeps its recorded options
-            GameWorld.Options = CurrentOptions();
+            CurrentRun.SetOptions(CurrentOptions());
             Recorder?.RecordOptions(GameWorld.Options);
         };
         // Draw order of the original: scene, effects (normal, additive, subtractive), lava, HUD.
@@ -105,6 +111,8 @@ internal sealed partial class GameView : Node2D
             DrawLayer.Create(c => { if (Playfield) { Renderer.DrawAdditive(c); Particles.Draw(c, Blend.Add, Renderer.Camera, true); } }, Blend.Add),
             DrawLayer.Create(c => { if (Playfield) { Renderer.DrawSubtractive(c); Particles.Draw(c, Blend.Sub, Renderer.Camera, true); } }, Blend.Sub),
             DrawLayer.Create(c => { if (Playfield) Renderer.DrawLava(c); }),
+            Shimmer,
+            DrawLayer.Create(c => { if (Playfield) Atmosphere.Draw(c, Renderer.Camera); }),
             DrawLayer.Create(DrawHud),
         };
         // the playing field (all layers but the HUD) sits centred between two margins
@@ -120,7 +128,17 @@ internal sealed partial class GameView : Node2D
     static SimOptions CurrentOptions()
     {
         var s = Settings.Current;
-        return new SimOptions(s.Effects, s.Blood, s.OldJumping);
+        return new SimOptions(100, s.Blood, s.OldJumping);
+    }
+
+    // Connects sound, renderer, particles and HUD to the current world (new level or back at a checkpoint).
+    void AttachWorld()
+    {
+        GameWorld.SoundPlayed += Audio.Play;
+        Renderer = new WorldRenderer(GameWorld) { Ghost = RaceGhost is { Done: false } ? RaceGhost.World : null };
+        Particles = new ParticleSystem(GameWorld);
+        Hud = new HudOverlay(GameWorld);
+        Atmosphere = new Ambience(GameWorld);
     }
 
     void LoadLevel()
@@ -130,15 +148,14 @@ internal sealed partial class GameView : Node2D
         Sprites.ApplyLevelTiles(level);
         FinishRecording(ReplayResult.Aborted);
         int seed = Playback?.Seed ?? (int)Time.GetTicksMsec();
-        GameWorld = new World(level, seed, Playback?.Options ?? CurrentOptions());
+        CurrentRun = new Run(bytes, seed, Playback?.Options ?? CurrentOptions());
+        CurrentRun.Respawned += AttachWorld;
         PlaybackTick = 0;
         Recorder = Playback == null && !IsTestRun && AutoplayScript == null
             ? new Replay { LevelFile = LevelFile, LevelTitle = level.Title, LevelData = bytes, Seed = seed, Options = GameWorld.Options, TickMs = level.TickMs }
             : null;
-        GameWorld.SoundPlayed += Audio.Play;
-        Renderer = new WorldRenderer(GameWorld);
-        Particles = new ParticleSystem(GameWorld);
-        Hud = new HudOverlay(GameWorld);
+        RaceGhost = Recorder != null ? Ghost.Best(LevelFile, bytes, (GhostKind)Settings.Current.Ghost) : null;
+        AttachWorld();
         CurrentPhase = Phase.Playing;
         AccMs = 0;
         RevertArmed = false;
@@ -334,29 +351,48 @@ internal sealed partial class GameView : Node2D
         // camera first, so all layers of this frame use the same one
         Renderer.T = CurrentPhase is Phase.Paused or Phase.Menu ? 0 : (float)(AccMs / tick);
         Renderer.UpdateCamera();
+        ShakeField();
+        bool heat = Settings.Current.ExtendedEffects;
+        if (CurrentPhase is Phase.Playing or Phase.Won or Phase.Lost) Atmosphere.Update((float)Math.Min(delta, 0.25), Renderer.Camera, heat);
+        Shimmer.Strength = heat && Playfield && !GameWorld.Lava.IsFrozen ? 1 : 0;
+        Shimmer.Surface = GameWorld.Lava.Position - Renderer.Camera;
         foreach (var layer in Layers) layer.QueueRedraw();
+    }
+
+    // Screen shake (explosions, script "shake"): the field layers jitter by a few pixels; purely visual.
+    void ShakeField()
+    {
+        int shake = Settings.Current.ExtendedEffects && CurrentPhase == Phase.Playing ? Math.Min(GameWorld.Shake, 12) : 0;
+        var offset = shake == 0 ? Vector2.Zero
+            : new Vector2((float)Math.Round(GD.RandRange(-1.0, 1.0) * shake / 2), (float)Math.Round(GD.RandRange(-1.0, 1.0) * shake / 2));
+        for (int i = 0; i < Layers.Length - 1; i++) Layers[i].Position = new Vector2(HudOverlay.FieldX, 0) + offset;
     }
 
     void Step()
     {
         if (AutoplayScript != null)
         {
-            if (AutoplayScript.Next(out var scripted)) GameWorld.Tick(scripted);
+            if (AutoplayScript.Next(out var scripted)) CurrentRun.Tick(scripted);
             else if (!ShotDone) { ShotDone = true; CallDeferred(nameof(TakeScreenshot)); }
         }
         else if (Playback != null)
         {
             if (CurrentPhase == Phase.Playing && !PlaybackOver)
             {
-                if (Playback.OptionsAt(PlaybackTick) is { } options) GameWorld.Options = options;
-                GameWorld.Tick(Playback.Input(PlaybackTick++));
+                if (Playback.OptionsAt(PlaybackTick) is { } options) CurrentRun.SetOptions(options);
+                CurrentRun.Tick(Playback.Input(PlaybackTick++));
             }
-            else GameWorld.Tick(default);
+            else CurrentRun.Tick(default);
         }
         else
         {
-            if (CurrentPhase == Phase.Playing) Recorder?.Record(Latched);
-            GameWorld.Tick(Latched);
+            if (CurrentPhase == Phase.Playing)
+            {
+                Recorder?.Record(Latched);
+                RaceGhost?.Step();
+                Renderer.Ghost = RaceGhost is { Done: false } ? RaceGhost.World : null;
+            }
+            CurrentRun.Tick(Latched);
             Latched = PollKeys();
         }
 
@@ -404,6 +440,7 @@ internal sealed partial class GameView : Node2D
         Highlights.Clear();
         if (CurrentPhase == Phase.Summary) { DrawSummary(c); return; }
         Hud.CameraTop = Renderer.Camera;
+        Hud.ElapsedMs = CurrentRun.PlayedTicks * (double)GameWorld.Level.TickMs;
         Hud.Draw(c, Settings.Current.ShowStatus);
         if (Playback != null) DrawReplayBadge(c);
 

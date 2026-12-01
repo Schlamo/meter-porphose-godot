@@ -29,8 +29,24 @@ internal sealed class Things(World world)
             case >= ObjectId.StoneFirst and <= ObjectId.StoneLast:
                 Fall(e);
                 break;
+            case ObjectId.Checkpoint:
+                TouchCheckpoint(e);
+                return; // flags do not burn
         }
         if (!e.Removed && world.Lava.Position < e.Bottom) world.Combat.Burn(e);
+    }
+
+    // Port addition. A flag is raised once (Extra "1"); the run is remembered at that tick.
+    void TouchCheckpoint(Entity e)
+    {
+        var p = world.Player;
+        if (e.Extra == "1" || p.IsDead || !p.Overlaps(e.Hitbox)) return;
+        foreach (var other in world.Entities)
+            if (other.Id == ObjectId.Checkpoint) other.Extra = "";
+        e.Extra = "1";
+        world.CheckpointTick = world.Ticks;
+        world.Fx.Scatter(EffectId.Sparkle, 6, Box.Bounds(e.X - 8, e.Y - 16, 16, 16), 0, -1, 2);
+        world.Play(Sfx.Jeepee);
     }
 
     void Fall(Entity e)

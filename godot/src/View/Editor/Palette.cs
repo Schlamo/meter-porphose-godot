@@ -27,6 +27,7 @@ internal sealed partial class Palette(EditorView e) : Control
         ("Gegner", Enumerable.Range(ObjectId.FirstEnemy, ObjectId.LastEnemy - ObjectId.FirstEnemy + 1).ToArray()),
         ("Andere Objekte", Enumerable.Range(ObjectId.FirstFire, ObjectId.Key - ObjectId.FirstFire).ToArray()),
         ("Einsammelbare Objekte", Enumerable.Range(ObjectId.Key, ObjectId.LastCollectible - ObjectId.Key + 1).ToArray()),
+        ("Neue Objekte", Enumerable.Range(ObjectId.FirstAdded, ObjectId.LastAdded - ObjectId.FirstAdded + 1).ToArray()),
     ];
 
     /// <summary>

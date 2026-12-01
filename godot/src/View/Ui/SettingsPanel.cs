@@ -172,8 +172,6 @@ internal sealed class SettingsPanel
 
     static SettingRow[] AudioRows() => new SettingRow[]
     {
-        new SwitchRow("MUSIK", () => S.Music, v => { S.Music = v; Audio.Music.Refresh(); },
-            "Schaltet die Musik ein oder aus."),
         new SliderRow("MUSIKLAUTSTÄRKE", 0, 100, 5, () => S.MusicVolume, v => S.SetVolumes(v, S.SoundVolume),
             "Lautstärke der Musik."),
         new SliderRow("GERÄUSCHE", 0, 100, 5, () => S.SoundVolume, v => { S.SetVolumes(S.MusicVolume, v); Preview(); },
@@ -192,19 +190,20 @@ internal sealed class SettingsPanel
 
     static SettingRow[] GraphicsRows() => new SettingRow[]
     {
-        new SliderRow("EFFEKTE", 0, 250, 5, () => S.Effects, v => S.Effects = v,
-            "Gibt an, wieviel Prozent der Standardeffekte erzeugt werden."),
+        new ChoiceRow("EFFEKTE", ["AUS", "BLUT", "ERWEITERT"], () => S.EffectLevel, i => S.EffectLevel = i,
+            "Blut: Blut und Schreie wie im Original. Erweitert: dazu Wetter,",
+            "Blasen, Bildwackeln und Hitzeflimmern über der Lava."),
     };
 
     static SettingRow[] DisplayRows() => new SettingRow[]
     {
-        new SwitchRow("BLUT UND SCHREIE", () => S.Blood, v => S.Blood = v,
-            "Schaltet Blut an und aus. Viele finden, dass es nicht zum Spiel",
-            "passt. Aber manche können ja gar nicht ohne leben..."),
         new SwitchRow("POSITIONSANZEIGE", () => S.ShowStatus, v => S.ShowStatus = v,
             "Zeigt im Spiel eine Leiste zur besseren Orientierung."),
         new SwitchRow("TEXTE", () => S.ShowTexts, v => S.ShowTexts = v,
             "Schaltet Texte bei eingesammelten Objekten ein oder aus."),
+        new ChoiceRow("GEISTERLAUF", ["AUS", "SCHNELLSTER", "PUNKTE"], () => S.Ghost, i => S.Ghost = i,
+            "Zeigt deinen schnellsten oder punktreichsten geschafften Lauf",
+            "durch das Level als durchsichtigen Meter, gegen den du antrittst."),
         new ChoiceRow("SPRACHE", ["DEUTSCH", "ENGLISH"], () => Math.Max(0, Array.IndexOf(Localization.Locales, S.Locale)), i =>
         {
             S.Locale = Localization.Locales[i];

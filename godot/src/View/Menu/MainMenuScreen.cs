@@ -76,7 +76,7 @@ internal sealed class MainMenuScreen : MenuScreen
             case Item.Play: Audio.Play(Sfx.Woosh); Host.ShowLevelSelect(); break;
             case Item.Replays: Audio.Play(Sfx.Woosh); Host.Show(new ReplayScreen()); break;
             case Item.Editor: Audio.Play(Sfx.Woosh); Host.ShowEditor(); break;
-            case Item.Help: Audio.Play(Sfx.Woosh); Host.Show(new HelpScreen(ScreenScripts.FirstHelpPage)); break;
+            case Item.Help: Audio.Play(Sfx.Woosh); Host.Show(new HelpScreen(HelpScreen.FirstPage)); break;
             case Item.Options: Audio.Play(Sfx.Woosh); Host.Show(new OptionsScreen()); break;
             case Item.Credits: Audio.Play(Sfx.Woosh); Host.Show(new OriginalScreen()); break;
             case Item.Quit: Audio.Play(Sfx.Wooshback); Host.Quit(); break;

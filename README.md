@@ -36,13 +36,23 @@ Enter or Delete to turn back into normal Meter (F with the mouse controls), P to
   The MIDI songs are pre-rendered to OGG with the Windows GS sound bank, so they sound as they did back then.
 - **Modern additions.**
   - A one-page options menu, reachable at any time during the game.
+  - The run's time is always shown in the HUD (tenths of a second).
   - Separate volume sliders for music and sound effects.
-  - Effect amount setting.
+  - One effects option (EFFEKTE): the original effects, with blood and screams, or extended with weather per
+    level (rain, snow, falling leaves), bubbles while swimming, screen shake on explosions, heat shimmer and embers
+    above the lava.
   - A level editor with tile and object palettes, rectangle and fill tools, copy and paste, undo, context
     menus, tooltips for every object, a script editor and autosave.
+- **New level content.** Levels can use things the original never had, while every original level plays exactly
+  as before (the additions are stored in optional parts of the level file):
+  - Objects: checkpoint flags (dying returns to the last flag touched).
+  - Scripting: `shake` (screen shake), `timer` (on-screen countdown with `timeout` lines when it runs out) and the
+    value `clok`.
+  - The lava can start below the map, so fast lava still gives a head start.
 - **Replays.** Every run is recorded automatically (the simulation is deterministic, so the level, the random
   seed and one input byte per tick are enough) and can be watched from the main menu → REPLAYS, with fast
-  forward and filters by level and result. The newest 50 replays are kept.
+  forward and filters by level and result. The newest 50 replays are kept. While playing, the fastest or
+  highest-scoring completed run of the level can race along as a see-through ghost (option GEISTERLAUF, off by default).
 - **Privacy.** The web page asks before it stores anything in the browser (options, hiscores, own levels,
   replays); without consent the game keeps everything for the session only. No cookies, no tracking.
 - **Browser first.** Godot cannot export C# projects to the web on its own; 2dog runs the engine and the C#

@@ -61,6 +61,7 @@ internal static class ObjectHelp
         ObjectId.Arrows => "+3 Pfeile für den Bogenmeter.",
         ObjectId.Bomb => "+1 Bombe für den Sprengmeter.",
         ObjectId.Bombs => "+3 Bomben für den Sprengmeter.",
+        ObjectId.Checkpoint => "Kontrollpunkt: Berührt Meter die Fahne, merkt sich das Spiel den Stand. Stirbt er danach, geht es an dieser Stelle weiter.",
         _ => "",
     });
 

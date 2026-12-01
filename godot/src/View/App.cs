@@ -29,7 +29,6 @@ public sealed partial class App : Node2D, IMenuHost
         ObjectCatalog.Load(Ini.FromBytes(FileAccess.GetFileAsBytes("res://data/objects.ini")));
         Sprites.Load();
         Neon.Load();
-        ScreenScripts.Load();
         Audio.Init(this);
         Highlights = new AddLayer { ZIndex = 1 };
         AddChild(Highlights);
@@ -85,8 +84,8 @@ public sealed partial class App : Node2D, IMenuHost
         1 => MainMenuPage,
         5 or 6 => new OptionsScreen(),
         10 => LevelSelect,
-        >= ScreenScripts.FirstHelpPage and <= ScreenScripts.LastHelpPage => new HelpScreen(state),
-        ScreenScripts.Credits => new OriginalScreen(),
+        >= HelpScreen.FirstPage and <= HelpScreen.LastPage => new HelpScreen(state),
+        OriginalScreen.State => new OriginalScreen(),
         _ => MainMenuPage,
     };
 

@@ -58,6 +58,16 @@ internal sealed class ScriptEngine
             ("message2 ", c => ShowMessage(Substitute(c.Rest(9)))),
             ("message ", c => ShowMessage(c.Rest(8))),
             ("sound ", c => GameWorld.Play(c.Rest(6).Trim())),
+            // port additions: "shake xxxx" shakes the screen for xxxx ticks, "timer xxxx" starts an on-screen
+            // countdown of xxxx seconds (0000 stops it); when it runs out, the "timeout" lines of the
+            // timer scripts run.
+            ("shake ", c => { if (c.Length >= 10) GameWorld.Shake = Math.Max(GameWorld.Shake, Math.Clamp(c.Value(6), 0, 200)); }),
+            ("timer ", c =>
+            {
+                if (c.Length < 10) return;
+                int seconds = c.Value(6);
+                GameWorld.Countdown = seconds > 0 ? seconds * 1000 / GameWorld.Level.TickMs : -1;
+            }),
             ("createobject ", c =>
             {
                 if (c.Length < 0x1d) return;
@@ -96,6 +106,11 @@ internal sealed class ScriptEngine
         }
         Run(level.TimerScripts[GameWorld.Frame % 10], "do");
         Run(level.TimerScripts[10], "do");
+        if (GameWorld.Countdown > 0 && --GameWorld.Countdown == 0)
+        {
+            GameWorld.Countdown = -1;
+            foreach (var script in level.TimerScripts) Run(script, "timeout");
+        }
     }
 
     /// <summary>
@@ -250,6 +265,7 @@ internal sealed class ScriptEngine
             "keys" => s.Keys, "ammo" => s.Ammo, "bomb" => s.Bombs, "star" => s.Stars, "scor" => s.Score,
             "time" => s.MorphTime, "tspd" => s.TurboTime, "tjmp" => s.JumpTime, "tfly" => s.FlyTime,
             "lpos" => GameWorld.Lava.Position, "lspd" => GameWorld.Level.LavaSpeed, "lmod" => GameWorld.Level.LavaMode,
+            "clok" => GameWorld.Countdown < 0 ? -1 : (GameWorld.Countdown * GameWorld.Level.TickMs + 999) / 1000,
             _ => 0,
         };
     }

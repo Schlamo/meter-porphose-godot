@@ -320,9 +320,6 @@ msgstr "Facing"
 msgid "Zeile {0}, Spalte {1}"
 msgstr "Row {0}, column {1}"
 
-msgid "Teil #{0:X2} aufnehmen"
-msgstr "Pick tile #{0:X2}"
-
 msgid "Zusammenhängende Teile füllen"
 msgstr "Fill connected tiles"
 
@@ -340,9 +337,6 @@ msgstr "Area"
 
 msgid "Leeren"
 msgstr "Clear"
-
-msgid "Mit #{0:X2} füllen"
-msgstr "Fill with #{0:X2}"
 
 msgid "Leveldecke hierher"
 msgstr "Level ceiling here"
@@ -575,9 +569,6 @@ msgstr "Author"
 msgid "ZIEL"
 msgstr "GOAL"
 
-msgid "Himmel {0}"
-msgstr "Sky {0}"
-
 msgid "Himmel"
 msgstr "Sky"
 
@@ -610,9 +601,6 @@ msgstr "x pixels every frame"
 
 msgid "Start"
 msgstr "Start"
-
-msgid "Startzeile der Lava (rote Linie, auch in der Karte ziehbar)"
-msgstr "Start row of the lava (red line, can also be dragged on the map)"
 
 msgid "Punkte auf Lava geben"
 msgstr "Score for lava"
@@ -920,9 +908,6 @@ msgstr "For “Play from mouse position”, hold the mouse over the map."
 msgid "{0}×{1} Teile"
 msgstr "{0}×{1} tiles"
 
-msgid "Mausklick bei #{0:X3}|{1:X4}, Tile #{2:X2} (Zeile {3:X3}, Spalte {4:X2})"
-msgstr "Mouse click at #{0:X3}|{1:X4}, tile #{2:X2} (row {3:X3}, column {4:X2})"
-
 msgid "Wähle unten das Zielteil aus (Rechtsklick bricht ab)."
 msgstr "Choose the target tile below (right click cancels)."
 
@@ -1126,9 +1111,6 @@ msgstr "“_” continues the previous statement – there is none here."
 
 msgid "Erwartet: ziel(bedingung):befehl, z. B. {0}(always):message Hallo"
 msgstr "Expected: target(condition):command, e.g. {0}(always):message Hello"
-
-msgid "Unbekanntes Ziel „{0}“ (do, player oder lava)."
-msgstr "Unknown target “{0}” (do, player or lava)."
 
 msgid "Hier läuft nur do(…); „{0}“ gilt für Zeilenskripte."
 msgstr "Only do(…) runs here; “{0}” is for row scripts."
@@ -2249,9 +2231,6 @@ msgstr "GRAPHICS"
 msgid "ANZEIGE"
 msgstr "DISPLAY"
 
-msgid "Schaltet die Musik ein oder aus."
-msgstr "Turns the music on or off."
-
 msgid "MUSIKLAUTSTÄRKE"
 msgstr "MUSIC VOLUME"
 
@@ -2300,22 +2279,8 @@ msgstr "NORMAL"
 msgid "HOCH"
 msgstr "HIGH"
 
-
-
 msgid "EFFEKTE"
 msgstr "EFFECTS"
-
-msgid "Gibt an, wieviel Prozent der Standardeffekte erzeugt werden."
-msgstr "How many percent of the standard effects are created."
-
-msgid "BLUT UND SCHREIE"
-msgstr "BLOOD AND SCREAMS"
-
-msgid "Schaltet Blut an und aus. Viele finden, dass es nicht zum Spiel"
-msgstr "Turns blood on and off. Many find it does not suit the game."
-
-msgid "passt. Aber manche können ja gar nicht ohne leben..."
-msgstr "But some just cannot live without it..."
 
 msgid "POSITIONSANZEIGE"
 msgstr "POSITION BAR"
@@ -2701,7 +2666,6 @@ msgstr "NO REPLAYS YET"
 msgid "Jedes gespielte Level wird automatisch aufgezeichnet."
 msgstr "Every level you play is recorded automatically."
 
-
 msgid "GESCHAFFT"
 msgstr "DONE"
 
@@ -2746,3 +2710,99 @@ msgstr "UP/DOWN SELECT · ENTER WATCH · DEL DELETE · ESC BACK"
 
 msgid "LINKS/RECHTS LEVEL · TAB ERGEBNIS"
 msgstr "LEFT/RIGHT LEVEL · TAB RESULT"
+
+msgid "Sternennacht"
+msgstr "Starry night"
+
+msgid "Dunkles Gemäuer"
+msgstr "Dark masonry"
+
+msgid "Glutgestein"
+msgstr "Ember rock"
+
+msgid "Dunkler Wald"
+msgstr "Dark forest"
+
+msgid "Wald"
+msgstr "Forest"
+
+msgid "Blauer Himmel"
+msgstr "Blue sky"
+
+msgid "Blätterdach"
+msgstr "Canopy"
+
+msgid "GEISTERLAUF"
+msgstr "GHOST RUN"
+
+msgid "SCHNELLSTER"
+msgstr "FASTEST"
+
+msgid "PUNKTE"
+msgstr "POINTS"
+
+msgid "Zeigt deinen schnellsten oder punktreichsten geschafften Lauf"
+msgstr "Shows your fastest or highest-scoring completed run"
+
+msgid "durch das Level als durchsichtigen Meter, gegen den du antrittst."
+msgstr "through the level as a see-through Meter to race against."
+
+msgid "Neue Objekte"
+msgstr "New objects"
+
+msgid "Kontrollpunkt"
+msgstr "Checkpoint"
+
+msgid "Wetter"
+msgstr "Weather"
+
+msgid "Kein"
+msgstr "None"
+
+msgid "Regen"
+msgstr "Rain"
+
+msgid "Schnee"
+msgstr "Snow"
+
+msgid "Blätter"
+msgstr "Leaves"
+
+msgid "Startzeile der Lava (rote Linie, auch in der Karte ziehbar). Über 1024 startet sie unterhalb der Karte: schnelle Lava mit Vorsprung."
+msgstr "Start row of the lava (red line, can also be dragged in the map). Above 1024 it starts below the map: fast lava with a head start."
+
+msgid "Kontrollpunkt: Berührt Meter die Fahne, merkt sich das Spiel den Stand. Stirbt er danach, geht es an dieser Stelle weiter."
+msgstr "Checkpoint: when Meter touches the flag, the game remembers the run. If he dies afterwards, it continues from here."
+
+msgid "Unbekanntes Ziel „{0}“ (do, player, lava oder timeout)."
+msgstr "Unknown target “{0}” (do, player, lava or timeout)."
+
+msgid "NEUES"
+msgstr "NEW"
+
+msgid "KONTROLLPUNKT"
+msgstr "CHECKPOINT"
+
+msgid "Berühre die Fahne: Stirbst du danach, geht es hier weiter."
+msgstr "Touch the flag: if you die afterwards, you continue from here."
+
+msgid "BLUT"
+msgstr "BLOOD"
+
+msgid "ERWEITERT"
+msgstr "EXTENDED"
+
+msgid "Blut: Blut und Schreie wie im Original. Erweitert: dazu Wetter,"
+msgstr "Blood: blood and screams as in the original. Extended: also weather,"
+
+msgid "Blasen, Bildwackeln und Hitzeflimmern über der Lava."
+msgstr "bubbles, screen shake and heat shimmer above the lava."
+
+msgid "Teil #{0:X2} aufnehmen"
+msgstr "Pick tile #{0:X2}"
+
+msgid "Mit #{0:X2} füllen"
+msgstr "Fill with #{0:X2}"
+
+msgid "Mausklick bei #{0:X3}|{1:X4}, Tile #{2:X2} (Zeile {3:X3}, Spalte {4:X2})"
+msgstr "Mouse click at #{0:X3}|{1:X4}, tile #{2:X2} (row {3:X3}, column {4:X2})"
