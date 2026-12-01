@@ -32,11 +32,6 @@ internal sealed class WorldRenderer(World world)
             Mathf.Min(Mathf.Min(world.Lava.Position - 432, py - 240), Level.HeightPx - ViewH)));
     }
 
-    /// <summary>
-    /// Interpolated position of an entity in level pixels.
-    /// </summary>
-    public Vector2 WorldPos(Entity e) => new(Mathf.Lerp(e.PrevX, e.X, T), Mathf.Lerp(e.PrevY, e.Y, T));
-
     Vector2 ScreenPos(Entity e) => new(Mathf.Round(Mathf.Lerp(e.PrevX, e.X, T)), Mathf.Round(Mathf.Lerp(e.PrevY, e.Y, T) - Camera));
 
     static bool OnScreen(Vector2 p) => p.Y > -48 && p.Y < ViewH + 48;

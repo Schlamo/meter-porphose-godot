@@ -34,7 +34,6 @@ internal sealed partial class GameView : Node2D
     WorldRenderer Renderer { get; set; }
     ParticleSystem Particles { get; set; }
     Node2D[] Layers { get; set; }
-    Lighting Lights { get; } = new();
     HudOverlay Hud { get; set; }
     Phase CurrentPhase { get; set; }
     Phase PhaseBeforeMenu { get; set; }
@@ -99,12 +98,10 @@ internal sealed partial class GameView : Node2D
             Recorder?.RecordOptions(GameWorld.Options);
         };
         // Draw order of the original: scene, effects (normal, additive, subtractive), lava, HUD.
-        // The light map is multiplied over scene and particles; fire, glows and the lava stay bright above it.
         Layers = new Node2D[]
         {
             DrawLayer.Create(DrawScene),
             DrawLayer.Create(c => { if (Playfield) Particles.Draw(c, Blend.Mix, Renderer.Camera, Settings.Current.ShowTexts); }),
-            Lights,
             DrawLayer.Create(c => { if (Playfield) { Renderer.DrawAdditive(c); Particles.Draw(c, Blend.Add, Renderer.Camera, true); } }, Blend.Add),
             DrawLayer.Create(c => { if (Playfield) { Renderer.DrawSubtractive(c); Particles.Draw(c, Blend.Sub, Renderer.Camera, true); } }, Blend.Sub),
             DrawLayer.Create(c => { if (Playfield) Renderer.DrawLava(c); }),
@@ -141,8 +138,6 @@ internal sealed partial class GameView : Node2D
         GameWorld.SoundPlayed += Audio.Play;
         Renderer = new WorldRenderer(GameWorld);
         Particles = new ParticleSystem(GameWorld);
-        Lights.World = GameWorld;
-        Lights.Renderer = Renderer;
         Hud = new HudOverlay(GameWorld);
         CurrentPhase = Phase.Playing;
         AccMs = 0;
@@ -336,11 +331,10 @@ internal sealed partial class GameView : Node2D
         }
         if (CurrentPhase is Phase.Paused or Phase.Menu) AccMs = 0;
         else if (CurrentPhase != Phase.Summary) Particles.Update((float)(Math.Min(delta * 1000.0, 250.0) / tick));
-        // camera first, so the scene and the light map of this frame agree
+        // camera first, so all layers of this frame use the same one
         Renderer.T = CurrentPhase is Phase.Paused or Phase.Menu ? 0 : (float)(AccMs / tick);
         Renderer.UpdateCamera();
         foreach (var layer in Layers) layer.QueueRedraw();
-        Lights.Refresh(Playfield);
     }
 
     void Step()

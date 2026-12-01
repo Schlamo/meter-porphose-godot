@@ -37,8 +37,6 @@ Enter or Delete to turn back into normal Meter (F with the mouse controls), P to
 - **Modern additions.**
   - A one-page options menu, reachable at any time during the game.
   - Separate volume sliders for music and sound effects.
-  - Experimental dynamic lighting with shadows: the level's background sets the mood and lets daylight in through open sky;
-    torches, fires, the lava, stars, crystals and Glutmeter glow. Off by default (option LICHT: off, on, fine).
   - Effect amount setting.
   - A level editor with tile and object palettes, rectangle and fill tools, copy and paste, undo, context
     menus, tooltips for every object, a script editor and autosave.
