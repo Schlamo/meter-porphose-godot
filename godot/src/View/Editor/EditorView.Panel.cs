@@ -180,7 +180,12 @@ internal sealed partial class EditorView
 
     static Button Btn(string s, Action a, string tip = null)
     {
-        var b = new Button { Text = s, FocusMode = FocusModeEnum.None, TooltipText = tip ?? "", CustomMinimumSize = new Vector2(0, 28) };
+        // buttons shrink with the panel (text cut with "…"); the tooltip keeps the full text
+        var b = new Button
+        {
+            Text = s, FocusMode = FocusModeEnum.None, TooltipText = tip ?? s, CustomMinimumSize = new Vector2(0, 28),
+            ClipText = true, TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis,
+        };
         b.Pressed += a;
         return b;
     }
@@ -290,7 +295,7 @@ internal sealed partial class EditorView
         }
         if (CurrentTool == Tool.Rect)
         {
-            var mode = new OptionButton { FocusMode = FocusModeEnum.None };
+            var mode = new OptionButton { FocusMode = FocusModeEnum.None, FitToLongestItem = false, ClipText = true, TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis };
             mode.AddItem("gefüllt");
             mode.AddItem("nur Rahmen");
             mode.Selected = RectOutline ? 1 : 0;
@@ -315,7 +320,7 @@ internal sealed partial class EditorView
         {
             preview.DrawRect(new Rect2(0, 0, 48, 48), new Color(0, 0, 0, 0.35f));
             preview.DrawSetTransform(Vector2.Zero, 0, new Vector2(2, 2));
-            MapCanvas.DrawObject(preview, id, 12, 12, Colors.White);
+            MapCanvas.DrawObject(preview, id, 12, 12, Colors.White, extra: null);
         };
         preview.TooltipText = ObjectHelp.Tooltip(id);
         row.AddChild(preview);
@@ -350,12 +355,12 @@ internal sealed partial class EditorView
         SelectionTitle.Text = "SPIELERSTART";
         ObjectPreview(p, Math.Clamp(Doc.PlayerId, 0, ObjectId.BlastPeter));
         PositionFields(p, Doc.PlayerX, Doc.PlayerY, (x, y) => { Doc.PlayerX = x; Doc.PlayerY = y; });
-        var form = new OptionButton { FocusMode = FocusModeEnum.None };
+        var form = new OptionButton { FocusMode = FocusModeEnum.None, FitToLongestItem = false, ClipText = true, TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis };
         for (int i = 0; i <= ObjectId.BlastPeter; i++) form.AddItem(Tr(ObjectCatalog.Get(i).Name), i);
         form.Selected = Math.Clamp(Doc.PlayerId, 0, ObjectId.BlastPeter);
         form.ItemSelected += i => { Checkpoint(); Doc.PlayerId = (int)i; RefreshProps(); };
         Field(p, "Form", form);
-        var dir = new OptionButton { FocusMode = FocusModeEnum.None };
+        var dir = new OptionButton { FocusMode = FocusModeEnum.None, FitToLongestItem = false, ClipText = true, TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis };
         dir.AddItem("links", 0);
         dir.AddItem("rechts", 1);
         dir.Selected = Math.Clamp(Doc.PlayerDir, 0, 1);
@@ -483,7 +488,7 @@ internal sealed partial class EditorView
         }
         void Choice(string label, string[] items, Func<int> get, Action<int> set)
         {
-            var o = new OptionButton { FocusMode = FocusModeEnum.None, ClipText = true };
+            var o = new OptionButton { FocusMode = FocusModeEnum.None, FitToLongestItem = false, ClipText = true, TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis };
             foreach (var it in items) o.AddItem(it);
             o.Selected = Math.Clamp(get(), 0, items.Length - 1);
             o.ItemSelected += i => { Checkpoint(); set((int)i); LevelChanged(); };

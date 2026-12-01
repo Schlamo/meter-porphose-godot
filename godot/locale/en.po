@@ -1781,8 +1781,8 @@ msgstr "{0} POINTS"
 msgid "NEUER HISCORE!"
 msgstr "NEW HISCORE!"
 
-msgid "ENTER NOCHMAL · ESC MENÜ"
-msgstr "ENTER RETRY · ESC MENU"
+msgid "R NOCHMAL · ESC MENÜ"
+msgstr "R RETRY · ESC MENU"
 
 msgid "ENTER WEITER"
 msgstr "ENTER CONTINUE"
@@ -2692,3 +2692,6 @@ msgstr "DEUTSCH"
 
 msgid "ENGLISH"
 msgstr "ENGLISH"
+
+msgid "Level neu starten"
+msgstr "Restart the level"

@@ -229,7 +229,7 @@ internal sealed partial class Palette(EditorView e) : Control
             }
             else
             {
-                MapCanvas.DrawObject(this, e.Value, 12, 12, Colors.White);
+                MapCanvas.DrawObject(this, e.Value, 12, 12, Colors.White, extra: null);
                 current = e.Value == Host.CurrentObject;
             }
             DrawSetTransform(Vector2.Zero);

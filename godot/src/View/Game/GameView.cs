@@ -113,11 +113,23 @@ internal sealed partial class GameView : Node2D
         Hud = new HudOverlay(GameWorld);
         CurrentPhase = Phase.Playing;
         AccMs = 0;
+        RevertArmed = false;
+        Latched = default;
     }
 
     // Classic: Up jumps, Space attacks and pulls levers, Down uses doors and plates.
     // Modern (option): Space jumps too, the left mouse button attacks, the right mouse button uses everything
     // interactive (levers, doors, plates). Up stays a jump key in both; it also steers up while swimming or flying.
+    // Enter/Delete count only after they were released once since the level started.
+    static bool RevertArmed { get; set; }
+
+    static bool RevertKeyDown()
+    {
+        bool down = Input.IsKeyPressed(Key.Enter) || Input.IsKeyPressed(Key.KpEnter) || Input.IsKeyPressed(Key.Delete);
+        if (!down) RevertArmed = true;
+        return down && RevertArmed;
+    }
+
     static InputState PollKeys()
     {
         bool modern = Settings.Current.ModernControls;
@@ -132,7 +144,7 @@ internal sealed partial class GameView : Node2D
             Down = Input.IsKeyPressed(Key.Down) || Input.IsKeyPressed(Key.S) || use,
             Action = modern ? Input.IsMouseButtonPressed(MouseButton.Left) : space,
             Grab = modern ? use : space,
-            Revert = Input.IsKeyPressed(Key.Enter) || Input.IsKeyPressed(Key.KpEnter) || Input.IsKeyPressed(Key.Delete),
+            Revert = RevertKeyDown(),
         };
     }
 
@@ -150,9 +162,6 @@ internal sealed partial class GameView : Node2D
             case Phase.Summary: // any key → level list
                 Leave(Sfx.Woosh, ExitTarget.LevelSelect);
                 return;
-            case Phase.Lost when key is Key.Enter or Key.KpEnter:
-                Restart();
-                return;
             case Phase.Won when key is Key.Enter or Key.KpEnter:
                 if (!IsTestRun) Settings.Current.SubmitScore(LevelFile, GameWorld.Status.Score);
                 CurrentPhase = Phase.Summary;
@@ -166,7 +175,7 @@ internal sealed partial class GameView : Node2D
             case Key.P when CurrentPhase is Phase.Playing or Phase.Paused:
                 CurrentPhase = CurrentPhase == Phase.Playing ? Phase.Paused : Phase.Playing;
                 break;
-            case Key.R: LoadLevel(); break;
+            case Key.R: Restart(); break;
         }
     }
 
@@ -323,7 +332,7 @@ internal sealed partial class GameView : Node2D
                 if (!IsTestRun && GameWorld.Status.Score > Settings.Current.Hiscore(LevelFile) && Neon.BlinkOn)
                     Neon.Center(c, Neon.Label, "NEUER HISCORE!", box.Position.X, box.Size.X, box.Position.Y + 86, 10, Neon.Cream);
             }
-            Neon.Center(c, Neon.Label, lost ? "ENTER NOCHMAL · ESC MENÜ" : "ENTER WEITER", box.Position.X, box.Size.X, box.End.Y - 26, 9, Neon.Hint);
+            Neon.Center(c, Neon.Label, lost ? "R NOCHMAL · ESC MENÜ" : "ENTER WEITER", box.Position.X, box.Size.X, box.End.Y - 26, 9, Neon.Hint);
         }
         if (CurrentPhase == Phase.Paused)
         {

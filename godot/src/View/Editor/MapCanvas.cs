@@ -606,7 +606,8 @@ internal sealed partial class MapCanvas(EditorView e) : Control
     }
 
     /// <summary>
-    /// An object's editor picture (first animation frame), centred on (x, y) like in the game.
+    /// An object's editor picture (first animation frame), centred on (x, y) like in the game. Prisoners show
+    /// their name below them unless <paramref name="extra"/> is null (previews in the panel and the dock).
     /// </summary>
     public static void DrawObject(CanvasItem c, int id, float x, float y, Color mod, string extra = "", int dir = 1)
     {
@@ -620,7 +621,7 @@ internal sealed partial class MapCanvas(EditorView e) : Control
             c.DrawRect(new Rect2(x - 8, y - 8, 16, 16), new Color(Neon.Glow, 0.6f * mod.A), filled: false, width: 1);
             EditorTheme.Text(c, id.ToString("X2"), new Vector2(x - 12, y - 8), 10, Neon.Cream, 24, HorizontalAlignment.Center);
         }
-        if (id == ObjectId.Prisoner)
+        if (id == ObjectId.Prisoner && extra != null)
         {
             var name = extra?.Length >= 3 ? extra[2..] : "Carolin";
             c.Text(name, x - name.Length * 9 / 2f, y + 16, (int)(0x80 * mod.A));

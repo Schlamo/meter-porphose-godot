@@ -24,7 +24,7 @@ Boots, wings, hourglasses and frost crystals help against the lava. A level is w
 enough stars.
 
 **Controls:** arrow keys or WASD to move and jump, Space for the form's action (or to pull a lever),
-Enter or Delete to turn back into normal Meter, P to pause, Esc for the menu. The in-game manual
+Enter or Delete to turn back into normal Meter, P to pause, R to restart the level, Esc for the menu. The in-game manual
 (main menu → ANLEITUNG) explains every form, enemy, object and special tile.
 
 ## What this port is

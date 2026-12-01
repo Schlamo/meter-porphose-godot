@@ -48,6 +48,7 @@ internal sealed class HelpScreen(int state) : MenuScreen
             new("RECHTSKLICK", "Hebel, Türen und Bodenplatten benutzen"),
             new("ENTER / ENTF", "Wieder zum normalen Meter werden"),
             new("P", "Pause an/aus"),
+            new("R", "Level neu starten"),
             new("ESC", "Menü mit allen Optionen"),
         ]
         :
@@ -58,6 +59,7 @@ internal sealed class HelpScreen(int state) : MenuScreen
             new("LEERTASTE", "Spezialaktion der aktuellen Form, Hebel umlegen"),
             new("ENTER / ENTF", "Wieder zum normalen Meter werden"),
             new("P", "Pause an/aus"),
+            new("R", "Level neu starten"),
             new("ESC", "Menü mit allen Optionen"),
         ];
 
