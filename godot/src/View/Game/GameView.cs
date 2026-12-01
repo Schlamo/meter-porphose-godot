@@ -49,8 +49,9 @@ internal sealed partial class GameView : Node2D
     bool ShotDone { get; set; }
     // The run being recorded (every normal run is recorded) and the replay being played back.
     Replay Recorder { get; set; }
-    // The fastest won run of this level, shown see-through while playing (normal runs only).
+    // The best won run of this level, shown see-through while playing (normal runs only), and its option value.
     Ghost RaceGhost { get; set; }
+    GhostKind RaceKind { get; set; }
     Replay Playback { get; }
     int PlaybackTick { get; set; }
     bool FastForward { get; set; }
@@ -102,6 +103,7 @@ internal sealed partial class GameView : Node2D
             if (GameWorld == null || Playback != null) return; // a replay keeps its recorded options
             CurrentRun.SetOptions(CurrentOptions());
             Recorder?.RecordOptions(GameWorld.Options);
+            UpdateGhost();
         };
         // Draw order of the original: scene, effects (normal, additive, subtractive), lava, HUD.
         Layers = new Node2D[]
@@ -154,12 +156,23 @@ internal sealed partial class GameView : Node2D
         Recorder = Playback == null && !IsTestRun && AutoplayScript == null
             ? new Replay { LevelFile = LevelFile, LevelTitle = level.Title, LevelData = bytes, Seed = seed, Options = GameWorld.Options, TickMs = level.TickMs }
             : null;
-        RaceGhost = Recorder != null ? Ghost.Best(LevelFile, bytes, (GhostKind)Settings.Current.Ghost) : null;
+        RaceKind = (GhostKind)Settings.Current.Ghost;
+        RaceGhost = Recorder != null ? Ghost.Best(LevelFile, bytes, RaceKind) : null;
         AttachWorld();
         CurrentPhase = Phase.Playing;
         AccMs = 0;
         RevertArmed = false;
         Latched = default;
+    }
+
+    // Option GEISTERLAUF changed during the level: the new ghost starts where the old one would be by now.
+    void UpdateGhost()
+    {
+        var kind = (GhostKind)Settings.Current.Ghost;
+        if (Recorder == null || kind == RaceKind) return;
+        RaceKind = kind;
+        RaceGhost = Ghost.Best(Recorder.LevelFile, Recorder.LevelData, kind, Recorder.Ticks);
+        Renderer.Ghost = RaceGhost is { Done: false } ? RaceGhost.World : null;
     }
 
     // Classic: Up jumps, Space attacks and pulls levers, Down uses doors and plates.

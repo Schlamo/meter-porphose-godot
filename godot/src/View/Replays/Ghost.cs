@@ -40,14 +40,16 @@ internal sealed class Ghost(Replay replay)
 
     /// <summary>
     /// The ghost of the fastest or highest-scoring won run recorded on exactly this level (same file and
-    /// contents), if there is one.
+    /// contents), if there is one, already <paramref name="played"/> ticks into its run (switched on mid-level).
     /// </summary>
-    public static Ghost Best(string levelFile, byte[] levelData, GhostKind kind)
+    public static Ghost Best(string levelFile, byte[] levelData, GhostKind kind, int played = 0)
     {
         if (kind == GhostKind.Off) return null;
         var won = ReplayStore.List()
             .Where(r => r.Result == ReplayResult.Won && r.LevelFile == levelFile && r.LevelData.AsSpan().SequenceEqual(levelData));
         var best = kind == GhostKind.Fastest ? won.OrderBy(r => r.Ticks) : won.OrderByDescending(r => r.Score).ThenBy(r => r.Ticks);
-        return best.Select(r => new Ghost(r)).FirstOrDefault();
+        var ghost = best.Select(r => new Ghost(r)).FirstOrDefault();
+        for (int i = 0; i < played && ghost is { Done: false }; i++) ghost.Step();
+        return ghost;
     }
 }
