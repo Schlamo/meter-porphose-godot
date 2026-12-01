@@ -41,7 +41,6 @@ internal static class Drawing
     {
         if (string.IsNullOrEmpty(s)) return;
         s = Tr(s);
-        if (Settings.Current.Quality == 0) alpha = 255; // graphics quality "bad": texts without transparency
         var mod = Alpha(alpha);
         var bytes = Latin1.GetBytes(s);
         for (int i = 0; i < bytes.Length; i++)

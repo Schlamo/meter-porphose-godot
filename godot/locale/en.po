@@ -2300,11 +2300,7 @@ msgstr "NORMAL"
 msgid "HOCH"
 msgstr "HIGH"
 
-msgid "Ändert die Grafikqualität. Bei 'niedrig' fehlen ein paar Effekte,"
-msgstr "Changes the graphics quality. 'Low' leaves out a few effects,"
 
-msgid "bei 'hoch' kommen ein paar neue (übertriebene) hinzu."
-msgstr "'high' adds a few new (exaggerated) ones."
 
 msgid "EFFEKTE"
 msgstr "EFFECTS"
@@ -2750,3 +2746,20 @@ msgstr "UP/DOWN SELECT · ENTER WATCH · DEL DELETE · ESC BACK"
 
 msgid "LINKS/RECHTS LEVEL · TAB ERGEBNIS"
 msgstr "LEFT/RIGHT LEVEL · TAB RESULT"
+
+
+msgid "AN"
+msgstr "ON"
+
+msgid "FEIN"
+msgstr "FINE"
+
+
+msgid "'Fein' berechnet sie genauer (braucht mehr Leistung)."
+msgstr "'Fine' renders them more precisely (needs more power)."
+
+msgid "LICHT (EXPERIMENTELL)"
+msgstr "LIGHT (EXPERIMENTAL)"
+
+msgid "Experimentell: Licht und Schatten; Fackeln, Feuer und Lava leuchten, der Rest wird dunkler."
+msgstr "Experimental: light and shadows; torches, fire and lava glow, the rest gets darker."

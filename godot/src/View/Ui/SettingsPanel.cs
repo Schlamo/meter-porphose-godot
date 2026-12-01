@@ -192,9 +192,9 @@ internal sealed class SettingsPanel
 
     static SettingRow[] GraphicsRows() => new SettingRow[]
     {
-        new ChoiceRow("QUALITÄT", ["NIEDRIG", "NORMAL", "HOCH"], () => Math.Clamp(S.Quality, 0, 2), i => S.Quality = i,
-            "Ändert die Grafikqualität. Bei 'niedrig' fehlen ein paar Effekte,",
-            "bei 'hoch' kommen ein paar neue (übertriebene) hinzu."),
+        new ChoiceRow("LICHT (EXPERIMENTELL)", ["AUS", "AN", "FEIN"], () => S.Lighting, i => S.Lighting = i,
+            "Experimentell: Licht und Schatten; Fackeln, Feuer und Lava leuchten, der Rest wird dunkler.",
+            "'Fein' berechnet sie genauer (braucht mehr Leistung)."),
         new SliderRow("EFFEKTE", 0, 250, 5, () => S.Effects, v => S.Effects = v,
             "Gibt an, wieviel Prozent der Standardeffekte erzeugt werden."),
     };

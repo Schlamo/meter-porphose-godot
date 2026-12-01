@@ -25,9 +25,9 @@ internal sealed class Settings
     /// </summary>
     public int Effects { get; set; } = 100;
     /// <summary>
-    /// 0 = bad, 1 = standard, 2 = very good.
+    /// Light and shadows: 0 = off (default, the levels look as in the original), 1 = on, 2 = finer.
     /// </summary>
-    public int Quality { get; set; } = 1;
+    public int Lighting { get; set; }
     public bool Blood { get; set; }
     public bool OldJumping { get; set; }
     public bool IHateFuchsia { get; set; }
@@ -67,7 +67,7 @@ internal sealed class Settings
         s.ShowStatus = Flag("ShowStatus", s.ShowStatus);
         s.ShowTexts = Flag("ShowTexts", s.ShowTexts);
         s.Effects = ini.Int("Options", "Effects", s.Effects);
-        s.Quality = ini.Int("Options", "Quality", s.Quality);
+        s.Lighting = Math.Clamp(ini.Int("Options", "Lighting", s.Lighting), 0, 2);
         s.Blood = Flag("Blood", s.Blood);
         s.OldJumping = Flag("OldJumping", s.OldJumping);
         s.IHateFuchsia = Flag("IHateFuchsia", s.IHateFuchsia);
@@ -87,7 +87,7 @@ internal sealed class Settings
     {
         static int B(bool b) => b ? 1 : 0;
         var sb = new StringBuilder("[Options]\n");
-        sb.Append($"Music={B(Music)}\nShowStatus={B(ShowStatus)}\nShowTexts={B(ShowTexts)}\nEffects={Effects}\nQuality={Quality}\n");
+        sb.Append($"Music={B(Music)}\nShowStatus={B(ShowStatus)}\nShowTexts={B(ShowTexts)}\nEffects={Effects}\nLighting={Lighting}\n");
         sb.Append($"Blood={B(Blood)}\nOldJumping={B(OldJumping)}\nIHateFuchsia={B(IHateFuchsia)}\n");
         sb.Append($"ModernControls={B(ModernControls)}\nLanguage={Locale}\n");
         sb.Append($"MusicVolume={MusicVolume}\nSoundVolume={SoundVolume}\nVersion=2\n\n[Hiscore]\n");
