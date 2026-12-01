@@ -54,7 +54,7 @@ internal sealed class SoundBoard
         ["Arg"] = ["Arg", "Arg2"],
         ["Water"] = ["Water", "Water2"],
     };
-    const string Dir = "res://assets/orig/sfx/";
+    const string Dir = "res://assets/sounds/";
 
     Dictionary<string, AudioStreamPlayer> Players { get; } = [];
     // Own bus, so the effects volume leaves the (browser) music alone.

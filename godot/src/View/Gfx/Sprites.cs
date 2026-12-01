@@ -21,7 +21,7 @@ internal sealed class SpriteSheet(Image img, int w, int h, int skip)
 }
 
 /// <summary>
-/// Original graphics from Ritter.pmt (extracted to assets/orig) and the port's own (assets/port).
+/// Original graphics from Ritter.pmt and the port's own, all in assets/sprites.
 /// </summary>
 internal static class Sprites
 {
@@ -41,7 +41,7 @@ internal static class Sprites
     // bitmap font (main form)
     public static SpriteSheet Font { get; private set; }
     /// <summary>
-    /// The port's own objects (assets/port/Extras.png): the checkpoint flag, lowered and raised (two frames).
+    /// The port's own objects (assets/sprites/Extras.png): the checkpoint flag, lowered and raised (two frames).
     /// </summary>
     public static SpriteSheet Extras { get; private set; }
     /// <summary>
@@ -54,7 +54,7 @@ internal static class Sprites
     internal static Image LoadImage(string name)
     {
         var img = new Image();
-        img.LoadPngFromBuffer(FileAccess.GetFileAsBytes($"res://assets/orig/{name}.png"));
+        img.LoadPngFromBuffer(FileAccess.GetFileAsBytes($"res://assets/sprites/{name}.png"));
         img.Convert(Image.Format.Rgba8);
         return img;
     }
@@ -83,7 +83,7 @@ internal static class Sprites
         Danger = SpriteSheet.Load("Danger", 120, 48, 1);
         Font = SpriteSheet.Load("Font", 8, 16, 1);
         var extras = new Image();
-        extras.LoadPngFromBuffer(FileAccess.GetFileAsBytes("res://assets/port/Extras.png"));
+        extras.LoadPngFromBuffer(FileAccess.GetFileAsBytes("res://assets/sprites/Extras.png"));
         extras.Convert(Image.Format.Rgba8);
         Extras = SpriteSheet.FromImage(extras, 24, 24, 1);
         BaseTilesImage = LoadImage("Tiles");

@@ -42,5 +42,5 @@ Use the most recent C# the SDK offers (`<LangVersion>latest</LangVersion>`) and 
 - Never start the game, Godot or other programs without the user's explicit permission for that launch.
 - Godot is in `C:\Tools\Godot 4.7.1`.
 - Build the desktop project with `dotnet build` in `godot/`, the browser version with `wasm\build.ps1`.
-- Commit or push only when asked; the GitHub repository must be private.
+- Commit or push only when asked.
 - Keep the READMEs up to date: whenever something they describe changes, update them in the same step.

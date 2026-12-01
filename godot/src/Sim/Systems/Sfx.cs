@@ -1,7 +1,7 @@
 namespace MeterPorphose.Sim;
 
 /// <summary>
-/// Sound names (= file names in assets/orig/sfx), in the order of the original wave list (Ritter.pms).
+/// Sound names (= file names in assets/sounds), in the order of the original wave list (Ritter.pms).
 /// </summary>
 internal static class Sfx
 {
