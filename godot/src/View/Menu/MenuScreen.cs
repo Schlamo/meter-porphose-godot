@@ -13,6 +13,7 @@ internal interface IMenuHost
     void ShowLevelSelect();
     void ShowEditor();
     void StartLevel(LevelInfo level);
+    void StartReplay(Replay replay);
     void Quit();
     /// <summary>
     /// Adds an additively blended rectangle (the original's FillRectAdd highlights).

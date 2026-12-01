@@ -214,13 +214,24 @@ public sealed partial class App : Node2D, IMenuHost
         Audio.Music.Play("Menu");
     }
     void IMenuHost.StartLevel(LevelInfo level) => StartLevel(level.Path);
+
+    void IMenuHost.StartReplay(Replay replay)
+    {
+        Game = new GameView(replay);
+        Game.Exited += target => CallDeferred(nameof(EndLevel), (int)target);
+        AddChild(Game);
+        CrtLayer.QueueRedraw();
+        Highlights.Clear();
+        Audio.Music.Play("Ritter");
+        QueueRedraw();
+    }
     public void Quit() => GetTree().CreateTimer(0.4).Timeout += () => GetTree().Quit();
     public void Highlight(Rect2 r, Color c) => Highlights.Add(r, c);
 
     void StartLevel(string path, Autoplay play = null)
     {
         Game = new GameView(path, play, ShotPath);
-        Game.Exited += target => CallDeferred(nameof(EndLevel), target == GameView.ExitTarget.MainMenu);
+        Game.Exited += target => CallDeferred(nameof(EndLevel), (int)target);
         AddChild(Game);
         CrtLayer.QueueRedraw();
         Highlights.Clear();
@@ -228,12 +239,16 @@ public sealed partial class App : Node2D, IMenuHost
         QueueRedraw();
     }
 
-    void EndLevel(bool toMainMenu)
+    void EndLevel(int target)
     {
         Game?.QueueFree();
         Game = null;
-        if (toMainMenu) ShowMainMenu();
-        else ShowLevelSelect();
+        switch ((GameView.ExitTarget)target)
+        {
+            case GameView.ExitTarget.MainMenu: ShowMainMenu(); break;
+            case GameView.ExitTarget.Replays: Show(new ReplayScreen()); break;
+            default: ShowLevelSelect(); break;
+        }
         Audio.Music.Play("Menu");
     }
 

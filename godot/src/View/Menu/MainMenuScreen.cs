@@ -8,16 +8,20 @@ namespace MeterPorphose.View;
 /// </summary>
 internal sealed class MainMenuScreen : MenuScreen
 {
-    enum Item { Play, Editor, Help, Options, Credits, Quit }
+    enum Item { Play, Replays, Editor, Help, Options, Credits, Quit }
 
-    static string[] Labels { get; } = ["SPIELEN", "LEVELEDITOR", "ANLEITUNG", "OPTIONEN", "DAS ORIGINAL", "BEENDEN"];
+    static string[] Labels { get; } = ["SPIELEN", "REPLAYS", "LEVELEDITOR", "ANLEITUNG", "OPTIONEN", "DAS ORIGINAL", "BEENDEN"];
     const int X = 170, W = 300;
     // A browser tab cannot be closed by the game: no "BEENDEN" there.
-    static int Count => Paths.IsWeb ? 5 : 6;
+    static int Count => Paths.IsWeb ? 6 : 7;
 
     int SelectedIndex { get; set; }
 
-    static Rect2 ButtonRect(int i) => i == 0 ? new Rect2(X, 140, W, 46) : new Rect2(X, 196 + (i - 1) * 42, W, 36);
+    // Room between the buttons so the glow of the highlighted one does not touch its neighbours
+    // (the desktop build has one button more and keeps the tighter spacing).
+    static int Step => Paths.IsWeb ? 42 : 37;
+
+    static Rect2 ButtonRect(int i) => i == 0 ? new Rect2(X, 140, W, 46) : new Rect2(X, 196 + (i - 1) * Step, W, 32);
 
     public override void Draw(CanvasItem c)
     {
@@ -70,6 +74,7 @@ internal sealed class MainMenuScreen : MenuScreen
         switch ((Item)SelectedIndex)
         {
             case Item.Play: Audio.Play(Sfx.Woosh); Host.ShowLevelSelect(); break;
+            case Item.Replays: Audio.Play(Sfx.Woosh); Host.Show(new ReplayScreen()); break;
             case Item.Editor: Audio.Play(Sfx.Woosh); Host.ShowEditor(); break;
             case Item.Help: Audio.Play(Sfx.Woosh); Host.Show(new HelpScreen(ScreenScripts.FirstHelpPage)); break;
             case Item.Options: Audio.Play(Sfx.Woosh); Host.Show(new OptionsScreen()); break;

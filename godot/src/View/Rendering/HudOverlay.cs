@@ -28,21 +28,51 @@ internal sealed class HudOverlay(World world)
 
     public void Draw(CanvasItem c, bool showPosition)
     {
-        DrawMargins(c, showPosition);
+        bool sides = OnSides;
+        DrawMargins(c, showPosition, sides);
+        if (sides) DrawBesideField(c);
+        else DrawInField(c);
+        LavaWarning(c);
+    }
+
+    // Wide windows have room beside the playing field: the boxes move there instead of covering the field.
+    const float SideRoom = 190;
+    static bool OnSides => FieldX - Drawing.Visible.Position.X >= SideRoom;
+
+    string Life => Math.Max(0, world.Player.Life).ToString();
+    bool Morphed => world.Player.Id != ObjectId.Peter;
+    string MorphName => Tr(world.Player.Def.Name).ToUpper();
+    float MorphLeft => world.Status.MorphTime / (float)Math.Max(1, ObjectCatalog.Get(world.Player.Id).Life);
+    float FrostLeft => Math.Min(1f, world.Lava.Freeze / 80f);
+    static Color FrostColor { get; } = Color.FromHtml("#7fe3ff");
+    // which key turns Meter back, shown right above the morph timer
+    static string RevertHint => Settings.Current.ModernControls ? "F: ZURÜCK ZU METER" : "ENTER: ZURÜCK ZU METER";
+
+    float MorphBox(CanvasItem c, float right, float y)
+    {
+        int form = world.Player.Id;
+        return TimerBox(c, right, y, (ix, iy) => c.Blit(Sprites.Player, (form * 2 + 1) * 20, ix, iy), MorphName, MorphLeft, Neon.Glow);
+    }
+
+    float FrostBox(CanvasItem c, float right, float y) =>
+        TimerBox(c, right, y, (ix, iy) => c.Blit(Sprites.Stuff, IconFrost, ix, iy), "FROST", FrostLeft, FrostColor);
+
+    // Narrow windows: small boxes in the corners of the field.
+    void DrawInField(CanvasItem c)
+    {
         var s = world.Status;
-        var p = world.Player;
 
         // top left: life and keys
         float x = FieldX + Pad;
-        x = Box(c, x, Pad, IconBerry, Math.Max(0, p.Life).ToString()) + Gap;
+        x = Box(c, x, Pad, IconBerry, Life) + Gap;
         if (s.Keys > 0) Box(c, x, Pad, IconKey, s.Keys.ToString());
 
         // top centre: score
-        ScoreBox(c, s.Score);
+        ScoreBox(c, FieldX + (WorldRenderer.ViewW - ScoreWidth(s.Score)) / 2, Pad, s.Score);
 
         // top right: stars
         int goal = world.Level.StarsGoal;
-        if (goal > 0) StarsBox(c, s.Stars, goal);
+        if (goal > 0) StarsBox(c, FieldR - Pad - StarsWidth(s.Stars, goal), Pad, s.Stars, goal);
 
         // bottom left: arrows and bombs
         float by = Drawing.ScreenH - 60;
@@ -52,20 +82,52 @@ internal sealed class HudOverlay(World world)
 
         // bottom right: morph timer, lava frost
         float right = FieldR - Pad;
-        int form = p.Id;
-        if (form != ObjectId.Peter)
-            right = TimerBox(c, right, by, (ix, iy) => c.Blit(Sprites.Player, (form * 2 + 1) * 20, ix, iy),
-                Tr(p.Def.Name).ToUpper(), s.MorphTime / (float)Math.Max(1, ObjectCatalog.Get(form).Life), Neon.Glow) - Gap;
-        if (world.Lava.IsFrozen)
-            TimerBox(c, right, by, (ix, iy) => c.Blit(Sprites.Stuff, IconFrost, ix, iy),
-                "FROST", Math.Min(1f, world.Lava.Freeze / 80f), Color.FromHtml("#7fe3ff"));
+        if (Morphed)
+        {
+            Neon.Right(c, Neon.Label, RevertHint, right, by - 15, 9, Neon.Cream);
+            right = MorphBox(c, right, by) - Gap;
+        }
+        if (world.Lava.IsFrozen) FrostBox(c, right, by);
+    }
 
-        LavaWarning(c);
+    // Wide windows: score, life and items left of the field, stars and timers right of it.
+    void DrawBesideField(CanvasItem c)
+    {
+        var s = world.Status;
+        const float step = BoxH + Gap;
+
+        // left, aligned to the field: score, life and keys at the top, arrows and bombs at the bottom
+        float edge = FieldX - 3 - Pad, y = Pad;
+        ScoreBox(c, edge - ScoreWidth(s.Score), y, s.Score);
+        y += step;
+        Box(c, edge - BoxWidth(Life), y, IconBerry, Life);
+        y += step;
+        if (s.Keys > 0) Box(c, edge - BoxWidth(s.Keys.ToString()), y, IconKey, s.Keys.ToString());
+        y = Drawing.ScreenH - Pad - BoxH;
+        if (s.Bombs > 0)
+        {
+            Box(c, edge - BoxWidth(s.Bombs.ToString()), y, IconBomb, s.Bombs.ToString());
+            y -= step;
+        }
+        if (s.Ammo > 0) Box(c, edge - BoxWidth(s.Ammo.ToString()), y, IconArrow, s.Ammo.ToString());
+
+        // right: stars at the top, the morph timer with its key hint and the frost at the bottom
+        edge = FieldR + 3 + Pad;
+        int goal = world.Level.StarsGoal;
+        if (goal > 0) StarsBox(c, edge, Pad, s.Stars, goal);
+        y = Drawing.ScreenH - Pad - BoxH;
+        if (Morphed)
+        {
+            MorphBox(c, edge + TimerWidth(MorphName), y);
+            Neon.Draw(c, Neon.Label, RevertHint, edge, y - 15, 9, Neon.Cream);
+            y -= step + 18;
+        }
+        if (world.Lava.IsFrozen) FrostBox(c, edge + TimerWidth("FROST"), y);
     }
 
     // ---------- margins ----------
 
-    void DrawMargins(CanvasItem c, bool showPosition)
+    void DrawMargins(CanvasItem c, bool showPosition, bool sides)
     {
         // margins reach to the edges of the visible area (wide or tall windows)
         var v = Drawing.Visible;
@@ -85,7 +147,8 @@ internal sealed class HudOverlay(World world)
         c.DrawRect(new Rect2(left, lavaTop, FieldX - 3 - left, bottom - lavaTop), glow);
         c.DrawRect(new Rect2(FieldR + 3, lavaTop, right - FieldR - 3, bottom - lavaTop), glow);
 
-        if (showPosition) PositionGauge(c);
+        // with the boxes beside the field the gauge moves to the outer edge
+        if (showPosition) PositionGauge(c, sides ? left + 12 : 12);
     }
 
     /// <summary>
@@ -94,9 +157,9 @@ internal sealed class HudOverlay(World world)
     public float CameraTop { get; set; }
 
     // Option "Positionsanzeige": a height gauge in the left margin (Peter white, lava orange).
-    void PositionGauge(CanvasItem c)
+    void PositionGauge(CanvasItem c, float gx)
     {
-        const float top = 50, height = 380, gx = 12, gw = 6;
+        const float top = 50, height = 380, gw = 6;
         float topRow = world.TopPx / 24f;
         float bottomRow = Math.Min(Level.Rows, world.Level.LavaStartRow);
         float Pos(float px) => top + Mathf.Clamp((px / 24f - topRow) / Math.Max(1, bottomRow - topRow), 0, 1) * height;
@@ -116,32 +179,38 @@ internal sealed class HudOverlay(World world)
     }
 
     // The right edge of the box.
+    static float BoxWidth(string value) => 4 + 24 + 6 + Neon.Width(Neon.Label, value, 14) + 10;
+
     static float Box(CanvasItem c, float x, float y, int icon, string value)
     {
-        float w = 4 + 24 + 6 + Neon.Width(Neon.Label, value, 14) + 10;
+        float w = BoxWidth(value);
         Frame(c, new Rect2(x, y, w, BoxH), Neon.PanelLine);
         c.Blit(Sprites.Stuff, icon, x + 4, y + 3);
         Neon.Draw(c, Neon.Label, value, x + 34, y + (BoxH - Neon.Height(Neon.Label, 14)) / 2, 14, Neon.Cream);
         return x + w;
     }
 
-    static void ScoreBox(CanvasItem c, int score)
+    static float ScoreWidth(int score) => Neon.Width(Neon.Title, score.ToString(), 18) + 28;
+
+    static void ScoreBox(CanvasItem c, float x, float y, int score)
     {
         var text = score.ToString();
-        float w = Neon.Width(Neon.Title, text, 18) + 28;
-        var r = new Rect2(FieldX + (WorldRenderer.ViewW - w) / 2, Pad, w, BoxH);
+        var r = new Rect2(x, y, ScoreWidth(score), BoxH);
         c.DrawRect(new Rect2(r.Position + new Vector2(3, 3), r.Size), Neon.Glow);
         c.DrawRect(r, Neon.Cream);
         Neon.Outline(c, r, Neon.Ink, 2);
         Neon.Center(c, Neon.Title, text, r.Position.X, r.Size.X, r.Position.Y + (BoxH - Neon.Height(Neon.Title, 18)) / 2, 18, Neon.Ink);
     }
 
-    static void StarsBox(CanvasItem c, int stars, int goal)
+    static string StarsText(int stars, int goal) => stars >= goal ? "FERTIG" : stars + "/" + goal;
+
+    static float StarsWidth(int stars, int goal) => 4 + 24 + 6 + Math.Max(56, Neon.Width(Neon.Label, StarsText(stars, goal), 12)) + 10;
+
+    static void StarsBox(CanvasItem c, float x, float y, int stars, int goal)
     {
         bool done = stars >= goal;
-        var text = done ? "FERTIG" : stars + "/" + goal;
-        float w = 4 + 24 + 6 + Math.Max(56, Neon.Width(Neon.Label, text, 12)) + 10;
-        var r = new Rect2(FieldR - Pad - w, Pad, w, BoxH);
+        var text = StarsText(stars, goal);
+        var r = new Rect2(x, y, StarsWidth(stars, goal), BoxH);
         Frame(c, r, done ? Neon.Gold : Neon.Glow);
         c.Blit(Sprites.Stuff, IconStar, r.Position.X + 4, r.Position.Y + 3);
         float tx = r.Position.X + 34;
@@ -151,9 +220,11 @@ internal sealed class HudOverlay(World world)
 
     // A box with an icon, a label and a draining bar, right-aligned at right.
     // The left edge of the box.
+    static float TimerWidth(string label) => 4 + 24 + 6 + Math.Max(64, Neon.Width(Neon.Label, label, 10)) + 10;
+
     static float TimerBox(CanvasItem c, float right, float y, Action<float, float> drawIcon, string label, float fraction, Color barColor)
     {
-        float w = 4 + 24 + 6 + Math.Max(64, Neon.Width(Neon.Label, label, 10)) + 10;
+        float w = TimerWidth(label);
         var r = new Rect2(right - w, y, w, BoxH);
         Frame(c, r, Neon.PanelLine);
         drawIcon(r.Position.X + 4, y + 3);

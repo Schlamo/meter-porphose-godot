@@ -2695,3 +2695,58 @@ msgstr "ENGLISH"
 
 msgid "Level neu starten"
 msgstr "Restart the level"
+
+msgid "REPLAYS"
+msgstr "REPLAYS"
+
+msgid "NOCH KEINE REPLAYS"
+msgstr "NO REPLAYS YET"
+
+msgid "Jedes gespielte Level wird automatisch aufgezeichnet."
+msgstr "Every level you play is recorded automatically."
+
+
+msgid "GESCHAFFT"
+msgstr "DONE"
+
+msgid "ABGEBROCHEN"
+msgstr "ABORTED"
+
+msgid "REPLAY ZU ENDE"
+msgstr "REPLAY FINISHED"
+
+msgid "REPLAY · SCHNELL"
+msgstr "REPLAY · FAST"
+
+msgid "REPLAY"
+msgstr "REPLAY"
+
+msgid "ENTER ZURÜCK"
+msgstr "ENTER BACK"
+
+msgid "F SCHNELL · P PAUSE · R VON VORN · ESC ZURÜCK"
+msgstr "F FAST · P PAUSE · R RESTART · ESC BACK"
+
+msgid "F: ZURÜCK ZU METER"
+msgstr "F: BACK TO METER"
+
+msgid "ENTER: ZURÜCK ZU METER"
+msgstr "ENTER: BACK TO METER"
+
+msgid "ALLE"
+msgstr "ALL"
+
+msgid "LEVEL"
+msgstr "LEVEL"
+
+msgid "ERGEBNIS"
+msgstr "RESULT"
+
+msgid "KEINE REPLAYS FÜR DIESEN FILTER"
+msgstr "NO REPLAYS FOR THIS FILTER"
+
+msgid "HOCH/RUNTER WÄHLEN · ENTER ANSEHEN · ENTF LÖSCHEN · ESC ZURÜCK"
+msgstr "UP/DOWN SELECT · ENTER WATCH · DEL DELETE · ESC BACK"
+
+msgid "LINKS/RECHTS LEVEL · TAB ERGEBNIS"
+msgstr "LEFT/RIGHT LEVEL · TAB RESULT"

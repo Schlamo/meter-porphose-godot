@@ -14,7 +14,7 @@ internal sealed partial class GameView : Node2D
 {
     enum Phase { Playing, Paused, Menu, Lost, Won, Summary }
 
-    public enum ExitTarget { LevelSelect, MainMenu }
+    public enum ExitTarget { LevelSelect, MainMenu, Replays }
 
     /// <summary>
     /// Raised when the player leaves the level.
@@ -43,6 +43,12 @@ internal sealed partial class GameView : Node2D
     int Pulse { get; set; } = 1;
     WonSummary LastSummary { get; set; }
     bool ShotDone { get; set; }
+    // The run being recorded (every normal run is recorded) and the replay being played back.
+    Replay Recorder { get; set; }
+    Replay Playback { get; }
+    int PlaybackTick { get; set; }
+    bool FastForward { get; set; }
+    bool PlaybackOver => Playback != null && PlaybackTick >= Playback.Ticks;
 
     /// <summary>
     /// Bonus breakdown captured the moment the level is won.
@@ -72,9 +78,25 @@ internal sealed partial class GameView : Node2D
         PauseOverlay.MenuLabel = "EDITOR";
     }
 
+    /// <summary>
+    /// Plays a recorded run back; leaving it returns to the replay list.
+    /// </summary>
+    public GameView(Replay replay)
+    {
+        Playback = replay;
+        Data = replay.LevelData;
+        LevelPath = replay.LevelFile;
+        IsTestRun = true;
+    }
+
     public override void _Ready()
     {
-        PauseOverlay.Changed += () => { if (GameWorld != null) GameWorld.Options = CurrentOptions(); };
+        PauseOverlay.Changed += () =>
+        {
+            if (GameWorld == null || Playback != null) return; // a replay keeps its recorded options
+            GameWorld.Options = CurrentOptions();
+            Recorder?.RecordOptions(GameWorld.Options);
+        };
         // Draw order of the original: scene, effects (normal, additive, subtractive), lava, HUD.
         Layers = new[]
         {
@@ -106,7 +128,13 @@ internal sealed partial class GameView : Node2D
         var bytes = Data ?? Paths.ReadBytes(LevelPath);
         var level = Level.Load(bytes);
         Sprites.ApplyLevelTiles(level);
-        GameWorld = new World(level, (int)Time.GetTicksMsec(), CurrentOptions());
+        FinishRecording(ReplayResult.Aborted);
+        int seed = Playback?.Seed ?? (int)Time.GetTicksMsec();
+        GameWorld = new World(level, seed, Playback?.Options ?? CurrentOptions());
+        PlaybackTick = 0;
+        Recorder = Playback == null && !IsTestRun && AutoplayScript == null
+            ? new Replay { LevelFile = LevelFile, LevelTitle = level.Title, LevelData = bytes, Seed = seed, Options = GameWorld.Options, TickMs = level.TickMs }
+            : null;
         GameWorld.SoundPlayed += Audio.Play;
         Renderer = new WorldRenderer(GameWorld);
         Particles = new ParticleSystem(GameWorld);
@@ -120,12 +148,15 @@ internal sealed partial class GameView : Node2D
     // Classic: Up jumps, Space attacks and pulls levers, Down uses doors and plates.
     // Modern (option): Space jumps too, the left mouse button attacks, the right mouse button uses everything
     // interactive (levers, doors, plates). Up stays a jump key in both; it also steers up while swimming or flying.
-    // Enter/Delete count only after they were released once since the level started.
+    // Turning back into normal Meter: Enter/Delete as in the original, F (next to WASD) with the modern controls.
+    // The key counts only after it was released once since the level started.
     static bool RevertArmed { get; set; }
 
     static bool RevertKeyDown()
     {
-        bool down = Input.IsKeyPressed(Key.Enter) || Input.IsKeyPressed(Key.KpEnter) || Input.IsKeyPressed(Key.Delete);
+        bool down = Settings.Current.ModernControls
+            ? Input.IsKeyPressed(Key.F)
+            : Input.IsKeyPressed(Key.Enter) || Input.IsKeyPressed(Key.KpEnter) || Input.IsKeyPressed(Key.Delete);
         if (!down) RevertArmed = true;
         return down && RevertArmed;
     }
@@ -156,6 +187,7 @@ internal sealed partial class GameView : Node2D
         if (e is not InputEventKey { Pressed: true, Echo: false } k) return;
         GetViewport().SetInputAsHandled();
         var key = k.Keycode;
+        if (Playback != null) { ReplayKey(key); return; }
 
         switch (CurrentPhase)
         {
@@ -177,6 +209,47 @@ internal sealed partial class GameView : Node2D
                 break;
             case Key.R: Restart(); break;
         }
+    }
+
+    // While watching a replay: Esc/Enter back to the list, P pause, F fast forward, R from the start.
+    void ReplayKey(Key key)
+    {
+        switch (key)
+        {
+            case Key.Escape:
+                Leave(Sfx.Wooshback, ExitTarget.Replays);
+                break;
+            case Key.Enter or Key.KpEnter when CurrentPhase is Phase.Lost or Phase.Won || PlaybackOver:
+                Leave(Sfx.Woosh, ExitTarget.Replays);
+                break;
+            case Key.P when CurrentPhase is Phase.Playing or Phase.Paused:
+                CurrentPhase = CurrentPhase == Phase.Playing ? Phase.Paused : Phase.Playing;
+                break;
+            case Key.F:
+                FastForward = !FastForward;
+                break;
+            case Key.R:
+                Restart();
+                break;
+        }
+    }
+
+    // Compact "REPLAY" badge with the progress, between the HUD boxes at the bottom of the field; the key hints
+    // show for the first seconds, while paused and at the end.
+    void DrawReplayBadge(CanvasItem c)
+    {
+        const float W = 190, H = 28;
+        var r = new Rect2(HudOverlay.FieldX + (WorldRenderer.ViewW - W) / 2f, Drawing.ScreenH - 59, W, H);
+        Neon.Round(c, r, new Color(0, 0, 0, 0.55f), 6, Neon.PanelLine, 1);
+        string title = PlaybackOver ? Tr("REPLAY ZU ENDE") : FastForward ? Tr("REPLAY · SCHNELL") : Tr("REPLAY");
+        Neon.Center(c, Neon.Label, title, r.Position.X, r.Size.X, r.Position.Y + 2, 9, Neon.Gold);
+        float f = Playback.Ticks == 0 ? 1 : Math.Min(1f, PlaybackTick / (float)Playback.Ticks);
+        var bar = new Rect2(r.Position.X + 10, r.End.Y - 8, r.Size.X - 20, 3);
+        Neon.Round(c, bar, Neon.PanelLineDim, 1);
+        Neon.Round(c, new Rect2(bar.Position, new Vector2(Math.Max(3, bar.Size.X * f), bar.Size.Y)), Neon.Glow, 1);
+        if (PlaybackTick < 90 || CurrentPhase == Phase.Paused || PlaybackOver)
+            Neon.Center(c, Neon.Label, PlaybackOver ? "ENTER ZURÜCK" : "F SCHNELL · P PAUSE · R VON VORN · ESC ZURÜCK",
+                HudOverlay.FieldX, WorldRenderer.ViewW, r.Position.Y - 16, 8, Neon.Cream);
     }
 
     void MenuInput(InputEvent e)
@@ -221,8 +294,21 @@ internal sealed partial class GameView : Node2D
         LoadLevel();
     }
 
+    // Saves the recorded run (no-op without one).
+    void FinishRecording(ReplayResult result)
+    {
+        if (Recorder == null) return;
+        Recorder.Result = result;
+        Recorder.Score = GameWorld?.Status.Score ?? 0;
+        ReplayStore.Save(Recorder);
+        Recorder = null;
+    }
+
+    public override void _ExitTree() => FinishRecording(ReplayResult.Aborted);
+
     void Leave(string sound, ExitTarget target)
     {
+        FinishRecording(ReplayResult.Aborted);
         Audio.Play(sound);
         Exited?.Invoke(target);
     }
@@ -235,7 +321,7 @@ internal sealed partial class GameView : Node2D
         Latched |= PollKeys();
 
         int tick = GameWorld.Level.TickMs;
-        AccMs += Math.Min(delta * 1000.0, 250.0);
+        AccMs += Math.Min(delta * 1000.0, 250.0) * (FastForward ? 4 : 1);
         while (AccMs >= tick)
         {
             AccMs -= tick;
@@ -255,17 +341,32 @@ internal sealed partial class GameView : Node2D
             if (AutoplayScript.Next(out var scripted)) GameWorld.Tick(scripted);
             else if (!ShotDone) { ShotDone = true; CallDeferred(nameof(TakeScreenshot)); }
         }
+        else if (Playback != null)
+        {
+            if (CurrentPhase == Phase.Playing && !PlaybackOver)
+            {
+                if (Playback.OptionsAt(PlaybackTick) is { } options) GameWorld.Options = options;
+                GameWorld.Tick(Playback.Input(PlaybackTick++));
+            }
+            else GameWorld.Tick(default);
+        }
         else
         {
+            if (CurrentPhase == Phase.Playing) Recorder?.Record(Latched);
             GameWorld.Tick(Latched);
             Latched = PollKeys();
         }
 
         if (CurrentPhase != Phase.Playing) return;
-        if (GameWorld.State == GameState.Dead) CurrentPhase = Phase.Lost;
+        if (GameWorld.State == GameState.Dead)
+        {
+            CurrentPhase = Phase.Lost;
+            FinishRecording(ReplayResult.Lost);
+        }
         else if (GameWorld.State == GameState.Won)
         {
             CurrentPhase = Phase.Won;
+            FinishRecording(ReplayResult.Won);
             var s = GameWorld.Status;
             LastSummary = new WonSummary(GameWorld.Player.Life, s.Keys, s.Stars - GameWorld.Level.StarsGoal, s.Ammo, s.Bombs,
                 GameWorld.Level.LavaScore == 1 ? GameWorld.Lava.Freeze : null, GameWorld.Lava.Position - GameWorld.TopPx);
@@ -301,6 +402,7 @@ internal sealed partial class GameView : Node2D
         if (CurrentPhase == Phase.Summary) { DrawSummary(c); return; }
         Hud.CameraTop = Renderer.Camera;
         Hud.Draw(c, Settings.Current.ShowStatus);
+        if (Playback != null) DrawReplayBadge(c);
 
         // everything below is laid out on the 576 px field
         c.DrawSetTransform(new Vector2(HudOverlay.FieldX, 0));

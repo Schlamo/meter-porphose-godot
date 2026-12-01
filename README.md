@@ -24,7 +24,7 @@ Boots, wings, hourglasses and frost crystals help against the lava. A level is w
 enough stars.
 
 **Controls:** arrow keys or WASD to move and jump, Space for the form's action (or to pull a lever),
-Enter or Delete to turn back into normal Meter, P to pause, R to restart the level, Esc for the menu. The in-game manual
+Enter or Delete to turn back into normal Meter (F with the mouse controls), P to pause, R to restart the level, Esc for the menu. The in-game manual
 (main menu → ANLEITUNG) explains every form, enemy, object and special tile.
 
 ## What this port is
@@ -40,6 +40,11 @@ Enter or Delete to turn back into normal Meter, P to pause, R to restart the lev
   - Quality and effect settings.
   - A level editor with tile and object palettes, rectangle and fill tools, copy and paste, undo, context
     menus, tooltips for every object, a script editor and autosave.
+- **Replays.** Every run is recorded automatically (the simulation is deterministic, so the level, the random
+  seed and one input byte per tick are enough) and can be watched from the main menu → REPLAYS, with fast
+  forward and filters by level and result. The newest 50 replays are kept.
+- **Privacy.** The web page asks before it stores anything in the browser (options, hiscores, own levels,
+  replays); without consent the game keeps everything for the session only. No cookies, no tracking.
 - **Browser first.** Godot cannot export C# projects to the web on its own; 2dog runs the engine and the C#
   code together as a .NET WebAssembly build. Everything runs client-side; own levels are stored in the browser and can be
   downloaded and uploaded as `.pml` files.

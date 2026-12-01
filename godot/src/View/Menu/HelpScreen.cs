@@ -46,7 +46,7 @@ internal sealed class HelpScreen(int state) : MenuScreen
             new("S / PFEIL RUNTER", "Treppen benutzen, Bodenplatten aktivieren"),
             new("LINKSKLICK", "Spezialaktion der aktuellen Form"),
             new("RECHTSKLICK", "Hebel, Türen und Bodenplatten benutzen"),
-            new("ENTER / ENTF", "Wieder zum normalen Meter werden"),
+            new("F", "Wieder zum normalen Meter werden"),
             new("P", "Pause an/aus"),
             new("R", "Level neu starten"),
             new("ESC", "Menü mit allen Optionen"),

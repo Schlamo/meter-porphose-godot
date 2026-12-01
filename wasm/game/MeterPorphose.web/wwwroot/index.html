@@ -177,6 +177,98 @@
             z-index: 1;
             display: none;
         }
+
+        /* Storage consent (TDDDG § 25): shown before the game starts until the player decides. */
+        #consent {
+            position: fixed;
+            inset: 0;
+            z-index: 10;
+            display: none;
+            align-items: flex-end;
+            justify-content: center;
+            padding: 16px;
+            background: rgba(12, 4, 2, 0.55);
+            font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+        }
+
+        #consent.open {
+            display: flex;
+        }
+
+        #consent .card {
+            max-width: 560px;
+            width: 100%;
+            margin-bottom: 4vh;
+            padding: 18px 20px;
+            border: 2px solid #8a3a18;
+            border-radius: 10px;
+            background: #1e0a04;
+            color: #e9d2bc;
+            box-shadow: 0 0 40px rgba(255, 106, 31, 0.25);
+        }
+
+        #consent h2 {
+            margin: 0 0 8px;
+            font-size: 18px;
+            color: #ffd23c;
+        }
+
+        #consent p {
+            margin: 0 0 10px;
+        }
+
+        #consent details {
+            margin: 0 0 14px;
+            color: #b39a86;
+            font-size: 13px;
+        }
+
+        #consent summary {
+            cursor: pointer;
+            color: #ff6a1f;
+        }
+
+        #consent a {
+            color: #ffd23c;
+        }
+
+        #consent .buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        #consent button {
+            flex: 1 1 200px;
+            padding: 10px 14px;
+            border-radius: 6px;
+            border: 2px solid #8a3a18;
+            font: inherit;
+            font-weight: 600;
+            cursor: pointer;
+            background: transparent;
+            color: #fff2e0;
+        }
+
+        #consent button.accept {
+            border-color: #ffd23c;
+            background: #ff6a1f;
+            color: #2a0f05;
+        }
+
+        #privacy-link {
+            position: fixed;
+            right: 8px;
+            bottom: 4px;
+            z-index: 5;
+            font: 11px system-ui, sans-serif;
+            color: rgba(255, 242, 224, 0.45);
+            text-decoration: none;
+        }
+
+        #privacy-link:hover {
+            color: #ffd23c;
+        }
     </style>
 </head>
 
@@ -188,6 +280,25 @@
     <noscript>
         Dieses Spiel braucht JavaScript. · This game needs JavaScript.
     </noscript>
+
+    <div id="consent" role="dialog" aria-modal="true" aria-labelledby="consent-title">
+        <div class="card">
+            <h2 id="consent-title" data-de="Spielstände speichern?" data-en="Save your progress?"></h2>
+            <p data-de="Meter Porphose speichert Optionen, Highscores, eigene Level, Replays und die Sicherung des Leveleditors in deinem Browser (IndexedDB), damit sie beim nächsten Besuch noch da sind. Es gibt keine Werbung, kein Tracking und keine Cookies von Dritten; nichts davon verlässt deinen Rechner."
+               data-en="Meter Porphose stores your options, hiscores, own levels, replays and the level editor's backup in your browser (IndexedDB), so they are still there on your next visit. There are no ads, no tracking and no third-party cookies; none of it leaves your computer."></p>
+            <details>
+                <summary data-de="Mehr erfahren" data-en="Learn more"></summary>
+                <p data-de="Ohne Zustimmung läuft das Spiel genauso, vergisst aber alles beim Schließen des Tabs; bereits gespeicherte Daten werden dann gelöscht. Deine Wahl selbst wird im lokalen Speicher des Browsers gemerkt. Über „Datenschutz“ unten rechts kannst du sie jederzeit ändern. Die Seite wird von GitHub Pages ausgeliefert; dabei verarbeitet GitHub technisch notwendige Verbindungsdaten wie die IP-Adresse (siehe GitHub Privacy Statement)."
+                   data-en="Without consent the game works just the same but forgets everything when you close the tab; data stored earlier is deleted then. Your choice itself is remembered in the browser's local storage. You can change it at any time via “Privacy” in the bottom right corner. The page is served by GitHub Pages, which processes technically necessary connection data such as your IP address (see the GitHub Privacy Statement)."></p>
+                <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener" data-de="GitHub Privacy Statement" data-en="GitHub Privacy Statement"></a>
+            </details>
+            <div class="buttons">
+                <button class="decline" id="consent-decline" data-de="Nur für diese Sitzung" data-en="Only for this session"></button>
+                <button class="accept" id="consent-accept" data-de="Speichern erlauben" data-en="Allow saving"></button>
+            </div>
+        </div>
+    </div>
+    <a id="privacy-link" href="#" data-de="Datenschutz" data-en="Privacy"></a>
 
     <div id="status">
         <div id="status-title">METER PORPHOSE</div>
@@ -223,7 +334,9 @@
         };
         const GODOT_THREADS_ENABLED = false;
 
-        (function () {
+        function bootGame(persist) {
+            // Without consent the engine keeps user:// in memory only (no IndexedDB).
+            GODOT_CONFIG['persistentPaths'] = persist ? ['/userfs'] : [];
             performance.mark('2dog:boot');
 
             const statusOverlay = document.getElementById('status');
@@ -370,6 +483,39 @@
                     }, displayFailureNotice);
                 })
                 .catch(displayFailureNotice);
+        }
+
+        (function () {
+            const KEY = 'meter-porphose-storage';
+            const lang = (navigator.language || 'en').toLowerCase().startsWith('de') ? 'de' : 'en';
+            for (const el of document.querySelectorAll('[data-de]')) el.textContent = el.dataset[lang];
+            const read = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
+            const write = (v) => { try { v ? localStorage.setItem(KEY, v) : localStorage.removeItem(KEY); } catch { } };
+            const consent = document.getElementById('consent');
+
+            document.getElementById('privacy-link').addEventListener('click', (e) => {
+                e.preventDefault();
+                write(null);
+                location.reload();
+            });
+
+            function decide(granted) {
+                write(granted ? 'granted' : 'denied');
+                consent.classList.remove('open');
+                // declining also removes what an earlier visit stored
+                if (!granted && window.indexedDB) indexedDB.deleteDatabase('/userfs');
+                bootGame(granted);
+            }
+
+            const choice = read();
+            if (choice === 'granted' || choice === 'denied') {
+                bootGame(choice === 'granted');
+                return;
+            }
+            document.getElementById('consent-accept').addEventListener('click', () => decide(true));
+            document.getElementById('consent-decline').addEventListener('click', () => decide(false));
+            consent.classList.add('open');
+            document.getElementById('consent-accept').focus();
         }());
     </script>
 </body>
