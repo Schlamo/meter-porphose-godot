@@ -73,8 +73,8 @@ internal static class ScriptLint
 
     static void CheckLine(string line, int n, string target, bool first, List<Issue> issues)
     {
-        void Error(string s) => issues.Add(new Issue(n, s, true));
-        void Warn(string s) => issues.Add(new Issue(n, s, false));
+        void Error(string s) => issues.Add(new Issue(n, Tr(s), true));
+        void Warn(string s) => issues.Add(new Issue(n, Tr(s), false));
         string cmd;
         if (line[0] == '_')
         {
@@ -116,7 +116,7 @@ internal static class ScriptLint
             Error(string.Format(Tr("Unbekannter Befehl „{0}“."), word));
             return;
         }
-        if (cmd.Length < known.MinLength) Error(string.Format(Tr("Zu kurz für {0}: {1} (Werte vierstellig hexadezimal)."), known.Name.Trim(), known.Usage));
+        if (cmd.Length < known.MinLength) Error(string.Format(Tr("Zu kurz für {0}: {1} (Werte vierstellig hexadezimal)."), known.Name.Trim(), Tr(known.Usage)));
         switch (known.Name)
         {
             case "set " or "add " or "mul " or "div " when cmd.Length >= 13:

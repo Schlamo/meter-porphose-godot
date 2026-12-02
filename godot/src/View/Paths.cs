@@ -42,7 +42,7 @@ internal static class Paths
         }
         DirAccess.MakeDirRecursiveAbsolute(path[..path.LastIndexOf('/')]);
         using var f = FileAccess.Open(path, FileAccess.ModeFlags.Write)
-                      ?? throw new System.IO.IOException("Kann nicht schreiben: " + path + " (" + FileAccess.GetOpenError() + ")");
+                      ?? throw new System.IO.IOException(string.Format(Localization.Tr("Kann nicht schreiben: {0} ({1})"), path, FileAccess.GetOpenError()));
         f.StoreBuffer(data);
     }
 

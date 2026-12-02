@@ -2824,3 +2824,18 @@ msgstr "Icy wall, middle"
 
 msgid "Vereiste Mauer rechts"
 msgstr "Icy wall, right"
+
+msgid "Steinmauer mit Zinnen, Erde oben"
+msgstr "Stone wall with battlements, earth above"
+
+msgid "shake DAUER"
+msgstr "shake DURATION"
+
+msgid "timer SEKUNDEN"
+msgstr "timer SECONDS"
+
+msgid "Kann nicht schreiben: {0} ({1})"
+msgstr "Cannot write: {0} ({1})"
+
+msgid "Schwierigkeitsgrad"
+msgstr "Difficulty"

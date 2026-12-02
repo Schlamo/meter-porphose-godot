@@ -9,19 +9,20 @@ namespace MeterPorphose.View.Editor;
 /// </summary>
 internal static class TileNames
 {
-    static string[] Names { get; } = Build();
+    // German names; tiles of a series share one name and are told apart by their number (0 = none).
+    static (string Name, int Number)[] Names { get; } = Build();
 
     public static string Get(byte id) => id is >= Tile.MorphPlateFirst and <= Tile.MorphPlateLast
         ? Tr("Verwandlungsplatte: ") + Tr(ObjectCatalog.Get(id - Tile.MorphPlateFirst + 1).Name)
-        : Tr(Names[id]);
+        : Names[id] is (var name, > 0 and var number) ? $"{Tr(name)} {number}" : Tr(Names[id].Name);
 
-    static string[] Build()
+    static (string Name, int Number)[] Build()
     {
-        var n = new string[256];
-        void Set(int id, string name) => n[id] = name;
+        var n = new (string Name, int Number)[256];
+        void Set(int id, string name) => n[id] = (name, 0);
         void Series(int from, int to, string name)
         {
-            for (int i = from; i <= to; i++) n[i] = $"{name} {i - from + 1}";
+            for (int i = from; i <= to; i++) n[i] = (name, i - from + 1);
         }
 
         // 00–0F: dark castle wall (background)
@@ -134,7 +135,7 @@ internal static class TileNames
 
         // 70–8F: grey stone walls (solid)
         Set(0x70, "Steinmauer mit Zinnen, Erde oben (Levelrand)");
-        for (int i = 0x71; i <= 0x73; i++) n[i] = $"Steinmauer mit Zinnen, Erde oben {i - 0x70 + 1}";
+        for (int i = 0x71; i <= 0x73; i++) n[i] = ("Steinmauer mit Zinnen, Erde oben", i - 0x70 + 1);
         Series(0x74, 0x77, "Steinmauer mit Zinnen, Erde unten");
         Series(0x78, 0x7B, "Steinmauer, Holzboden oben, Zinnen vor Erde unten");
         Series(0x7C, 0x7F, "Steinmauer, Holzboden oben, Quader unten");
@@ -185,8 +186,7 @@ internal static class TileNames
         Set(0xC4, "Sprungplatte links hoch (Gras)");
         Set(0xC5, "Sprungplatte rechts hoch (Gras)");
         Set(0xC6, "Sprungplatte hoch (Stein)");
-        for (int i = Tile.MorphPlateFirst; i <= Tile.MorphPlateLast; i++)
-            n[i] = "Verwandlungsplatte: " + ObjectCatalog.Get(i - Tile.MorphPlateFirst + 1).Name;
+        // the morph plates are named by Get
         Set(0xCB, "Benutzte Platte");
         Set(0xCC, "Schlüsselloch im Holzrahmen");
         Set(0xCD, "Schlüsselloch im Gitter");
@@ -238,7 +238,6 @@ internal static class TileNames
         Set(0xFE, "Zieltür");
         Set(0xFF, "Zieltür (Holzrahmen)");
 
-        for (int i = 0; i < 256; i++) n[i] ??= $"Kartenteil {i:X2}";
         return n;
     }
 }
