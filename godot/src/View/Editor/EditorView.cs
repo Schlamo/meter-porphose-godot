@@ -250,7 +250,9 @@ internal sealed partial class EditorView : Control
         StatusRow.Size = new Vector2(s.X - 2 * Pad - 16, StatusH);
 
         ToastPanel.Position = new Vector2(Map.Position.X + (Map.Size.X - ToastPanel.Size.X) / 2, Map.Position.Y + 10);
+        bool atBottom = Camera >= Level.HeightPx - MapCanvas.H;
         ApplyZoom(ZoomLevel, null);
+        if (atBottom) ScrollTo(Level.HeightPx); // a new map height must not lift the view off the ground
         DockSplit.QueueRedraw();
         PanelSplit.QueueRedraw();
     }
@@ -461,7 +463,9 @@ internal sealed partial class EditorView : Control
         AddChild(row);
         Status = new Label { ClipText = true, SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsStretchRatio = 1.2f, VerticalAlignment = VerticalAlignment.Center };
         Status.AddThemeColorOverride("font_color", Neon.Cream);
-        HoverLabel = new Label { ClipText = true, SizeFlagsHorizontal = SizeFlags.ExpandFill, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center };
+        // never cut off: the status text on the left gives way
+        HoverLabel = new Label { SizeFlagsHorizontal = SizeFlags.ExpandFill, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center };
+        foreach (var label in new[] { Status, HoverLabel }) label.AddThemeFontSizeOverride("font_size", EditorTheme.SmallSize);
         HoverLabel.AddThemeColorOverride("font_color", Neon.Hint);
         row.AddChild(Status);
         row.AddChild(HoverLabel);
@@ -791,7 +795,8 @@ internal sealed partial class EditorView : Control
         Selected = NoSelection;
         Region = null;
         Sprites.ApplyCustomTiles(doc.CustomTiles);
-        ScrollTo(doc.PlayerY - MapCanvas.H / 2f);
+        // the very bottom, unless the player starts above that view
+        ScrollTo(doc.PlayerY >= Level.HeightPx - MapCanvas.H ? Level.HeightPx : doc.PlayerY - MapCanvas.H / 2f);
         Mini?.InvalidateColors();
         PaletteView?.Rebuild();
         RefreshAll();

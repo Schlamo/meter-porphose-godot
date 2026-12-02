@@ -49,6 +49,7 @@ internal static class EditorHelp
           Mausrad, Bild auf/ab: scrollen (Umschalt + Rad schneller) · mittlere Taste ziehen: schieben
           Strg + Mausrad oder + / -: zoomen · Minikarte rechts: springen
           Gelbe Linie (Leveldecke) und rote Linie (Lava-Start) lassen sich mit der Maus ziehen.
+          Teil groß anzeigen: Rechtsklick (Karte oder Palette)
           Zeilenskript: Rechtsklick » „Zeilenskript“ · Strg + Rechts: Position hexadezimal anzeigen
 
         LEISTE UNTEN
@@ -146,6 +147,7 @@ internal static class EditorHelp
           Mouse wheel, Page up/down: scroll (Shift + wheel faster) · drag with the middle button: move
           Ctrl + mouse wheel or + / -: zoom · mini map on the right: jump
           The yellow line (level ceiling) and the red line (lava start) can be dragged with the mouse.
+          Show a tile in large: right click (map or palette)
           Row script: right click » “Row script” · Ctrl + right: show the position in hex
 
         DOCK AT THE BOTTOM

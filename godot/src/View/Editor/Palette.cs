@@ -192,6 +192,7 @@ internal sealed partial class Palette(EditorView e) : Control
                 if (ShowsTiles && v >= PortBase)
                 {
                     if (b.ButtonIndex == MouseButton.Left) Host.PalettePort(v - PortBase);
+                    else if (b.ButtonIndex == MouseButton.Right) Host.PalettePortMenu(v - PortBase);
                 }
                 else if (ShowsTiles)
                 {

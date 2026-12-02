@@ -39,6 +39,15 @@ internal sealed class MenuBuilder
     public void Header(string text) => Menu.AddSeparator(text);
     public void Separator() => Menu.AddSeparator();
 
+    /// <summary>
+    /// A picture between the items (a separator with an icon, so it is neither dimmed nor clickable).
+    /// </summary>
+    public void Picture(Texture2D picture)
+    {
+        Menu.AddSeparator();
+        Menu.SetItemIcon(Menu.ItemCount - 1, picture);
+    }
+
     public void Item(string text, Action a, Key accel = Key.None, bool disabled = false)
     {
         int id = Add(a);
@@ -81,7 +90,14 @@ internal sealed class MenuBuilder
         PopupAt(button, (Vector2I)(r.Position + new Vector2(0, r.Size.Y + 2)));
     }
 
-    void PopupAt(Node parent, Vector2I pos)
+    /// <summary>
+    /// Opens the menu in the center of the window.
+    /// </summary>
+    public void PopupCentered(Node parent) => Open(parent, () => Menu.PopupCentered());
+
+    void PopupAt(Node parent, Vector2I pos) => Open(parent, () => Menu.Popup(new Rect2I(pos, Vector2I.Zero)));
+
+    void Open(Node parent, Action show)
     {
         parent.AddChild(Menu);
         IsOpen = true;
@@ -91,7 +107,7 @@ internal sealed class MenuBuilder
             ClosedFrame = Engine.GetProcessFrames();
             Menu.CallDeferred(Node.MethodName.QueueFree);
         };
-        Menu.Popup(new Rect2I(pos, Vector2I.Zero));
+        show();
     }
 }
 
@@ -208,6 +224,7 @@ internal sealed partial class EditorView
         byte tile = Doc[cx, cy];
         var m = new MenuBuilder(UiTheme);
         m.Header(string.Format(Tr("Zeile {0}, Spalte {1}"), cy, cx) + $"  ·  {CellCode(cx, cy)}");
+        TilePicture(m, tile, Doc.PortTile(cx, cy));
         m.Item(string.Format(Tr("Teil {0} aufnehmen"), CellCode(cx, cy)), () => PickCell(new Vector2I(cx, cy)));
         m.Item("Zusammenhängende Teile füllen", () => FloodFill(new Vector2I(cx, cy), CurrentTile));
         m.Item(string.Format(Tr(Doc.RowScripts[cy].Length > 0 ? "Zeilenskript (Zeile {0}) bearbeiten …" : "Zeilenskript (Zeile {0}) anlegen …"), cy), () => EditRowScript(cy));
@@ -240,12 +257,35 @@ internal sealed partial class EditorView
     /// </summary>
     public void PaletteTileMenu(byte id)
     {
-        // only tiles a level changed have something to offer
-        if (OpenDialogs > 0 || Pick != PickState.None || !Doc.CustomTiles.ContainsKey(id)) return;
+        if (OpenDialogs > 0 || Pick != PickState.None) return;
         var m = new MenuBuilder(UiTheme);
         m.Header(TileName(id));
+        TilePicture(m, id, 0);
         m.Item("Auswählen", () => PaletteTile(id));
         if (Doc.CustomTiles.ContainsKey(id)) m.Item("Auf Original zurücksetzen", () => ResetTile(id));
-        m.PopupAtMouse(this);
+        m.PopupCentered(this);
+    }
+
+    /// <summary>
+    /// Right click on a port tile in the palette.
+    /// </summary>
+    public void PalettePortMenu(int code)
+    {
+        if (OpenDialogs > 0 || Pick != PickState.None) return;
+        var m = new MenuBuilder(UiTheme);
+        m.Header(PortTileName(code));
+        TilePicture(m, PortTiles.Get(code).Base, code);
+        m.Item("Auswählen", () => PalettePort(code));
+        m.PopupCentered(this);
+    }
+
+    // The tile in large on top of its menu (nothing for the empty tile).
+    static void TilePicture(MenuBuilder m, byte tile, int port)
+    {
+        if (port == 0 && tile == Tile.Empty) return;
+        const int Scale = 8;
+        var img = Sprites.TilesImage.GetRegion((Rect2I)Sprites.Tiles.Region(port != 0 ? PortTiles.Pattern(port) : tile));
+        img.Resize(Tile.Size * Scale, Tile.Size * Scale, Image.Interpolation.Nearest);
+        m.Picture(ImageTexture.CreateFromImage(img));
     }
 }
