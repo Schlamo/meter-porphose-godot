@@ -30,6 +30,7 @@ internal sealed class Ambience(World world)
     float RainDebt { get; set; }
     float EmberDebt { get; set; }
     float BubbleDebt { get; set; }
+    bool Warmed { get; set; }
 
     static Color[] LeafColors { get; } =
         [new(0.85f, 0.45f, 0.15f), new(0.92f, 0.68f, 0.2f), new(0.62f, 0.25f, 0.12f), new(0.55f, 0.6f, 0.2f)];
@@ -42,7 +43,26 @@ internal sealed class Ambience(World world)
     public void Update(float dt, float camera, bool embers)
     {
         float amount = Settings.Current.ExtendedEffects ? 1 : 0;
+        if (amount > 0 && !Warmed) Warm(camera);
         Spawn(dt, camera, amount, embers);
+        Move(dt, camera);
+    }
+
+    // Lets the weather run until it has fallen through the whole view, so a level starts in the middle of it.
+    void Warm(float camera)
+    {
+        Warmed = true;
+        // time the slowest mote takes; steps short enough that none skips a tile
+        var (time, step) = world.Level.Weather switch { 1 => (1.3f, 1 / 30f), 2 => (18f, 0.2f), 3 => (13.5f, 0.2f), _ => (0f, 1f) };
+        for (float t = 0; t < time; t += step)
+        {
+            SpawnWeather(step, camera, 1);
+            Move(step, camera);
+        }
+    }
+
+    void Move(float dt, float camera)
+    {
         for (int i = Motes.Count - 1; i >= 0; i--)
         {
             var m = Motes[i];
@@ -64,19 +84,7 @@ internal sealed class Ambience(World world)
     void Spawn(float dt, float camera, float amount, bool embers)
     {
         if (amount <= 0 || Motes.Count >= MaxMotes) return;
-        // weather from above the view
-        float rate = world.Level.Weather switch { 1 => 160, 2 => 40, 3 => 9, _ => 0 } * amount;
-        RainDebt += rate * dt;
-        for (; RainDebt >= 1; RainDebt--)
-        {
-            var pos = new Vector2(R(-40, W + 40), camera - R(5, 40));
-            switch (world.Level.Weather)
-            {
-                case 1: Add(Kind.Rain, pos, new Vector2(-70, R(430, 520)), 3, new Color(0.72f, 0.82f, 1f, R(0.35f, 0.6f))); break;
-                case 2: Add(Kind.Snow, pos, new Vector2(R(-10, 10), R(30, 60)), 30, new Color(1, 1, 1, R(0.7f, 0.95f))); break;
-                case 3: Add(Kind.Leaf, pos, new Vector2(R(-15, 15), R(40, 70)), 30, LeafColors[Rng.Next(LeafColors.Length)]); break;
-            }
-        }
+        SpawnWeather(dt, camera, amount);
         // bubbles while swimming
         var p = world.Player;
         if (!p.Removed && world.Terrain.InWater(p))
@@ -96,6 +104,23 @@ internal sealed class Ambience(World world)
         }
     }
 
+    // Weather from above the view.
+    void SpawnWeather(float dt, float camera, float amount)
+    {
+        float rate = world.Level.Weather switch { 1 => 160, 2 => 40, 3 => 9, _ => 0 } * amount;
+        RainDebt += rate * dt;
+        for (; RainDebt >= 1; RainDebt--)
+        {
+            var pos = new Vector2(R(-40, W + 40), camera - R(5, 40));
+            switch (world.Level.Weather)
+            {
+                case 1: Add(Kind.Rain, pos, new Vector2(-70, R(430, 520)), 3, new Color(0.72f, 0.82f, 1f, R(0.35f, 0.6f))); break;
+                case 2: Add(Kind.Snow, pos, new Vector2(R(-10, 10), R(30, 60)), 30, new Color(1, 1, 1, R(0.7f, 0.95f))); break;
+                case 3: Add(Kind.Leaf, pos, new Vector2(R(-15, 15), R(40, 70)), 30, LeafColors[Rng.Next(LeafColors.Length)]); break;
+            }
+        }
+    }
+
     void Add(Kind kind, Vector2 pos, Vector2 vel, float life, Color color) =>
         Motes.Add(new Mote { Kind = kind, Pos = pos, Vel = vel, Life = life, Phase = R(0, 6.28f), Color = color });
 
@@ -111,6 +136,8 @@ internal sealed class Ambience(World world)
     {
         foreach (var m in Motes)
         {
+            // weather only shows in the middle 98 % of the field, so nothing sticks out at its edges
+            if (m.Kind is Kind.Rain or Kind.Snow or Kind.Leaf && m.Pos.X is < W * 0.01f or > W * 0.99f) continue;
             var p = new Vector2(Mathf.Round(m.Pos.X), Mathf.Round(m.Pos.Y - camera));
             float fade = m.Kind == Kind.Ember ? 1 - m.Age / m.Life : 1;
             var color = new Color(m.Color, m.Color.A * fade);
