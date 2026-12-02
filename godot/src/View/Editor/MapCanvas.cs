@@ -608,7 +608,7 @@ internal sealed partial class MapCanvas(EditorView e) : Control
     /// </summary>
     public static void DrawTile(CanvasItem c, byte tile, int port, float x, float y, Color mod)
     {
-        if (port != 0) c.Blit(Sprites.PortTileSheet, port - 1, x, y, mod);
+        if (port != 0) c.Blit(Sprites.Tiles, PortTiles.Pattern(port), x, y, mod);
         else if (tile != Tile.Empty) c.Blit(Sprites.Tiles, tile, x, y, mod);
     }
 

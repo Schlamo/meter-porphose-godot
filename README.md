@@ -71,7 +71,7 @@ system language). The original levels' titles and descriptions are translated to
 | --- | --- |
 | `godot/` | The game and level editor (Godot 4.7.1 .NET project, the single source) |
 | `godot/levels/` | The original levels plus a demo level |
-| `godot/assets/` | By type: `sprites/` (new tiles in `sprites/tiles/`), `sounds/`, `music/` (pre-rendered), `fonts/`, `ui/` |
+| `godot/assets/` | By type: `sprites/` (new tiles in the last rows of `Tiles.png`), `sounds/`, `music/` (pre-rendered), `fonts/`, `ui/` |
 | `wasm/` | The browser build ([details](wasm/README.md)) |
 
 ## Building

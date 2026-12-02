@@ -120,7 +120,7 @@ internal sealed partial class Palette(EditorView e) : Control
         {
             for (int i = 0; i < 256; i++) if (Matches(i)) AddCell(i);
             // the port's tiles follow under their own heading (not for lever targets: levers swap original tiles)
-            var ports = Enumerable.Range(PortBase + 1, PortTiles.Count).Where(Matches).ToArray();
+            var ports = Enumerable.Range(PortBase + 1, PortTiles.Count).Where(v => PortTiles.Get(v - PortBase) is not null && Matches(v)).ToArray();
             if (Host.Pick != EditorView.PickState.LeverTile && ports.Length > 0)
             {
                 NewRow();
@@ -240,7 +240,7 @@ internal sealed partial class Palette(EditorView e) : Control
             DrawSetTransform(r.Position, 0, new Vector2(scale, scale));
             if (ShowsTiles && e.Value >= PortBase)
             {
-                this.Blit(Sprites.PortTileSheet, e.Value - PortBase - 1, 0, 0);
+                this.Blit(Sprites.Tiles, PortTiles.Pattern(e.Value - PortBase), 0, 0);
                 current = Host.Pick == EditorView.PickState.None && Host.CurrentPort == e.Value - PortBase;
             }
             else if (ShowsTiles)
