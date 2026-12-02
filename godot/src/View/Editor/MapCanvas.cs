@@ -193,7 +193,7 @@ internal sealed partial class MapCanvas(EditorView e) : Control
             case MouseButton.Middle: StartPan(); return;
 
             case MouseButton.Right when ctrl:
-                Host.SetStatus(string.Format(Tr("Mausklick bei #{0:X3}|{1:X4}, Tile #{2:X2} (Zeile {3:X3}, Spalte {4:X2})"), world.X, world.Y, Doc[cell.X, cell.Y], cell.Y, cell.X));
+                Host.SetStatus(string.Format(Tr("Mausklick bei #{0:X3}|{1:X4}, Tile {2} (Zeile {3:X3}, Spalte {4:X2})"), world.X, world.Y, Host.CellCode(cell.X, cell.Y), cell.Y, cell.X));
                 return;
             case MouseButton.Right when Host.Pick != EditorView.PickState.None: Host.CancelPick(); return;
             case MouseButton.Right when DragMode != Drag.None: CancelDrag(); return;
@@ -320,7 +320,7 @@ internal sealed partial class MapCanvas(EditorView e) : Control
             return;
         }
         var cell = Cell(world);
-        Host.PickTile(Doc[cell.X, cell.Y]);
+        Host.PickCell(cell);
         if (!EditorView.IsTileTool(Host.CurrentTool) || Host.CurrentTool == EditorView.Tool.Eraser) Host.SetTool(EditorView.Tool.Brush);
     }
 
@@ -360,8 +360,7 @@ internal sealed partial class MapCanvas(EditorView e) : Control
         for (int ty = row0; ty <= row1; ty++)
         for (int tx = 0; tx < Level.Cols; tx++)
         {
-            byte id = Doc[tx, ty];
-            if (id != Tile.Empty) this.Blit(Sprites.Tiles, id, tx * Tile.Size, ty * Tile.Size - cam);
+            DrawTile(this, Doc[tx, ty], Doc.PortTile(tx, ty), tx * Tile.Size, ty * Tile.Size - cam, Colors.White);
         }
         if (Host.ShowGrid)
         {
@@ -486,7 +485,7 @@ internal sealed partial class MapCanvas(EditorView e) : Control
             for (int y = 0; y < g.Size.Y; y++)
             for (int x = 0; x < g.Size.X; x++)
                 if (!outline || EditorView.OnRectBorder(local, x, y))
-                    this.Blit(Sprites.Tiles, Host.CurrentTile, rect.Position.X + x * Tile.Size, rect.Position.Y + y * Tile.Size, Drawing.Alpha(0x80));
+                    DrawTile(this, Host.CurrentTile, Host.CurrentPort, rect.Position.X + x * Tile.Size, rect.Position.Y + y * Tile.Size, Drawing.Alpha(0x80));
         }
         else if (DragMode != Drag.MoveRegion)
         {
@@ -513,9 +512,8 @@ internal sealed partial class MapCanvas(EditorView e) : Control
             for (int y = 0; y < g.Size.Y; y++)
             for (int x = 0; x < g.Size.X; x++)
             {
-                byte t = Doc[g.Position.X + x, g.Position.Y + y];
-                if (t != Tile.Empty)
-                    this.Blit(Sprites.Tiles, t, (g.Position.X + d.X + x) * Tile.Size, (g.Position.Y + d.Y + y) * Tile.Size - cam, Drawing.Alpha(0xC0));
+                int tx = g.Position.X + x, ty = g.Position.Y + y;
+                DrawTile(this, Doc[tx, ty], Doc.PortTile(tx, ty), (tx + d.X) * Tile.Size, (ty + d.Y) * Tile.Size - cam, Drawing.Alpha(0xC0));
             }
         }
         foreach (var o in Doc.Objects)
@@ -584,7 +582,7 @@ internal sealed partial class MapCanvas(EditorView e) : Control
         switch (Host.CurrentTool)
         {
             case EditorView.Tool.Brush or EditorView.Tool.Rect or EditorView.Tool.Fill:
-                if (Host.CurrentTile != Tile.Empty) this.Blit(Sprites.Tiles, Host.CurrentTile, r.Position.X, r.Position.Y, Drawing.Alpha(0x90));
+                DrawTile(this, Host.CurrentTile, Host.CurrentPort, r.Position.X, r.Position.Y, Drawing.Alpha(0x90));
                 DrawRect(r, Neon.Cream, filled: false, width: w);
                 break;
             case EditorView.Tool.Eraser:
@@ -603,6 +601,15 @@ internal sealed partial class MapCanvas(EditorView e) : Control
                 else if (hit == EditorView.PlayerSelection) DrawRect(new Rect2(Doc.PlayerX - 12, Doc.PlayerY - 12 - cam, 24, 24), Neon.Cream, filled: false, width: w);
                 break;
         }
+    }
+
+    /// <summary>
+    /// A tile at (x, y): its port picture when <paramref name="port"/> is set, else the original tile (nothing for empty).
+    /// </summary>
+    public static void DrawTile(CanvasItem c, byte tile, int port, float x, float y, Color mod)
+    {
+        if (port != 0) c.Blit(Sprites.PortTileSheet, port - 1, x, y, mod);
+        else if (tile != Tile.Empty) c.Blit(Sprites.Tiles, tile, x, y, mod);
     }
 
     /// <summary>

@@ -48,7 +48,8 @@ internal sealed class Physics(World world)
 
         if (feelsGravity && Terrain.OnGround(e))
         {
-            ApplyFriction(e);
+            // ice (port tile): hardly any friction, except for enemies, which walk on it as on any other floor
+            if (e.IsEnemy || !Terrain.OnIce(e) || world.Frame % 6 == 0) ApplyFriction(e);
             if (Tile.IsSticky(Terrain.TileAt(e.X, e.Bottom + 1)))
             {
                 ApplyFriction(e);

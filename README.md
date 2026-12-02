@@ -45,6 +45,9 @@ Enter or Delete to turn back into normal Meter (F with the mouse controls), P to
     menus, tooltips for every object, a script editor and autosave.
 - **New level content.** Levels can use things the original never had, while every original level plays exactly
   as before (the additions are stored in optional parts of the level file):
+  - Tiles: icy versions of walls, wooden floors and tree tiles. They are slippery for Meter (little grip, slow to speed
+    up or turn) but not for enemies, and otherwise behave like the tile they are based on. They are stored
+    in an extra [ExtMap] section, so the original part of the level file keeps its format.
   - Objects: checkpoint flags (dying returns to the last flag touched).
   - Scripting: `shake` (screen shake), `timer` (on-screen countdown with `timeout` lines when it runs out) and the
     value `clok`.
@@ -68,7 +71,7 @@ system language). The original levels' titles and descriptions are translated to
 | --- | --- |
 | `godot/` | The game and level editor (Godot 4.7.1 .NET project, the single source) |
 | `godot/levels/` | The original levels plus a demo level |
-| `godot/assets/` | By type: `sprites/`, `sounds/`, `music/` (pre-rendered), `fonts/`, `ui/` |
+| `godot/assets/` | By type: `sprites/` (new tiles in `sprites/tiles/`), `sounds/`, `music/` (pre-rendered), `fonts/`, `ui/` |
 | `wasm/` | The browser build ([details](wasm/README.md)) |
 
 ## Building

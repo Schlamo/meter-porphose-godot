@@ -43,4 +43,7 @@ Use the most recent C# the SDK offers (`<LangVersion>latest</LangVersion>`) and 
 - Godot is in `C:\Tools\Godot 4.7.1`.
 - Build the desktop project with `dotnet build` in `godot/`, the browser version with `wasm\build.ps1`.
 - Commit or push only when asked.
+- Scratch files (generated images, previews, experiments) go into `temp/` in the repository root, never into
+  Claude or system temp folders. `temp/` is visible to git on purpose but must never be committed or pushed; the
+  pre-commit hook in `.githooks/` rejects it (enabled with `git config core.hooksPath .githooks`).
 - Keep the READMEs up to date: whenever something they describe changes, update them in the same step.

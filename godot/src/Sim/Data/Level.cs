@@ -17,6 +17,7 @@ internal sealed class Level
     public const int WidthPx = Cols * Tile.Size, HeightPx = Rows * Tile.Size;
 
     byte[] MapData { get; } = new byte[Cols * Rows];
+    byte[] ExtData { get; } = new byte[Cols * Rows];
 
     public string[] RowScripts { get; } = new string[Rows];
     public string[] TimerScripts { get; } = new string[11];
@@ -62,6 +63,25 @@ internal sealed class Level
     }
 
     /// <summary>
+    /// Port tile drawn on the cell (<see cref="PortTiles"/>), 0 = none; only while the cell keeps its base tile.
+    /// </summary>
+    public int PortTile(int x, int y) => PortTiles.Shown(ExtData[x * Rows + y], this[x, y]);
+
+    /// <summary>
+    /// Reads [ExtMap]: one line per row like [Map], two hex digits per cell, the port tile code (0 = none).
+    /// </summary>
+    public static void ReadExtMap(Ini ini, Action<int, int, byte> set)
+    {
+        for (int y = 0; y < Rows; y++)
+        {
+            var row = ini.Str("ExtMap", y.ToString(), null)?.Trim();
+            if (row == null) continue;
+            for (int x = 0; x < Cols && x * 2 + 2 <= row.Length; x++)
+                if (Ini.Hex(row.Substring(x * 2, 2)) is var code and > 0 && code <= PortTiles.Count) set(x, y, (byte)code);
+        }
+    }
+
+    /// <summary>
     /// Loads the INI-based level format (.pml).
     /// </summary>
     public static Level Load(byte[] data)
@@ -98,6 +118,8 @@ internal sealed class Level
             for (int x = 0; x < Cols && x * 2 + 2 <= row.Length; x++)
                 lv[x, y] = (byte)Ini.Hex(row.Substring(x * 2, 2));
         }
+
+        ReadExtMap(ini, (x, y, code) => lv.ExtData[x * Rows + y] = code);
 
         for (int id = 0; id < 256; id++)
         {

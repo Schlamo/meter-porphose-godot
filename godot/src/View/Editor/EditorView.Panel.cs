@@ -253,7 +253,7 @@ internal sealed partial class EditorView
             var objs = Doc.Objects.Count(o => InRegion(r, o));
             p.AddChild(Text(string.Format(Tr("{0}×{1} Teile ab Spalte {2}, Zeile {3} · {4} Objekte"), r.Size.X, r.Size.Y, r.Position.X, r.Position.Y, objs), Neon.Cream));
             p.AddChild(Row(Btn("Kopieren", Copy, "Strg+C"), Btn("Ausschneiden", Cut, "Strg+X")));
-            p.AddChild(Row(Btn("Leeren", ClearRegion, "Entf"), Btn(string.Format(Tr("Mit #{0:X2} füllen"), CurrentTile), () => FillRect(r, CurrentTile), "Den Bereich mit dem gewählten Teil füllen")));
+            p.AddChild(Row(Btn("Leeren", ClearRegion, "Entf"), Btn(string.Format(Tr("Mit {0} füllen"), CurrentCode), () => FillRect(r, CurrentTile), "Den Bereich mit dem gewählten Teil füllen")));
             p.AddChild(Hint("Im Bereich ziehen verschiebt alles darin (Teile und Objekte) als Ganzes, mit Umschalt nur die Objekte."));
             p.AddChild(Btn("Auswahl aufheben (Esc)", () => SetRegion(null)));
             return;
@@ -282,14 +282,15 @@ internal sealed partial class EditorView
         tile.AddThemeConstantOverride("separation", 10);
         var preview = new Control { CustomMinimumSize = new Vector2(48, 48) };
         byte shown = CurrentTile;
+        int shownPort = CurrentPort;
         preview.Draw += () =>
         {
             preview.DrawRect(new Rect2(0, 0, 48, 48), new Color(0, 0, 0, 0.35f));
             preview.DrawSetTransform(Vector2.Zero, 0, new Vector2(2, 2));
-            if (shown != Tile.Empty) preview.Blit(Sprites.Tiles, shown, 0, 0);
+            MapCanvas.DrawTile(preview, shown, shownPort, 0, 0, Colors.White);
         };
         tile.AddChild(preview);
-        tile.AddChild(Grow(Text(TileName(CurrentTile), Neon.Cream)));
+        tile.AddChild(Grow(Text(CurrentTileName, Neon.Cream)));
         p.AddChild(tile);
         if (Doc.CustomTiles.ContainsKey(CurrentTile))
         {

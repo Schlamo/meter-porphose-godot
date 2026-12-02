@@ -136,10 +136,10 @@ internal static class TileNames
         Set(0x70, "Steinmauer mit Zinnen, Erde oben (Levelrand)");
         for (int i = 0x71; i <= 0x73; i++) n[i] = $"Steinmauer mit Zinnen, Erde oben {i - 0x70 + 1}";
         Series(0x74, 0x77, "Steinmauer mit Zinnen, Erde unten");
-        Series(0x78, 0x7B, "Steinmauer, Erde oben und unten");
-        Series(0x7C, 0x7F, "Steinmauer, Erdkante oben, Quader unten");
+        Series(0x78, 0x7B, "Steinmauer, Holzboden oben, Zinnen vor Erde unten");
+        Series(0x7C, 0x7F, "Steinmauer, Holzboden oben, Quader unten");
         Series(0x80, 0x83, "Steinmauer mit Quadern");
-        Series(0x84, 0x87, "Steinmauer, Erdkante oben");
+        Series(0x84, 0x87, "Steinmauer, Holzboden oben");
         Series(0x88, 0x8B, "Steinmauer");
         Set(0x8C, "Steinmauer mit roter Tür");
         Set(0x8D, "Steinmauer mit Gitterfenster");

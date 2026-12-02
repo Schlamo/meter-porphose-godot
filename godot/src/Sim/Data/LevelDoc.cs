@@ -21,7 +21,7 @@ internal sealed class DocObject
 /// <summary>
 /// Editable level (the editor's model). Reads and writes the .pml format of PeterME.exe:
 /// [Info], [Map] with one 48-digit hex line per non-empty row, [Tiles], [Scripts], [Objects] "n=ID|X|Y" (hex) and "nY=extra".
-/// Port addition, written only when used: [Map] Weather.
+/// Port additions, written only when used: [Map] Weather and [ExtMap] (port tiles, see <see cref="PortTiles"/>).
 /// </summary>
 internal sealed class LevelDoc
 {
@@ -55,6 +55,10 @@ internal sealed class LevelDoc
     /// Column-major like <see cref="Level"/>.
     /// </summary>
     public byte[] Map { get; set; } = new byte[Cols * Rows];
+    /// <summary>
+    /// Port tile codes (<see cref="PortTiles"/>), column-major like <see cref="Map"/>; 0 = none.
+    /// </summary>
+    public byte[] ExtMap { get; set; } = new byte[Cols * Rows];
     public string[] RowScripts { get; set; } = Enumerable.Repeat("", Rows).ToArray();
     public string[] TimerScripts { get; set; } = Enumerable.Repeat("", TimerCount).ToArray();
     public SortedDictionary<byte, string> CustomTiles { get; set; } = [];
@@ -64,6 +68,29 @@ internal sealed class LevelDoc
     {
         get => Map[x * Rows + y];
         set => Map[x * Rows + y] = value;
+    }
+
+    /// <summary>
+    /// Port tile drawn on the cell, 0 = none (only while the cell holds the port tile's base tile).
+    /// </summary>
+    public int PortTile(int x, int y) => PortTiles.Shown(ExtMap[x * Rows + y], this[x, y]);
+
+    /// <summary>
+    /// Sets an original tile; any port tile on the cell is removed.
+    /// </summary>
+    public void SetTile(int x, int y, byte tile)
+    {
+        this[x, y] = tile;
+        ExtMap[x * Rows + y] = 0;
+    }
+
+    /// <summary>
+    /// Sets a port tile: its base tile goes into the map, the code into [ExtMap].
+    /// </summary>
+    public void SetPortTile(int x, int y, int code)
+    {
+        this[x, y] = PortTiles.Get(code).Base;
+        ExtMap[x * Rows + y] = (byte)code;
     }
 
     /// <summary>
@@ -80,6 +107,7 @@ internal sealed class LevelDoc
     {
         var d = (LevelDoc)MemberwiseClone();
         d.Map = (byte[])Map.Clone();
+        d.ExtMap = (byte[])ExtMap.Clone();
         d.RowScripts = (string[])RowScripts.Clone();
         d.TimerScripts = (string[])TimerScripts.Clone();
         d.CustomTiles = new SortedDictionary<byte, string>(CustomTiles);
@@ -121,6 +149,7 @@ internal sealed class LevelDoc
             for (int x = 0; x < Cols && x * 2 + 2 <= row.Length; x++)
                 d[x, y] = (byte)Ini.Hex(row.Substring(x * 2, 2));
         }
+        Level.ReadExtMap(ini, (x, y, code) => d.ExtMap[x * Rows + y] = code);
         for (int id = 0; id < 256; id++)
         {
             var t = ini.Str("Tiles", id.ToString("X2"), null)?.Trim();
@@ -179,6 +208,24 @@ internal sealed class LevelDoc
                 row.Append(t.ToString("X2"));
             }
             if (any) Key(y.ToString(), row);
+        }
+        // only port tiles that are still shown (their cell keeps the base tile) are written
+        if (Enumerable.Range(0, Cols * Rows).Any(i => PortTile(i / Rows, i % Rows) != 0))
+        {
+            Line("");
+            Line("[ExtMap]");
+            for (int y = 0; y < Rows; y++)
+            {
+                row.Clear();
+                bool any = false;
+                for (int x = 0; x < Cols; x++)
+                {
+                    int code = PortTile(x, y);
+                    any |= code != 0;
+                    row.Append(code.ToString("X2"));
+                }
+                if (any) Key(y.ToString(), row);
+            }
         }
         if (CustomTiles.Count > 0)
         {

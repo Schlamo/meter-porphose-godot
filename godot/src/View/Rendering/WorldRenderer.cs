@@ -73,7 +73,9 @@ internal sealed class WorldRenderer(World world)
         for (int tx = 0; tx < Level.Cols; tx++)
         {
             byte id = world.Level[tx, ty];
-            if (id != Tile.Empty) c.Blit(Sprites.Tiles, id, tx * Tile.Size, ty * Tile.Size - Camera);
+            int port = world.Level.PortTile(tx, ty);
+            if (port != 0) c.Blit(Sprites.PortTileSheet, port - 1, tx * Tile.Size, ty * Tile.Size - Camera);
+            else if (id != Tile.Empty) c.Blit(Sprites.Tiles, id, tx * Tile.Size, ty * Tile.Size - Camera);
         }
     }
 

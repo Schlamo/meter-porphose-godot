@@ -37,9 +37,11 @@ internal sealed class PlayerController(World world)
         int boost = Status.TurboTime > 0 ? 6 : 0;
         int maxSpeed = Geometry.Round(p.Def.Speed * 1.75);
         bool old = world.Options.OldJumping;
+        // on ice (port tile) Meter only gathers speed slowly, so turning takes a while
+        int push = Terrain.OnIce(p) ? 1 : p.Def.Speed + boost;
         if (k.Left)
         {
-            if (!Terrain.Busy(p) && p.VX > -maxSpeed) p.VX -= p.Def.Speed + boost;
+            if (!Terrain.Busy(p) && p.VX > -maxSpeed) p.VX -= push;
             if (old) OldAirStep(p, Facing.Left); else AirControl(p, Facing.Left);
             p.Dir = Facing.Left; // faces the key at once, also in the air (the original waits for the speed)
         }
@@ -47,7 +49,7 @@ internal sealed class PlayerController(World world)
 
         if (k.Right)
         {
-            if (!Terrain.Busy(p) && p.VX < maxSpeed) p.VX += p.Def.Speed + boost;
+            if (!Terrain.Busy(p) && p.VX < maxSpeed) p.VX += push;
             if (old) OldAirStep(p, Facing.Right); else AirControl(p, Facing.Right);
             p.Dir = Facing.Right;
         }

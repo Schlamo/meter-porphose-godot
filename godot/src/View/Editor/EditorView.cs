@@ -18,6 +18,10 @@ internal sealed class Clip
     public int W { get; set; }
     public int H { get; set; }
     public byte[] Tiles { get; set; }
+    /// <summary>
+    /// Port tile codes of the area (same layout as <see cref="Tiles"/>).
+    /// </summary>
+    public byte[] Ports { get; set; }
     public List<DocObject> Objects { get; } = [];
     public bool HasTiles => Tiles != null;
 }
@@ -59,6 +63,11 @@ internal sealed partial class EditorView : Control
     public Tool CurrentTool { get; private set; } = Tool.Brush;
     public PickState Pick { get; private set; }
     public byte CurrentTile { get; private set; } = 0x91;
+    /// <summary>
+    /// Selected port tile (<see cref="PortTiles"/>), 0 = an original tile; while set, <see cref="CurrentTile"/>
+    /// is its base tile.
+    /// </summary>
+    public int CurrentPort { get; private set; }
     public int CurrentObject { get; private set; } = ObjectId.StarFirst;
     public int Selected { get; private set; } = NoSelection;
     /// <summary>
@@ -581,7 +590,7 @@ internal sealed partial class EditorView : Control
     {
         if (world is not { } w) { HoverText(null); return; }
         int tx = w.X / Tile.Size, ty = w.Y / Tile.Size;
-        var s = string.Format(Tr("Zeile {0}, Spalte {1}"), ty, tx) + $" · {w.X:X3}|{w.Y:X4} · {TileName(Doc[tx, ty])}";
+        var s = string.Format(Tr("Zeile {0}, Spalte {1}"), ty, tx) + $" · {w.X:X3}|{w.Y:X4} · {(Doc.PortTile(tx, ty) is var port and not 0 ? PortTileName(port) : TileName(Doc[tx, ty]))}";
         int obj = ObjectAt(w);
         if (obj >= 0) s = Tr(ObjectCatalog.Get(Doc.Objects[obj].Id).Name) + " · " + s;
         else if (obj == PlayerSelection) s = Tr("Spielerstart") + " · " + s;
@@ -878,13 +887,22 @@ internal sealed partial class EditorView : Control
 
     // ---------- tiles ----------
 
+    /// <summary>
+    /// Sets a tile; the selected tile is set with its port picture if it has one.
+    /// </summary>
     public void SetTile(Vector2I cell, byte tile)
     {
-        if (!Level.InBounds(cell.X, cell.Y) || Doc[cell.X, cell.Y] == tile) return;
-        Doc[cell.X, cell.Y] = tile;
+        if (!Level.InBounds(cell.X, cell.Y)) return;
+        int port = PortFor(tile);
+        if (Doc[cell.X, cell.Y] == tile && Doc.PortTile(cell.X, cell.Y) == port) return;
+        if (port != 0) Doc.SetPortTile(cell.X, cell.Y, port);
+        else Doc.SetTile(cell.X, cell.Y, tile);
         MarkDirty();
         Mini.Invalidate();
     }
+
+    // The port tile that goes with a tile being set: the selected one when the selected tile is set.
+    int PortFor(byte tile) => tile == CurrentTile ? CurrentPort : 0;
 
     /// <summary>
     /// Rectangle tool: only the outline instead of a filled rectangle (Shift while dragging swaps).
@@ -916,7 +934,8 @@ internal sealed partial class EditorView : Control
     {
         if (!Level.InBounds(start.X, start.Y)) return;
         byte from = Doc[start.X, start.Y];
-        if (from == tile) return;
+        int fromPort = Doc.PortTile(start.X, start.Y), port = PortFor(tile);
+        if (from == tile && fromPort == port) return;
         Checkpoint();
         var stack = new Stack<Vector2I>();
         stack.Push(start);
@@ -924,8 +943,9 @@ internal sealed partial class EditorView : Control
         while (stack.Count > 0)
         {
             var c = stack.Pop();
-            if (!Level.InBounds(c.X, c.Y) || Doc[c.X, c.Y] != from) continue;
-            Doc[c.X, c.Y] = tile;
+            if (!Level.InBounds(c.X, c.Y) || Doc[c.X, c.Y] != from || Doc.PortTile(c.X, c.Y) != fromPort) continue;
+            if (port != 0) Doc.SetPortTile(c.X, c.Y, port);
+            else Doc.SetTile(c.X, c.Y, tile);
             n++;
             stack.Push(c + Vector2I.Left);
             stack.Push(c + Vector2I.Right);
@@ -936,22 +956,70 @@ internal sealed partial class EditorView : Control
         SetStatus(string.Format(Tr("{0} Teile ersetzt."), n));
     }
 
-    public void PickTile(byte tile)
+    /// <summary>
+    /// Pipette: takes the tile of a cell, with its port picture if it has one.
+    /// </summary>
+    public void PickCell(Vector2I cell)
     {
-        CurrentTile = tile;
+        CurrentTile = Doc[cell.X, cell.Y];
+        CurrentPort = Doc.PortTile(cell.X, cell.Y);
         ShowPaletteTab(EditMode.Tiles);
         PaletteView.Reveal();
         RefreshProps();
-        SetStatus(string.Format(Tr("Aufgenommen: {0}"), TileName(tile)));
+        SetStatus(string.Format(Tr("Aufgenommen: {0}"), CurrentTileName));
+    }
+
+    /// <summary>
+    /// Name of the selected tile (original or port tile).
+    /// </summary>
+    public string CurrentTileName => CurrentPort != 0 ? PortTileName(CurrentPort) : TileName(CurrentTile);
+
+    /// <summary>
+    /// Code of the selected tile: #00–#FF, port tiles #101 and up.
+    /// </summary>
+    public string CurrentCode => CurrentPort != 0 ? PortCode(CurrentPort) : $"#{CurrentTile:X2}";
+
+    /// <summary>
+    /// Code of what is drawn on a cell.
+    /// </summary>
+    public string CellCode(int x, int y) => Doc.PortTile(x, y) is var p and not 0 ? PortCode(p) : $"#{Doc[x, y]:X2}";
+
+    /// <summary>
+    /// Code of a port tile: a 1 before its number (#101, #102, …), so it never clashes with #00–#FF.
+    /// </summary>
+    public static string PortCode(int code) => $"#1{code:X2}";
+
+    /// <summary>
+    /// Name of a port tile for the palette and the panel.
+    /// </summary>
+    public static string PortTileName(int code)
+    {
+        var def = PortTiles.Get(code);
+        var name = def.Name != null ? Localization.Tr(def.Name) : string.Format(Localization.Tr("{0}, vereist"), TileNames.Get(def.Base));
+        return $"{name} · {PortCode(code)} · {Localization.Tr("neues Teil")}";
     }
 
     public void PaletteTile(byte tile)
     {
         if (Pick == PickState.LeverTile) { SetLeverTile(tile); return; }
         CurrentTile = tile;
+        CurrentPort = 0;
         if (!IsTileTool(CurrentTool) || CurrentTool == Tool.Eraser) SetTool(Tool.Brush);
         RefreshProps();
         SetStatus(string.Format(Tr("Ausgewählt: {0}"), TileName(tile)));
+    }
+
+    /// <summary>
+    /// A port tile was chosen in the palette.
+    /// </summary>
+    public void PalettePort(int code)
+    {
+        if (Pick == PickState.LeverTile) return; // levers swap original tiles only
+        CurrentTile = PortTiles.Get(code).Base;
+        CurrentPort = code;
+        if (!IsTileTool(CurrentTool) || CurrentTool == Tool.Eraser) SetTool(Tool.Brush);
+        RefreshProps();
+        SetStatus(string.Format(Tr("Ausgewählt: {0}"), PortTileName(code)));
     }
 
     public void PaletteObject(int id)
@@ -1129,12 +1197,23 @@ internal sealed partial class EditorView : Control
     public static bool InRegion(Rect2I r, DocObject o) =>
         o.X >= r.Position.X * Tile.Size && o.X < r.End.X * Tile.Size && o.Y >= r.Position.Y * Tile.Size && o.Y < r.End.Y * Tile.Size;
 
+    // One cell of a clip (tile and port picture) into the map.
+    void PutClipCell(Clip clip, int x, int y, int tx, int ty)
+    {
+        int i = y * clip.W + x;
+        if (clip.Ports?[i] is > 0 and var port) Doc.SetPortTile(tx, ty, port);
+        else Doc.SetTile(tx, ty, clip.Tiles[i]);
+    }
+
     Clip CopyRegion(Rect2I r)
     {
-        var clip = new Clip { W = r.Size.X, H = r.Size.Y, Tiles = new byte[r.Size.X * r.Size.Y] };
+        var clip = new Clip { W = r.Size.X, H = r.Size.Y, Tiles = new byte[r.Size.X * r.Size.Y], Ports = new byte[r.Size.X * r.Size.Y] };
         for (int y = 0; y < r.Size.Y; y++)
         for (int x = 0; x < r.Size.X; x++)
+        {
             clip.Tiles[y * r.Size.X + x] = Doc[r.Position.X + x, r.Position.Y + y];
+            clip.Ports[y * r.Size.X + x] = (byte)Doc.PortTile(r.Position.X + x, r.Position.Y + y);
+        }
         foreach (var o in Doc.Objects.Where(o => InRegion(r, o)))
         {
             var c = o.Clone();
@@ -1186,7 +1265,7 @@ internal sealed partial class EditorView : Control
         Checkpoint();
         for (int y = r.Position.Y; y < r.End.Y; y++)
         for (int x = r.Position.X; x < r.End.X; x++)
-            Doc[x, y] = Tile.Empty;
+            Doc.SetTile(x, y, Tile.Empty);
         int n = Doc.Objects.RemoveAll(o => InRegion(r, o));
         Selected = NoSelection;
         Mini.Invalidate();
@@ -1215,10 +1294,10 @@ internal sealed partial class EditorView : Control
             var clip = CopyRegion(r);
             for (int y = r.Position.Y; y < r.End.Y; y++)
             for (int x = r.Position.X; x < r.End.X; x++)
-                Doc[x, y] = Tile.Empty;
+                Doc.SetTile(x, y, Tile.Empty);
             for (int y = 0; y < r.Size.Y; y++)
             for (int x = 0; x < r.Size.X; x++)
-                Doc[to.Position.X + x, to.Position.Y + y] = clip.Tiles[y * r.Size.X + x];
+                PutClipCell(clip, x, y, to.Position.X + x, to.Position.Y + y);
             Mini.Invalidate();
         }
         foreach (var o in moved)
@@ -1268,7 +1347,7 @@ internal sealed partial class EditorView : Control
             int cx = origin.X / Tile.Size, cy = origin.Y / Tile.Size;
             for (int y = 0; y < clip.H; y++)
             for (int x = 0; x < clip.W; x++)
-                if (Level.InBounds(cx + x, cy + y)) Doc[cx + x, cy + y] = clip.Tiles[y * clip.W + x];
+                if (Level.InBounds(cx + x, cy + y)) PutClipCell(clip, x, y, cx + x, cy + y);
             Mini.Invalidate();
         }
         foreach (var o in clip.Objects)
@@ -1324,6 +1403,7 @@ internal sealed partial class EditorView : Control
         PickPosition = cell;
         Pick = PickState.LeverTile;
         CurrentTile = Doc[cell.X, cell.Y];
+        CurrentPort = 0;
         ShowPaletteTab(EditMode.Tiles);
         PaletteView.Reveal();
         SetStatus("Wähle unten das Zielteil aus (das Teil, das der Hebel dorthin setzt).");

@@ -1466,17 +1466,17 @@ msgstr "Stone wall with battlements, earth above (level edge)"
 msgid "Steinmauer mit Zinnen, Erde unten"
 msgstr "Stone wall with battlements, earth below"
 
-msgid "Steinmauer, Erde oben und unten"
-msgstr "Stone wall, earth above and below"
+msgid "Steinmauer, Holzboden oben, Zinnen vor Erde unten"
+msgstr "Stone wall, wooden floor above, battlements before earth below"
 
-msgid "Steinmauer, Erdkante oben, Quader unten"
-msgstr "Stone wall, earth edge above, ashlars below"
+msgid "Steinmauer, Holzboden oben, Quader unten"
+msgstr "Stone wall, wooden floor above, ashlars below"
 
 msgid "Steinmauer mit Quadern"
 msgstr "Stone wall with ashlars"
 
-msgid "Steinmauer, Erdkante oben"
-msgstr "Stone wall, earth edge above"
+msgid "Steinmauer, Holzboden oben"
+msgstr "Stone wall, wooden floor above"
 
 msgid "Steinmauer"
 msgstr "Stone wall"
@@ -2798,11 +2798,29 @@ msgstr "Blood: blood and screams as in the original. Extended: also weather,"
 msgid "Blasen, Bildwackeln und Hitzeflimmern über der Lava."
 msgstr "bubbles, screen shake and heat shimmer above the lava."
 
-msgid "Teil #{0:X2} aufnehmen"
-msgstr "Pick tile #{0:X2}"
+msgid "Teil {0} aufnehmen"
+msgstr "Pick tile {0}"
 
-msgid "Mit #{0:X2} füllen"
-msgstr "Fill with #{0:X2}"
+msgid "Mit {0} füllen"
+msgstr "Fill with {0}"
 
-msgid "Mausklick bei #{0:X3}|{1:X4}, Tile #{2:X2} (Zeile {3:X3}, Spalte {4:X2})"
-msgstr "Mouse click at #{0:X3}|{1:X4}, tile #{2:X2} (row {3:X3}, column {4:X2})"
+msgid "Mausklick bei #{0:X3}|{1:X4}, Tile {2} (Zeile {3:X3}, Spalte {4:X2})"
+msgstr "Mouse click at #{0:X3}|{1:X4}, tile {2} (row {3:X3}, column {4:X2})"
+
+msgid "Neue Teile"
+msgstr "New tiles"
+
+msgid "neues Teil"
+msgstr "new tile"
+
+msgid "{0}, vereist"
+msgstr "{0}, icy"
+
+msgid "Vereiste Mauer links"
+msgstr "Icy wall, left"
+
+msgid "Vereiste Mauer Mitte"
+msgstr "Icy wall, middle"
+
+msgid "Vereiste Mauer rechts"
+msgstr "Icy wall, right"

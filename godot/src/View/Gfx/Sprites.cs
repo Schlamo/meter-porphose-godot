@@ -48,6 +48,11 @@ internal static class Sprites
     /// Patterns of the port's objects in <see cref="Extras"/>.
     /// </summary>
     public const int FlagLowered = 0, FlagRaised = 1;
+    /// <summary>
+    /// The port's tiles (<see cref="PortTiles"/>), one picture each in assets/sprites/tiles, packed in code order:
+    /// pattern = code − 1.
+    /// </summary>
+    public static SpriteSheet PortTileSheet { get; private set; }
 
     static Image BaseTilesImage { get; set; }
 
@@ -57,6 +62,19 @@ internal static class Sprites
         img.LoadPngFromBuffer(FileAccess.GetFileAsBytes($"res://assets/sprites/{name}.png"));
         img.Convert(Image.Format.Rgba8);
         return img;
+    }
+
+    static Image PackPortTiles()
+    {
+        var sheet = Image.CreateEmpty(PortTiles.Count * Tile.Size, Tile.Size, false, Image.Format.Rgba8);
+        for (int code = 1; code <= PortTiles.Count; code++)
+        {
+            var img = new Image();
+            img.LoadPngFromBuffer(FileAccess.GetFileAsBytes($"res://assets/sprites/tiles/{PortTiles.Get(code).File}.png"));
+            img.Convert(Image.Format.Rgba8);
+            sheet.BlitRect(img, new Rect2I(0, 0, Tile.Size, Tile.Size), new Vector2I((code - 1) * Tile.Size, 0));
+        }
+        return sheet;
     }
 
     // Additive look with normal blending: alpha = brightest channel, colour divided by it.
@@ -86,6 +104,7 @@ internal static class Sprites
         extras.LoadPngFromBuffer(FileAccess.GetFileAsBytes("res://assets/sprites/Extras.png"));
         extras.Convert(Image.Format.Rgba8);
         Extras = SpriteSheet.FromImage(extras, 24, 24, 1);
+        PortTileSheet = SpriteSheet.FromImage(PackPortTiles(), Tile.Size, Tile.Size, 0);
         BaseTilesImage = LoadImage("Tiles");
         Tiles = SpriteSheet.FromImage(BaseTilesImage, Tile.Size, Tile.Size, 0);
         TilesImage = BaseTilesImage;

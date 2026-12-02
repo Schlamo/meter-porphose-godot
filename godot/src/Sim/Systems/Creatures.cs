@@ -259,6 +259,8 @@ internal sealed class Creatures(World world)
             e.Action = frame % 12 / 3 + Anim.WalkFirst;
             Squelch(e);
         }
+        // sliding on ice (port tile) without a key: Meter stands still and glides
+        else if (e.IsPlayerForm && !(input.Left || input.Right) && Terrain.OnIce(e)) e.Action = Anim.Stand;
         else e.Action = Math.Abs(e.VX) < 1 ? Anim.Stand : frame % 8 / 2 + Anim.WalkFirst;
     }
 

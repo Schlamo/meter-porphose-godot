@@ -54,6 +54,9 @@ internal sealed partial class Palette(EditorView e) : Control
         TooltipText = " "; // enables _GetTooltip
     }
 
+    // Palette values from here on are port tiles (value − PortBase = port tile code).
+    const int PortBase = 0x100;
+
     public override string _GetTooltip(Vector2 atPosition)
     {
         int i = EntryAt(atPosition);
@@ -90,11 +93,13 @@ internal sealed partial class Palette(EditorView e) : Control
     {
         if (FilterText.Length == 0) return true;
         var f = FilterText.ToLowerInvariant();
-        string name = ShowsTiles ? EditorView.TileName((byte)value) : EditorView.ObjectName(value);
-        if (ShowsTiles && Host.Doc.CustomTiles.ContainsKey((byte)value)) name += " eigen geändert custom";
-        var hex = value.ToString("x2");
+        string name = !ShowsTiles ? EditorView.ObjectName(value)
+            : value >= PortBase ? EditorView.PortTileName(value - PortBase) + " eis ice neu new" : EditorView.TileName((byte)value);
+        if (ShowsTiles && value < PortBase && Host.Doc.CustomTiles.ContainsKey((byte)value)) name += " eigen geändert custom";
+        // original tiles #00–#FF, port tiles #101 and up (#1 + code)
+        var hex = value >= PortBase ? "1" + (value - PortBase).ToString("x2") : value.ToString("x2");
         if (f.StartsWith('#')) return hex.StartsWith(f[1..]);
-        return name.ToLowerInvariant().Contains(f) || (f.Length <= 2 && f.All(Uri.IsHexDigit) && hex == f.PadLeft(2, '0'));
+        return name.ToLowerInvariant().Contains(f) || (f.Length <= 3 && f.All(Uri.IsHexDigit) && hex == f.PadLeft(2, '0'));
     }
 
     void Layout()
@@ -114,6 +119,16 @@ internal sealed partial class Palette(EditorView e) : Control
         if (ShowsTiles)
         {
             for (int i = 0; i < 256; i++) if (Matches(i)) AddCell(i);
+            // the port's tiles follow under their own heading (not for lever targets: levers swap original tiles)
+            var ports = Enumerable.Range(PortBase + 1, PortTiles.Count).Where(Matches).ToArray();
+            if (Host.Pick != EditorView.PickState.LeverTile && ports.Length > 0)
+            {
+                NewRow();
+                if (y > 0) y += 4;
+                Entries.Add(new Entry(new Rect2(0, y, w, HeadH), -1, "Neue Teile"));
+                y += HeadH;
+                foreach (var v in ports) AddCell(v);
+            }
         }
         else
             foreach (var (name, ids) in ObjectGroups)
@@ -142,7 +157,7 @@ internal sealed partial class Palette(EditorView e) : Control
     public void Reveal()
     {
         if (LayoutDirty) Layout();
-        int value = ShowsTiles ? Host.CurrentTile : Host.CurrentObject;
+        int value = !ShowsTiles ? Host.CurrentObject : Host.CurrentPort != 0 ? PortBase + Host.CurrentPort : Host.CurrentTile;
         var e = Entries.FirstOrDefault(en => en.Heading == null && en.Value == value);
         if (e.Rect.Size.X == 0) return;
         if (e.Rect.Position.Y < Scroll) Bar.Value = e.Rect.Position.Y;
@@ -174,7 +189,11 @@ internal sealed partial class Palette(EditorView e) : Control
                 int i = EntryAt(b.Position);
                 if (i < 0) break;
                 int v = Entries[i].Value;
-                if (ShowsTiles)
+                if (ShowsTiles && v >= PortBase)
+                {
+                    if (b.ButtonIndex == MouseButton.Left) Host.PalettePort(v - PortBase);
+                }
+                else if (ShowsTiles)
                 {
                     if (b.ButtonIndex == MouseButton.Left) Host.PaletteTile((byte)v);
                     else if (b.ButtonIndex == MouseButton.Right) Host.PaletteTileMenu((byte)v);
@@ -194,6 +213,7 @@ internal sealed partial class Palette(EditorView e) : Control
         if (i < 0) return null;
         int v = Entries[i].Value;
         if (!ShowsTiles) return EditorView.ObjectName(v);
+        if (v >= PortBase) return EditorView.PortTileName(v - PortBase);
         var s = EditorView.TileName((byte)v);
         return Host.Doc.CustomTiles.ContainsKey((byte)v) ? s + Tr(" · vom Level geändert (Rechtsklick: Original)") : s;
     }
@@ -218,7 +238,12 @@ internal sealed partial class Palette(EditorView e) : Control
             bool current;
             DrawRect(r, new Color(1, 1, 1, 0.035f));
             DrawSetTransform(r.Position, 0, new Vector2(scale, scale));
-            if (ShowsTiles)
+            if (ShowsTiles && e.Value >= PortBase)
+            {
+                this.Blit(Sprites.PortTileSheet, e.Value - PortBase - 1, 0, 0);
+                current = Host.Pick == EditorView.PickState.None && Host.CurrentPort == e.Value - PortBase;
+            }
+            else if (ShowsTiles)
             {
                 if (e.Value == Tile.Empty)
                 {
@@ -226,7 +251,7 @@ internal sealed partial class Palette(EditorView e) : Control
                     DrawLine(new Vector2(19, 5), new Vector2(5, 19), Neon.PanelLine, 1 / scale);
                 }
                 else this.Blit(Sprites.Tiles, e.Value, 0, 0);
-                current = Host.Pick == EditorView.PickState.None && e.Value == Host.CurrentTile;
+                current = Host.Pick == EditorView.PickState.None && Host.CurrentPort == 0 && e.Value == Host.CurrentTile;
             }
             else
             {
@@ -234,7 +259,7 @@ internal sealed partial class Palette(EditorView e) : Control
                 current = e.Value == Host.CurrentObject;
             }
             DrawSetTransform(Vector2.Zero);
-            if (ShowsTiles && Host.Doc.CustomTiles.ContainsKey((byte)e.Value))
+            if (ShowsTiles && e.Value < PortBase && Host.Doc.CustomTiles.ContainsKey((byte)e.Value))
                 DrawColoredPolygon([new Vector2(r.End.X, r.Position.Y), new Vector2(r.End.X, r.Position.Y + 9), new Vector2(r.End.X - 9, r.Position.Y)], Neon.Gold);
             if (i == Hover) DrawRect(r.Grow(-0.5f), Neon.Cream, filled: false, width: 1);
             if (current) DrawRect(r.Grow(-1), Neon.BlinkOn ? Neon.Gold : Neon.Glow, filled: false, width: 2);

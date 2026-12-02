@@ -207,8 +207,8 @@ internal sealed partial class EditorView
         int cx = world.X / Tile.Size, cy = world.Y / Tile.Size;
         byte tile = Doc[cx, cy];
         var m = new MenuBuilder(UiTheme);
-        m.Header(string.Format(Tr("Zeile {0}, Spalte {1}"), cy, cx) + $"  ·  #{tile:X2}");
-        m.Item(string.Format(Tr("Teil #{0:X2} aufnehmen"), tile), () => PickTile(tile));
+        m.Header(string.Format(Tr("Zeile {0}, Spalte {1}"), cy, cx) + $"  ·  {CellCode(cx, cy)}");
+        m.Item(string.Format(Tr("Teil {0} aufnehmen"), CellCode(cx, cy)), () => PickCell(new Vector2I(cx, cy)));
         m.Item("Zusammenhängende Teile füllen", () => FloodFill(new Vector2I(cx, cy), CurrentTile));
         m.Item(string.Format(Tr(Doc.RowScripts[cy].Length > 0 ? "Zeilenskript (Zeile {0}) bearbeiten …" : "Zeilenskript (Zeile {0}) anlegen …"), cy), () => EditRowScript(cy));
         if (Clipboard != null) m.Item("Hier einfügen", () => PasteAt(world, false), Ctrl(Key.V));
@@ -218,7 +218,7 @@ internal sealed partial class EditorView
             m.Item("Kopieren", Copy, Ctrl(Key.C));
             m.Item("Ausschneiden", Cut, Ctrl(Key.X));
             m.Item("Leeren", ClearRegion, Key.Delete);
-            m.Item(string.Format(Tr("Mit #{0:X2} füllen"), CurrentTile), () => FillRect(r, CurrentTile));
+            m.Item(string.Format(Tr("Mit {0} füllen"), CurrentCode), () => FillRect(r, CurrentTile));
         }
         m.Header("Level");
         m.Item("Leveldecke hierher", () => SetCeiling(cy));

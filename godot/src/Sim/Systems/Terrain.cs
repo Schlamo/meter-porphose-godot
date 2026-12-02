@@ -51,6 +51,14 @@ internal sealed class Terrain(World world)
         SolidAt(e.Left, e.Top) || SolidAt(e.Right, e.Top) || SolidAt(e.Left, e.Bottom) || SolidAt(e.Right, e.Bottom);
 
     /// <summary>
+    /// Either foot stands on an icy port tile.
+    /// </summary>
+    public bool OnIce(Entity e) => IceAt(e.Left, e.Bottom + 1) || IceAt(e.Right, e.Bottom + 1);
+
+    bool IceAt(int px, int py) =>
+        px >= 0 && px < Level.WidthPx && py >= 0 && py < Level.HeightPx && PortTiles.IsIce(Level.PortTile(px / Tile.Size, py / Tile.Size));
+
+    /// <summary>
     /// Either foot stands on a sticky tile.
     /// </summary>
     public bool OnStickyGround(Entity e) =>
